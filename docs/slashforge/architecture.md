@@ -40,7 +40,7 @@ A single CommonJS file, no build step. Responsibilities:
 | Group | Files | Role |
 |---|---|---|
 | Guides | `slashforge-*.md` (`GUIDE_FILES`) | Reference docs agents read at runtime |
-| Commands | `slashforge/{setup,code,investigate,fix,resume,review-pr,test,refactor}.md` (`COMMAND_FILES`) | User-typed entry points; drive `meta.json` + `status` |
+| Commands | `slashforge/{setup,code,investigate,fix,resume,review-pr,test,refactor,release}.md` (`COMMAND_FILES`) | User-typed entry points; drive `meta.json` + `status` |
 | Disciplines | `slashforge/{brainstorm,plan,debug,tdd,verify,request-review,review-feedback,worktree,parallel}.md` (`SKILL_FILES`) | Workflow disciplines invoked on the user's behalf |
 | Agents | `agents/*.md` | Agent dispatch templates |
 | Assets | `slashforge-*.{html,sh,js}` (`ASSET_FILES`) | Copied verbatim, no frontmatter |
@@ -71,6 +71,12 @@ page from the root `CHANGELOG.md`), then `astro build`, then pagefind. CI builds
 and runs the `.github/scripts/check-docs-*.mjs` checks (links, per-target markup,
 table width, a11y, and facts-match-`package.json`). See `docs/CLAUDE.md` and
 `docs/.claude/rules/astro-docs.md`.
+
+## Release
+
+- Deploy: `on merge` (a version bump on `main` publishes; see Release flow)
+- Health check: `npm view slashforge@$(node -p "require('./package.json').version") version`
+- Rollback: `manual: npm deprecate the bad version and publish a patch release`
 
 ## Release flow
 

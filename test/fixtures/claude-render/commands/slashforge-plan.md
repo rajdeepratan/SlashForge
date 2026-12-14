@@ -65,6 +65,10 @@ decomposition gets decided, so decide it deliberately:
 ## Approach
 2–3 sentences on the shape of the change.
 
+## Design
+Full `/slashforge-code` runs only: options considered, choice, reason, interfaces, data changes,
+lasting decision. Format in `/HOME/.claude/setup/slashforge/slashforge-workflow-design.md`.
+
 ## Tech stack
 Key technologies — only where they are not obvious from the repo.
 

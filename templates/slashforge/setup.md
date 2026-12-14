@@ -125,7 +125,9 @@ Run in five phases. **Collect every user decision in Phase 1**, then run the res
 SlashForge spec home described in `{{INSTALL_PATH}}/slashforge-spec-home.md`:
 generate `docs/slashforge/constitution.md`, `docs/slashforge/architecture.md`
 and `docs/slashforge/status.md` from the Phase 1 exploration — confirm the
-constitution's non-negotiables with the user before writing them — and create
+constitution's non-negotiables with the user before writing them. Ask for the deploy,
+health check and rollback commands and record them under `## Release` in
+`architecture.md` (skip if the repo has no release step) — and create
 empty `docs/slashforge/active/` and `docs/slashforge/archive/` directories.
 
 <!--target:claude-->
@@ -194,7 +196,8 @@ Same five-phase shape as single-app — all decisions in Phase 1, Graphify offer
 spec home once at the repo root per `{{INSTALL_PATH}}/slashforge-spec-home.md`:
 generate `docs/slashforge/constitution.md`, `docs/slashforge/architecture.md`
 and `docs/slashforge/status.md` from the Phase 1 exploration — confirm the
-constitution's non-negotiables with the user first — and create empty
+constitution's non-negotiables with the user first. Record the release commands under
+`## Release` in `architecture.md`, per app where they differ — and create empty
 `docs/slashforge/active/` and `docs/slashforge/archive/` directories.
 
 <!--target:claude-->
@@ -287,7 +290,8 @@ Same five-phase shape — decisions first, file writes in the middle, Graphify's
 scaffold it per `{{INSTALL_PATH}}/slashforge-spec-home.md` (constitution,
 architecture, status, and empty `active/` and `archive/`). If it exists, refresh
 `architecture.md` and `status.md` from the current exploration, leave a
-user-authored `constitution.md` untouched, and never discard `active/` or
+user-authored `constitution.md` untouched, keep `## Release` and `## Decisions` in
+`architecture.md` (offer to add `## Release` if missing), and never discard `active/` or
 `archive/` contents.
 
 <!--target:claude-->

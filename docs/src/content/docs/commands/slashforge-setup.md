@@ -82,6 +82,10 @@ docs/slashforge/
 └─ archive/             # completed changes, moved here on merge
 ```
 
+Setup also asks for your deploy, health check and rollback commands and records them under
+`## Release` in `architecture.md` for
+[`/slashforge-release`](/slashforge/commands/slashforge-release).
+
 The generated rules reference `constitution.md` rather than restate it, so the
 non-negotiables have a single home. See
 [`/slashforge-code`](/slashforge/commands/slashforge-code) for how the lifecycle
