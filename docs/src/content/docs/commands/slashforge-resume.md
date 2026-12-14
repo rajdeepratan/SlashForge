@@ -30,6 +30,7 @@ records:
 
 - **`current_phase`** — the phase that just completed. Resume re-enters at `current_phase + 1`.
 - **`git_branch`** and the commit at checkpoint time.
+- **`metrics`**: verify retries, review failures and rejected plans, carried across a resume.
 - **`context_snapshot`** — the plan and tasks paths, which gates you have already answered, and
   a short summary of progress.
 

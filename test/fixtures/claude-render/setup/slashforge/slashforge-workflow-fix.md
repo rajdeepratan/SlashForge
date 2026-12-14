@@ -119,6 +119,20 @@ flow is red → green.
 
 ---
 
+## Link the test to the report (end of Phase 5)
+
+If `docs/slashforge/active/<change-slug>/investigation.md` exists, name it in a comment above the
+regression test, then append to the report:
+
+```markdown
+## Resolution
+Regression test: `<test file>`: `<test name>`. Fix: <one line>.
+```
+
+This spec file is part of the flow's output, like the test, so the context lock does not bar it.
+
+---
+
 ## Phase 6 — Verify: **hard test-diff check**
 
 Run the base Phase 6 verification (lint, test, build, convergence) **and** add a hard gate at the

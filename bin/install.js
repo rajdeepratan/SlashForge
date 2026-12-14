@@ -28,6 +28,9 @@ const GUIDE_FILES = [
   'slashforge-workflow-conflicts.md',
   'slashforge-workflow-test.md',
   'slashforge-workflow-refactor.md',
+  'slashforge-workflow-design.md',
+  'slashforge-workflow-metrics.md',
+  'slashforge-workflow-release.md',
   'slashforge-rules.md',
   'slashforge-skills.md',
   'slashforge-agents.md',
@@ -69,6 +72,7 @@ const COMMAND_FILES = [
   path.join('slashforge', 'review-pr.md'),
   path.join('slashforge', 'test.md'),
   path.join('slashforge', 'refactor.md'),
+  path.join('slashforge', 'release.md'),
 ];
 
 // Discipline skills. They install the same way as the commands above, as
@@ -1208,6 +1212,7 @@ async function install({ dryRun, assumeYes, project = false }) {
     console.log('  • /slashforge-review-pr [number] — review a PR against this repo\'s rules, then comment or approve');
     console.log('  • /slashforge-test [file|glob] — generate spec-based test coverage for existing files (no branch, no PR)');
     console.log('  • /slashforge-refactor [file|glob] — zero-functional-change refactor, gated by the suite passing before and after');
+    console.log('  • /slashforge-release [environment] — deploy and health-check with the repo\'s own commands, gated');
   }
   if (ok.agents) {
     if (!ok.claude) console.log('\nIn Cursor the commands are /slashforge-setup, /slashforge-code, …');

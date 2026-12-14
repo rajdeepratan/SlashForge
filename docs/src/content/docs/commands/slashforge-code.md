@@ -67,7 +67,7 @@ without your answer:
 | # | Phase | What happens |
 | --- | --- | --- |
 | 1 | Intake | Requirements gathering → `requirements.md`; auto-classifies trivial vs full |
-| 2 | Plan | `plan.md` + `tasks.md` — changes, surface, env vars, breaking changes, risks, tests |
+| 2 | Plan | `plan.md` + `tasks.md` — design, changes, surface, env vars, breaking changes, risks, tests |
 | 3 | **Confirm** | You approve the plan |
 | 4 | **Branch** | You choose the branch strategy |
 | 5 | Implement | TDD, systematic debugging, or subagent-driven as appropriate |
@@ -160,6 +160,24 @@ It will not quietly do full-sized work under the lean header.
 New abstractions, work spanning multiple layers, ambiguous requirements, or bug
 fixes where the root cause is not already understood — use full mode so
 systematic debugging runs in Phase 5.
+
+## Design record
+
+On the full path, `plan.md` carries a `## Design` section: the options considered, the choice,
+the reason, and any interface or data changes. You approve it with the plan at Phase 3. On
+archive, a lasting decision is added under `## Decisions` in `architecture.md`. Lean and
+trivial runs skip it.
+
+## Run metrics
+
+Each run counts verify retries, review failures and rejected plans, and writes them to
+`archive/<change>/summary.md` at cleanup, so you can compare runs over time. They stay in
+your repo and are not sent anywhere.
+
+## After the merge
+
+Releasing is a separate step:
+[`/slashforge-release`](/slashforge/commands/slashforge-release).
 
 ## Auto-classification
 

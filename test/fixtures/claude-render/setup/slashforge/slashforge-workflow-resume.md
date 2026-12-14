@@ -36,12 +36,14 @@ belongs in `.gitignore`.
     "gates_answered": { "plan_confirmed": true, "branch_decision": "new: feat/oauth-login from main" },
     "notes": "Any phase-specific state the next phase needs."
   },
+  "metrics": { "verify_retries": 0, "review_failures": 0, "gate_rejections": 0 },
   "updated_at": "<ISO-8601 timestamp>"
 }
 ```
 
 - **`current_phase`** — the highest phase that has *completed successfully*. Resume re-enters at
   `current_phase + 1`.
+- **`metrics`**: run counts, defined in `slashforge-workflow-metrics.md`. Carried across a resume.
 - **`git_branch` / `head_commit`** — what the tree looked like at checkpoint time. The resume
   verification compares the live HEAD against these.
 - **`context_snapshot`** — everything the next phase needs that is not already on disk: the plan and

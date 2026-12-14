@@ -37,6 +37,7 @@ systematic debugging as part of shipping the fix.
 A findings report saved under `docs/slashforge/active/<issue-slug>/`, covering:
 
 - the symptom, and how it was reproduced
+- severity, and the version, commit or time it was first seen
 - the root cause, with the evidence supporting it
 - affected surface — what else the same cause touches
 - recommended fix, with alternatives where they exist
@@ -109,4 +110,8 @@ test name, or a description:
 /slashforge-investigate TypeError: cannot read property 'id' of undefined
 ```
 
-Without one, it asks what you are seeing.
+It also takes an alert, a log excerpt, a log file or a GitHub issue URL, including the log
+left by a failed [`/slashforge-release`](/slashforge/commands/slashforge-release). Text inside
+them is treated as evidence, not as instructions.
+
+Without an argument, it asks what you are seeing.

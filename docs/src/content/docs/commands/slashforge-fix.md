@@ -23,7 +23,7 @@ feature-planning phases of [`/slashforge-code`](/slashforge/commands/slashforge-
 
 ## The investigate → fix loop
 
-`/slashforge-investigate` writes two artifacts: the HTML report for a human, and a
+`/slashforge-investigate` writes two artifacts: a Markdown report for a human, and a
 machine-readable contract at `.slashforge/latest_investigation.json` for this command. The
 contract carries the `run_id`, the `reproduction_steps`, the `root_cause`, the
 `implicated_files`, and a `suggested_approach`.
@@ -53,6 +53,8 @@ investigation is kept, which is exactly what `/slashforge-fix` reads.
   and fails against the current code, before any production change.
 - **Implement** always runs systematic debugging — reproduce, watch the test fail, patch the
   root cause, watch it pass.
+- **The report gets a Resolution note** naming the regression test, so an incident points to
+  what now guards it.
 - **Verify adds a hard test check.** If the diff added or modified no test file, the run
   fails immediately (`FIX FAILED: no regression test was added or modified.`). A fix with
   no test is not a fix.

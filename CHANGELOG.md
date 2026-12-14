@@ -6,6 +6,17 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **`/slashforge-release`.** Releases what is merged with the repo's own deploy, health check and rollback commands, read from `## Release` in `architecture.md`. Gated before deploy and before rollback; a failure saves a redacted log for `/slashforge-investigate`.
+- **Design record.** A full plan now carries a `## Design` section, approved at the Phase 3 gate. Lasting decisions move to `architecture.md` on archive.
+- **Run metrics.** Verify retries, review failures and rejected plans are kept in the checkpoint and written to `archive/<change>/summary.md`.
+- **Eval task set** in `evals/` for comparing versions by hand. Not published.
+
+### Changed
+- `/slashforge-investigate` accepts alerts, logs, log files and issue URLs, and records severity and first seen.
+- `/slashforge-fix` names its regression test in the investigation report.
+- `/slashforge-setup` asks for the release commands.
+
 ## [5.3.1] - 2026-10-09
 
 ### Fixed

@@ -24,6 +24,7 @@ The argument (if any) may be:
 
 - A free-form symptom description
 - A bug report or issue reference
+- An alert, a log excerpt or a log file path, including a failed `/slashforge-release`
 - Nothing → ask: **"What's the symptom you want me to investigate?"**
 
 Then begin Phase I1 — the workflow guide handles intake, the read-only investigation, and the
