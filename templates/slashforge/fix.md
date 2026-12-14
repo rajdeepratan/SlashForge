@@ -34,8 +34,8 @@ to patch against.
 
 Announce what you loaded and the scope you are locked to, then begin:
 
-> *"Loaded investigation `<run_id>`. Root cause: [one line]. Fixing test-first, scoped to:
-> `<file>`, `<file>` … Say 'stop' to abort."*
+> *"Loaded investigation `<run_id>` (severity: [severity], first seen: [version], when the contract has them).
+> Root cause: [one line]. Fixing test-first, scoped to: `<file>`, `<file>` … Say 'stop' to abort."*
 
 ## Workflow files
 
@@ -64,6 +64,7 @@ The fix overrides (full detail in `slashforge-workflow-fix.md`) are:
   failing regression test first, watch it fail, then patch until it passes.
 - **Phase 6 — Verify (hard test-diff check):** if the diff since the branch point adds or modifies
   **no** test file, the run fails immediately — a fix with no regression test is not a fix.
+- **Close the loop:** the regression test gets a comment naming the incident report, the report gets a `## Resolution` section naming the test, and the PR gets an Incident line (`slashforge-workflow-fix.md`).
 - **Phases 7–10** — review, push/PR, feedback and cleanup run as in the base workflow.
 
 **Mandatory gates** — stop and wait for the user at these points, same as `/slashforge-code`:

@@ -86,10 +86,28 @@ throwaway report:
 | Phase | Writes |
 | --- | --- |
 | 1 Intake | `active/<change>/requirements.md` — WHAT & WHY |
-| 2 Plan | `active/<change>/plan.md` + `tasks.md` — HOW & the checklist |
+| 2 Plan | `active/<change>/plan.md` + `tasks.md` — HOW & the checklist. A full plan includes a **Design** section |
+| 3 Confirm | you approve the plan **and its Design**; no Phase 4 without it |
 | 5 Implement | ticks each `- [ ]` in `tasks.md` as it lands |
 | 6 Verify | converges — every success criterion met, every box ticked |
-| 10 Cleanup | moves `active/<change>/` to `archive/<change>/` on merge |
+| 10 Cleanup | copies the Design's lasting decisions into `architecture.md`, writes `summary.md` (run metrics), then moves `active/<change>/` to `archive/<change>/` on merge |
+
+### The Design section
+
+A full plan records *why*, not just *what*: **options considered** (at least two, with their
+trade-offs), the **decision** and its reason, new or changed **interfaces**, and **data
+changes**. You approve it at the same Phase 3 gate as the plan, so you can reject the decision
+without rejecting the tasks. When the change merges, each lasting decision is copied into
+`architecture.md` under `## Design decisions`, so the next contributor does not have to
+rediscover it. Lean mode, trivial changes, `/slashforge-fix` and `/slashforge-refactor` skip it.
+
+### Run metrics
+
+Each run counts its **verify retries**, **review failures** and **gate rejections** in the
+checkpoint, and writes them to `archive/<change>/summary.md` at cleanup (`.slashforge/` is
+gitignored, so the archive is where they survive). The counters only record what happened; they
+never change what the workflow does. Maintainers use them to compare SlashForge versions on a
+fixed task set (`evals/` in the source repo, not shipped).
 
 Lean mode (`-quick`) and auto-classified **trivial** changes write a lean
 `plan.md` + `tasks.md` and skip `requirements.md` — but they still get an

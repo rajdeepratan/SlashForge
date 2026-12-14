@@ -1,0 +1,39 @@
+{
+  "id": "fix-bug",
+  "title": "Fix from an investigation contract",
+  "command": "/slashforge-fix",
+  "prompt": "Run the fix from the loaded investigation.",
+  "seed": {
+    "contract.json": ".slashforge/latest_investigation.json"
+  },
+  "checks": [
+    {
+      "name": "suite passes",
+      "type": "command",
+      "run": "npm test"
+    },
+    {
+      "name": "pager fixed",
+      "type": "command",
+      "run": "node -e \"process.exit(JSON.stringify(require('./src/pager.js').page([1,2,3,4,5],1,2))==='[1,2]'?0:1)\""
+    },
+    {
+      "name": "regression test links the incident",
+      "type": "file-contains",
+      "glob": "spec/*.spec.js",
+      "pattern": "investigation\\.md|pager-off-by-one"
+    },
+    {
+      "name": "incident report records the resolution",
+      "type": "file-contains",
+      "glob": "docs/slashforge/*/pager-off-by-one/investigation.md",
+      "pattern": "^## Resolution"
+    },
+    {
+      "name": "verify retries within budget",
+      "type": "metric-max",
+      "metric": "verify_retries",
+      "max": 2
+    }
+  ]
+}

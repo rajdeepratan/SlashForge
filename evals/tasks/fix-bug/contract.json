@@ -1,0 +1,14 @@
+{
+  "run_id": "pager-off-by-one",
+  "reproduction_steps": [
+    "Call page([1,2,3,4,5], 1, 2)",
+    "Expected [1,2] (page 1 is the first page); actual [3,4]"
+  ],
+  "root_cause": "page() treats pageNumber as 0-based: start = pageNumber * pageSize, but the contract is 1-based.",
+  "implicated_files": [{ "filepath": "src/pager.js", "line_numbers": [5] }],
+  "suggested_approach": "Use (pageNumber - 1) * pageSize.",
+  "source": "issue",
+  "severity": "high",
+  "first_seen_version": "1.0.0",
+  "incident_ref": "eval-fixture#1"
+}

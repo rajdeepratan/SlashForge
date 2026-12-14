@@ -75,6 +75,10 @@ What the user can do once this ships.
 ## Approach
 2–3 sentences on the shape of the change.
 
+## Design
+Full plans only. Options considered (with trade-offs), the decision and its reason,
+interfaces, data changes. Approved at the Phase 3 gate.
+
 ## Files
 - Create / Modify / Remove — exact paths and the responsibility of each.
 
@@ -101,6 +105,24 @@ What will be tested and how it is proven.
 Flip `- [ ]` to `- [x]` in place as each step completes — `tasks.md` is a live
 document, not a record written once.
 
+### `architecture.md` — two sections the workflow reads and writes
+
+```markdown
+## Release
+| Step | Command |
+|---|---|
+| Deploy | `<the repo's own deploy command>` |
+| Health check | `<command that exits 0 when the release is healthy>` |
+| Rollback | `<the repo's own rollback command>` |
+
+## Design decisions
+- **<change-slug>** (<merge date>) — <decision>. Why: <reason>.
+```
+
+`## Release` is written by `/slashforge-setup` from what the user confirms and read by
+`/slashforge-release`. A step with no command is written `none`. Commands only — **never a secret**.
+SlashForge does not deploy anything itself; it runs these, after the user says yes.
+
 ## The lifecycle
 
 The phases of `/slashforge-code` are the lifecycle; there are no separate
@@ -113,7 +135,15 @@ commands.
 | Apply    | 5 (implement)  | work `tasks.md`, flipping `- [ ]` to `- [x]` |
 | Converge | 6 (verify)     | check every success criterion in `requirements.md`; all task boxes ticked |
 | Review   | 7 (review)     | change matches `requirements.md` and honours `constitution.md` |
-| Archive  | 10 (post-merge)| move `active/<change>/` → `archive/<change>/`; update `status.md` |
+| Design   | 2–3 (plan + gate) | the plan's `## Design` is approved with the plan (full runs only) |
+| Archive  | 10 (post-merge)| copy the Design's lasting decisions into `architecture.md`; write `summary.md`; move `active/<change>/` → `archive/<change>/`; update `status.md` |
+
+**Archiving decisions.** Before the move, copy each *lasting* decision from the plan's `## Design`
+into `architecture.md` under `## Design decisions`, one entry per decision:
+`- **<change-slug>** (<merge date>) — <decision>. Why: <reason>.` A lasting decision is one a future
+contributor would otherwise have to rediscover (a pattern, a boundary, a format); a one-off
+implementation detail is not. No Design section (lean, trivial, fix, refactor) → nothing to copy.
+`summary.md` (the run metrics) is defined in `slashforge-workflow-evals.md`.
 
 The lean path (`/slashforge-code -quick`) writes a lean `plan.md` + `tasks.md` and
 skips `requirements.md`. A trivial change that never created an `active/<change>/`

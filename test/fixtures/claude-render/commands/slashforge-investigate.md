@@ -24,6 +24,7 @@ The argument (if any) may be:
 
 - A free-form symptom description
 - A bug report or issue reference
+- A production signal — an alert, a log excerpt or a GitHub issue — pasted or linked; or `release`, to investigate the last failed `/slashforge-release` from the logs it captured
 - Nothing → ask: **"What's the symptom you want me to investigate?"**
 
 Then begin Phase I1 — the workflow guide handles intake, the read-only investigation, and the
@@ -31,7 +32,7 @@ report.
 
 ## Phases
 
-- **I1 — Investigation Intake:** parse input, extract expected vs. actual behaviour, ask clarifying questions until the scope is clear, and pick the kebab `<issue-slug>` for the `active/<issue-slug>/` folder
+- **I1 — Investigation Intake:** parse input (SlashForge runs no monitor — you supply the alert, log or issue), extract expected vs. actual behaviour, ask clarifying questions until the scope is clear, and pick the kebab `<issue-slug>` for the `active/<issue-slug>/` folder
 - **I2 — Investigate (read-only):** reproduce, bisect, trace, read code. Consults the code graph when Graphify is installed. **No edits to application code**
 - **I3 — Report & hand-off:** write the findings report **and** the structured `.slashforge/latest_investigation.json` hand-off artifact, summarise in chat, hand off to `/slashforge-fix` (or `/slashforge-code`)
 
@@ -49,7 +50,7 @@ reference, or a summary of the symptom — **never a timestamp**), chosen at Pha
 
 Alongside the report, Phase I3 also writes `.slashforge/latest_investigation.json` — the
 **investigation contract**, a machine-readable summary (`run_id` = the issue slug,
-`reproduction_steps`, `root_cause`, `implicated_files`, `suggested_approach`) that `/slashforge-fix`
+`reproduction_steps`, `root_cause`, `implicated_files`, `suggested_approach`, plus `source`, `severity` and `first_seen_version`) that `/slashforge-fix`
 reads to patch the bug test-first without re-running discovery. `.slashforge/` is machine-local run
 state; gitignore it.
 
