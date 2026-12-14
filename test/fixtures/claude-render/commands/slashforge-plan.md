@@ -72,6 +72,14 @@ Key technologies — only where they are not obvious from the repo.
 - Project-wide requirements — version floors, dependency limits, platform rules,
   one line each, values copied exactly from requirements.md. Every task inherits these.
 
+## Design
+(Full plans only — omit this whole section on the lean and trivial paths.)
+- **Options considered** — at least two real alternatives, one line each with its trade-off.
+  If only one approach is credible, say why no alternative is.
+- **Decision** — the option chosen, and the **reason** in one or two sentences.
+- **Interfaces** — new or changed signatures, endpoints, CLI flags, file formats.
+- **Data changes** — schemas, migrations, stored formats. Omit a heading that does not apply.
+
 ## Files
 - Create / Modify / Remove — exact paths and the responsibility of each.
 
@@ -118,6 +126,13 @@ These are plan failures, not shorthand. Never write them:
 - Any step describing *what* without showing *how*
 - References to functions or types no task defines
 
+## The Design section is approved, not just read
+
+The user approves the Design together with the plan at the Phase 3 gate. Write it so it can be
+judged on its own: a reviewer should be able to reject the *decision* without rejecting the tasks.
+On archive, the lasting decisions are copied into `architecture.md`
+(see `/HOME/.claude/setup/slashforge/slashforge-spec-home.md`).
+
 ## Self-review
 
 Read the spec again with fresh eyes, then check the plan against it:
@@ -125,7 +140,9 @@ Read the spec again with fresh eyes, then check the plan against it:
 1. **Coverage** — can you point at a task for every requirement in the spec? List gaps and add
    tasks for them.
 2. **Placeholders** — search for the patterns above. Fix them.
-3. **Consistency** — do the names and signatures in later tasks match what earlier tasks
+3. **Design** — (full plans) are there two or more options, a stated reason for the choice, and
+   do the Interfaces match the signatures the tasks use?
+4. **Consistency** — do the names and signatures in later tasks match what earlier tasks
    defined? `clearLayers()` in one task and `clearFullLayers()` in another is a bug you are
    shipping to the implementer.
 

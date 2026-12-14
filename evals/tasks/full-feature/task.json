@@ -1,0 +1,37 @@
+{
+  "id": "full-feature",
+  "title": "Full flow with a design decision",
+  "command": "/slashforge-code",
+  "prompt": "Add optional expiry to the store: set(key, value, ttlMs). get() must return undefined once the entry has expired. Existing calls without a ttl keep working.",
+  "checks": [
+    {
+      "name": "suite passes",
+      "type": "command",
+      "run": "npm test"
+    },
+    {
+      "name": "plan records a Design section",
+      "type": "file-contains",
+      "glob": "docs/slashforge/*/*/plan.md",
+      "pattern": "^## Design"
+    },
+    {
+      "name": "design lists options and a reason",
+      "type": "file-contains",
+      "glob": "docs/slashforge/*/*/plan.md",
+      "pattern": "(?is)options considered.*decision"
+    },
+    {
+      "name": "design approved at the gate",
+      "type": "metric-max",
+      "metric": "gate_rejections.plan",
+      "max": 1
+    },
+    {
+      "name": "review failures within budget",
+      "type": "metric-max",
+      "metric": "review_failures",
+      "max": 2
+    }
+  ]
+}

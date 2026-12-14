@@ -862,6 +862,11 @@ td:first-child { font-family: var(--mono); font-size: 14px; overflow-wrap: anywh
 /* Four commands read badly as four ~254px columns inside the 1080px band — the
    descriptions wrap to five lines. Two-up gives each cell ~508px. */
 .cells--quad { grid-template-columns: repeat(2, 1fr); }
+/* Nine commands fill a 3x3 grid; two-up would strand the last one. */
+.cells--triple { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 1024px) {
+  .cells--triple { grid-template-columns: repeat(2, 1fr); }
+}
 /* Two members read as two half-width tiles rather than two stranded cells in a
    four-column grid with empty columns to their right. */
 .cells--pair { grid-template-columns: repeat(2, 1fr); }
@@ -999,7 +1004,7 @@ td:first-child { font-family: var(--mono); font-size: 14px; overflow-wrap: anywh
   .shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: none; }
   .topnav { display: none; }
-  .cells, .cells--quad, .cells--pair { grid-template-columns: minmax(0, 1fr); }
+  .cells, .cells--quad, .cells--triple, .cells--pair { grid-template-columns: minmax(0, 1fr); }
   .terms { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .terms__col .term__body { font-size: 14px; }
   .search-btn { min-width: 0; }

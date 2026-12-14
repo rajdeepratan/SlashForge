@@ -43,7 +43,8 @@ Lint, tests, build and convergence all pass with evidence → proceed to Phase 7
 ## On failure (any command exits non-zero, or convergence is not met)
 
 - **`current_attempt <= max_retries`** → run **Localized Patch Generation** below, then
-  `current_attempt += 1` and re-run the whole suite from the top.
+  `current_attempt += 1`, count it (`metrics.verify_retries += 1`, see `slashforge-workflow-evals.md`)
+  and re-run the whole suite from the top.
 - **`current_attempt > max_retries`** → run the **Human Intervention Gate** below. Do not keep
   retrying past three.
 
@@ -75,7 +76,7 @@ VERIFY FAILED: 3 consecutive test/build failures.
 
 Summarise what failed on each attempt, then wait for the user to type one of:
 
-- **`proceed`** — the user has fixed the code by hand. Reset `current_attempt = 1` and re-run the
+- **`proceed`** — the user has fixed the code by hand. Count it as a retry. Reset `current_attempt = 1` and re-run the
   verification suite from the top.
 - **`abort`** — roll the branch back to the pre-implementation state and exit the run:
 

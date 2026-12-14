@@ -30,6 +30,10 @@ The flow is driven by a structured artifact `/slashforge-investigate` writes to
 }
 ```
 
+The five keys above are the required ones. A contract written by `/slashforge-investigate` since the
+maintain loop also carries `source`, `severity`, `first_seen_version` and `incident_ref`. They are
+**optional** — an older contract without them is still valid; treat them as empty.
+
 - **`reproduction_steps`** drive the regression test — each entry is a step that triggers the bug.
 - **`implicated_files`** are the *entire* editable surface for this run. The fix does not read or
   change a file that is not listed. A test file created for the fix is allowed even if it was not
@@ -73,7 +77,7 @@ so Phase 2 writes `plan.md`/`tasks.md` into that **same** folder and Phase 10 ar
 ## Phase 2 — Plan: **Test-Driven Development enforced**
 
 Produce a plan with `slashforge-plan`, written to `docs/slashforge/active/<change-slug>/plan.md` +
-`tasks.md` in the **lean plan format** (Changes + Test strategy; add another section only if it
+`tasks.md` in the **lean plan format** (Changes + Test strategy, **no Design section**; add another section only if it
 genuinely applies). There is no `requirements.md`.
 
 The plan **must** open with a regression test, before any production change:
@@ -139,6 +143,24 @@ the bug is gone. This check is in addition to, not a replacement for, the base w
 rule that the regression test must be seen failing before the fix and passing after.
 
 ---
+
+## Close the loop — link the test back to the incident
+
+A fix is not done until the regression test and the incident point at each other:
+
+1. **Test → incident.** The regression test carries a one-line comment naming its incident, in the
+   repo's comment style: the report path `docs/slashforge/active/<run_id>/investigation.md`, plus
+   `incident_ref` when it is not empty. Do not rename or restructure the test to fit.
+2. **Incident → test.** Append a `## Resolution` section to that `investigation.md`: the regression
+   test's file and name, the fix's root cause in one line, and — once Phase 8 creates it — the PR.
+   This is a Markdown edit inside the change's own folder, so it ships in the same PR and archives
+   with it.
+3. **PR.** Phase 8's PR description gains an **Incident** line: the report path, `severity`,
+   `first_seen_version`, and `incident_ref` if any. A fix for a `critical` or `high` incident says so
+   in the PR title's body, not only in the report.
+
+After the merge, tell the user the fix is on the base branch and ships with the next
+`/slashforge-release`. SlashForge does not release it for them.
 
 ## Phases 7–10 — Base workflow unchanged
 

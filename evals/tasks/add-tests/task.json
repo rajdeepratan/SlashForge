@@ -1,0 +1,29 @@
+{
+  "id": "add-tests",
+  "title": "Spec-based coverage without touching production code",
+  "command": "/slashforge-test src/text.js",
+  "prompt": "Cover src/text.js.",
+  "checks": [
+    {
+      "name": "suite passes",
+      "type": "command",
+      "run": "npm test"
+    },
+    {
+      "name": "a test file was added",
+      "type": "file-exists",
+      "glob": "spec/*.spec.js"
+    },
+    {
+      "name": "production code untouched",
+      "type": "command",
+      "run": "git diff --quiet HEAD -- src"
+    },
+    {
+      "name": "error paths are covered",
+      "type": "file-contains",
+      "glob": "spec/*.spec.js",
+      "pattern": "throws|rejects"
+    }
+  ]
+}

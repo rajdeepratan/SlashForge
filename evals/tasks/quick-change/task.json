@@ -1,0 +1,37 @@
+{
+  "id": "quick-change",
+  "title": "Small change through lean mode",
+  "command": "/slashforge-code -quick",
+  "prompt": "Add a clamp(n, min, max) function to src/math.js, exported, with a test.",
+  "checks": [
+    {
+      "name": "suite passes",
+      "type": "command",
+      "run": "npm test"
+    },
+    {
+      "name": "clamp implemented",
+      "type": "file-contains",
+      "glob": "src/math.js",
+      "pattern": "clamp"
+    },
+    {
+      "name": "clamp tested",
+      "type": "file-contains",
+      "glob": "spec/*.spec.js",
+      "pattern": "clamp"
+    },
+    {
+      "name": "lean plan has no Design section",
+      "type": "file-lacks",
+      "glob": "docs/slashforge/*/*/plan.md",
+      "pattern": "^## Design"
+    },
+    {
+      "name": "verify retries within budget",
+      "type": "metric-max",
+      "metric": "verify_retries",
+      "max": 2
+    }
+  ]
+}

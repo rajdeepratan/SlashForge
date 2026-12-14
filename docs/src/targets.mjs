@@ -30,6 +30,7 @@ export const SWITCHABLE = [
   'resume',
   'test',
   'refactor',
+  'release',
   'brainstorm',
   'plan',
   'debug',
