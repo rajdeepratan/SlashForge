@@ -233,3 +233,44 @@ test('the workflow re-checks the changed files before verifying', () => {
     assert.ok(lines(body) <= 200, `${h}: workflow.md is ${lines(body)} lines`);
   });
 });
+
+const stripFrontmatter = (s) => s.replace(/^(---\n[\s\S]*?\n---\n)+/, '');
+
+test('each risky area has its own table row', () => {
+  everyHost(RISK, (body, h) => {
+    const text = stripFrontmatter(body);
+    for (const area of ['authentication', 'permissions', 'payments', 'personal data', 'secrets',
+      'database migrations', 'CI', 'release or deploy']) {
+      assert.ok(text.includes(`| ${area} |`), `${h}: no table row for "${area}"`);
+    }
+  });
+});
+
+test('a late switch keeps the code and the baseline, and resume cannot skip the Design', () => {
+  everyHost(RISK, (body, h) => {
+    assert.match(body, /WIP commit/, `${h}: late code must be committed`);
+    assert.match(body, /keep the original `baseline_commit`/i, `${h}: baseline must not move`);
+    assert.match(body, /rewrite the checkpoint/i, `${h}: stale checkpoint skips the full path`);
+    assert.match(body, /watch it fail against `baseline_commit`/, `${h}: red run with the patch in place`);
+  });
+  everyHost('slashforge-workflow.md', (body, h) => {
+    assert.match(body, /risky run with no approved Design/, `${h}: Phase 6 must not depend on remembering the mode`);
+    assert.match(body, /after each retry patch/, `${h}: retry patches are re-checked`);
+    assert.match(body, /never for a risky change/, `${h}: quick reply cannot force lean`);
+  });
+});
+
+test('lean mode checks the risk on the description before planning', () => {
+  everyHost('slashforge-workflow-quick.md', (body, h) => {
+    const row = body.split('\n').find((l) => l.startsWith('| **1 Intake**'));
+    assert.ok(row.includes(RISK), `${h}: the intake override skips the risk check`);
+  });
+});
+
+test('a handed-over risky bug fix keeps the fix flow safeguards', () => {
+  everyHost(RISK, (body, h) => {
+    for (const s of ['slashforge-workflow-fix.md', '## Resolution', 'Incident', 'no test']) {
+      assert.ok(body.includes(s), `${h}: handover lost "${s}"`);
+    }
+  });
+});

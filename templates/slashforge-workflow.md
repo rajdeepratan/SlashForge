@@ -49,7 +49,7 @@ re-enters at `current_phase + 1`; format in **`slashforge-workflow-resume.md`**.
    - No new module, dependency, abstraction, or public API surface
    - Description contains none of these force-full keywords: `refactor`, `migrate`, `integrate`, `implement`, `rewrite`, `wire up`, `design`
    - When uncertain → **default to full flow**
-3. **Announce the decision** before any token-heavy work: *"Treating this as [trivial | full]. [One-line reason from the checklist.] Say 'full flow' or 'quick' to override."* A user reply of `quick` or `trivial` forces the lean path (never for a risky change); `full` or `full flow` forces the full path.
+3. **Announce the decision** before any token-heavy work: *"Treating this as [trivial | full]. [One-line reason from the checklist.] Say 'full flow' or 'quick' to override."* (Offer no override for a risky change.) A user reply of `quick` or `trivial` forces the lean path (never for a risky change); `full` or `full flow` forces the full path.
 4. **Trivial path:** skip `slashforge-brainstorm`. Go to Phase 2 with the **Lean plan format** (see Phase 2). Phases 3–10 run as normal — every user gate and Phase 6 verification stay in place.
 5. **Full path:** invoke `slashforge-brainstorm`. It writes `docs/slashforge/active/<change>/requirements.md` as Markdown by itself (see `slashforge-spec-home.md`). Cover goal, user-visible behaviour, constraints, out-of-scope items, success criteria. Ask clarifying questions until the request is unambiguous. Do not propose a plan yet.
 6. **Pick the change-slug (every path).** The change needs a short kebab `<change-slug>` — it names the `docs/slashforge/active/<change-slug>/` folder the plan and tasks (and, on the full path, `requirements.md`) are written into, and the folder Phase 10 archives on merge. The full path's `slashforge-brainstorm` picks it; the **trivial** path picks it here at intake; **`-quick` lean mode** picks it when it writes the plan (see `slashforge-workflow-quick.md`). Every path produces one `active/<change-slug>/` folder.
@@ -126,7 +126,7 @@ re-enters at `current_phase + 1`; format in **`slashforge-workflow-resume.md`**.
 | Everything else that is testable (features, tasks, refactors) | `slashforge-tdd` |
 | Genuinely not testable (docs, config, infra-only tweaks) | No Phase 5 skill — state *why* TDD was skipped, then implement |
 
-When uncertain, pick `slashforge-tdd` and note the reasoning. `/slashforge-code -quick` always lands in row 3 or 4 — never `slashforge-debug`, never `slashforge-parallel`.
+When uncertain, pick `slashforge-tdd` and note the reasoning. A lean run always lands in row 3 or 4 — never `slashforge-debug`, never `slashforge-parallel`.
 
 <!--target:claude-->
 1. Select the appropriate specialist coding agent based on the task type (see Agent Selection Table in `slashforge-workflow-agents.md`). If no suitable agent exists, create it on the fly and notify the user: *"I created a `[name]` agent to handle this — saved to `.claude/agents/[name].md`"*
@@ -141,7 +141,7 @@ When uncertain, pick `slashforge-tdd` and note the reasoning. `/slashforge-code 
 
 ## Phase 6 — Verify (Lint, Test, Build)
 
-**Skill:** `slashforge-verify`. **Read `slashforge-workflow-verify.md`** — it carries the full phase. First re-check the changed files against `slashforge-workflow-risk.md`; a risky lean, trivial or fix run goes no further.
+**Skill:** `slashforge-verify`. **Read `slashforge-workflow-verify.md`** — it carries the full phase. First, and after each retry patch, re-check the changed files against `slashforge-workflow-risk.md`; a risky run with no approved Design goes no further.
 
 Phase 6 is a **localized micro-state machine**. Use `baseline_commit` (the pre-Phase-5 SHA); set
 `max_retries = 3`, `current_attempt = 1`. Run lint, tests, build and convergence against the spec —

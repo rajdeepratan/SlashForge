@@ -328,7 +328,7 @@ Lean workflow for small changes where the full `/slashforge-code` ceremony is ov
 
 All four user gates stay (plan confirmation, branch, PR, cleanup). Phase 6 lint/test/build verification stays. Phase 5 runs TDD when the change is testable, straight implementation otherwise. No `slashforge-debug`, no `slashforge-parallel`.
 
-`/slashforge-code -quick` does **not auto-escalate**: if the plan reveals more than 2 files or a new abstraction, it stops and tells you to restart with `/slashforge-code`. Typical footprint: **40 to 70k tokens** (vs `/slashforge-code`'s 100 to 250k).
+`/slashforge-code -quick` does **not auto-escalate** for size (a risky change is the exception and always runs in full): if the plan reveals more than 2 files or a new abstraction, it stops and tells you to restart with `/slashforge-code`. Typical footprint: **40 to 70k tokens** (vs `/slashforge-code`'s 100 to 250k).
 
 Use for: typos, copy changes, config tweaks, renames, minor refactors touching ≤ 2 files.
 Don't use for: bug fixes where the root cause isn't already understood (use `/slashforge-code`), anything multi-file with new abstractions.

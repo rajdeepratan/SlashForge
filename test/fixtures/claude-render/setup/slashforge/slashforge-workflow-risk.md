@@ -42,13 +42,31 @@ Name the area you found, so the user knows why the path changed:
 | `/slashforge-code -quick`, or a `quick` or `trivial` reply | Say why, then drop the lean overrides and take the full path |
 | `/slashforge-fix` | Stop and ask the user to type `/slashforge-code <issue-slug>` |
 
-`/slashforge-code <issue-slug>` reads the same investigation, so nothing is retyped. The fix still
-starts with a failing regression test (`slashforge-debug` at Phase 5).
+## The fix handover
+
+`/slashforge-code <issue-slug>` reads the same investigation, so nothing is retyped. (A run started with
+`--issue` may have no `investigation.md`: run `/slashforge-investigate` first.) When the investigation is a
+bug, the full flow keeps the fix flow's safeguards from `slashforge-workflow-fix.md`:
+
+- a failing regression test first (`slashforge-debug` at Phase 5), with the incident comment;
+- the Phase 6 gate that fails the run when no test was added or changed;
+- the `## Resolution` section in the report, and the Incident line in the PR.
+
+Its other overrides (skipped intake, lean plan, file lock) do not apply.
 
 `/slashforge-refactor` and `/slashforge-test` are not covered: neither is allowed to change behaviour.
 
 ## Found late
 
 A lean, trivial or fix run can turn out to be risky once the files are open. Do not verify or push it.
-Say what you found, then go back to Phase 1 on the full path (`/slashforge-fix`: stop and hand over,
-as above). Leave the code already written on the branch; the full plan covers it.
+
+1. Say what you found.
+2. Commit any code already written as a WIP commit on the branch.
+3. Keep the original `baseline_commit`, so the re-check, the tests and `abort` still cover that code.
+4. Rewrite the checkpoint: `current_phase: 0`, no plan or design approval, same branch and baseline. A
+   resume then starts at Phase 1 instead of skipping ahead.
+5. Go back to Phase 1 on the full path. Phase 4 is already answered: stay on the branch.
+6. If a bug patch is already in place, run the regression test with the production files restored from
+   `baseline_commit`, watch it fail against `baseline_commit`, then put the patch back.
+
+For `/slashforge-fix`, do steps 1 to 4, then stop and hand over as above.

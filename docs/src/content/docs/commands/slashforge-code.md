@@ -131,7 +131,7 @@ If you want a materially cheaper run, that lever is
 
 For small, well-scoped changes where the full ceremony is overkill: single-file
 fixes, copy changes, config tweaks, renames, refactors touching two files or
-fewer.
+fewer. A [risky change](#risky-changes) never runs lean, even with the flag.
 
 Typical cost: **40–70k tokens** — a far bigger saving than Graphify offers,
 because it removes whole phases rather than making exploration cheaper. Lean
