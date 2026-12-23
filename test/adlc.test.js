@@ -193,3 +193,43 @@ test('no guide or command still describes HTML reports', () => {
     assert.doesNotMatch(body, /investigation-\*\.html|investigations\/investigation/, `${h}: workflow names the old HTML report`);
   });
 });
+
+// --- R5: risky changes take the full path -----------------------------------
+
+const RISK = 'slashforge-workflow-risk.md';
+
+test('the risk guide ships on every host', () => {
+  assert.ok(GUIDE_FILES.includes(RISK));
+});
+
+test('the risk guide names every risky area and how to judge a change', () => {
+  everyHost(RISK, (body, h) => {
+    const areas = ['authentication', 'permissions', 'payments', 'personal data', 'secrets',
+      'database migrations', 'CI', 'release', 'deploy'];
+    for (const area of areas) assert.ok(body.includes(area), `${h}: risk guide lost "${area}"`);
+    assert.match(body, /what the change does/i, `${h}: judged by behaviour, not wording`);
+    assert.match(body, /unsure.*risky/i, `${h}: unsure means risky`);
+    assert.match(body, /comments? or documentation/i, `${h}: comment-only exception`);
+    assert.match(body, /no override/i, `${h}: lean mode cannot be forced`);
+    assert.match(body, /\/slashforge-code <issue-slug>/, `${h}: fix hands over to the full flow`);
+    assert.match(body, /regression test/i, `${h}: the handover keeps the regression test`);
+    assert.match(body, /back to Phase 1/, `${h}: late risk goes back to planning`);
+    assert.ok(lines(body) <= 200, `${h}: risk guide is ${lines(body)} lines`);
+  });
+});
+
+test('every path that can skip the full flow points to the risk guide', () => {
+  const callers = ['slashforge-workflow.md', 'slashforge-workflow-quick.md', 'slashforge-workflow-fix.md',
+    path.join('slashforge', 'code.md'), path.join('slashforge', 'fix.md')];
+  for (const f of callers) {
+    everyHost(f, (body, h) => assert.ok(body.includes(RISK), `${h}: ${f} does not point to the risk guide`));
+  }
+});
+
+test('the workflow re-checks the changed files before verifying', () => {
+  everyHost('slashforge-workflow.md', (body, h) => {
+    const phase6 = body.slice(body.indexOf('## Phase 6'), body.indexOf('## Phase 7'));
+    assert.ok(phase6.includes(RISK), `${h}: no risk re-check at Phase 6`);
+    assert.ok(lines(body) <= 200, `${h}: workflow.md is ${lines(body)} lines`);
+  });
+});

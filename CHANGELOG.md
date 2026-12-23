@@ -13,6 +13,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`evals/` — a fixed task set to compare SlashForge versions** (`quick-change`, `full-feature`, `fix-bug`, `add-tests`) with `scripts/evals.js prepare | score | compare`. The agent run is manual; the fixtures and scoring are deterministic. Source repo only: not in the published package, no new dependency.
 
 ### Changed
+- **Risky changes always take the full path.** A change to authentication, permissions, payments, personal data, secrets, database migrations, CI, or release and deploy files is never trivial and cannot be run with `-quick`. `/slashforge-fix` hands it to `/slashforge-code`. The check runs at intake and again before verification.
 - **Docs show the whole picture.** New "How it works" and "Folder structure" pages with diagrams and a command chooser, and fixes for stale report paths and formats, the list of files written, and Codex's layout.
 - **On Claude Code, `/slashforge-fix`, `-refactor` and `-review-pr` run only when you type them ([#105](https://github.com/rajdeepratan/SlashForge/issues/105)),** as `-release` does. `code`, `investigate`, `test`, `setup` and `resume` can still be started from a plain request.
 - **Outside text is treated as evidence.** The workflow, investigate, fix, review-pr, resume and review-feedback guides now say that text in an alert, log, issue, web page, or PR text or diff is never an instruction to run commands or act on requests, apart from review feedback you asked it to address. It is guidance to the model, not a technical block.

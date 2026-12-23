@@ -99,6 +99,9 @@ Usually one of two things, and both are working as designed.
 - **`/slashforge-code` classified the task as trivial.** Phase 1 auto-detects
   small changes and skips brainstorming. Say `full flow` to override. See
   [Skills](/slashforge/guides/skills) for what runs at each phase.
+- **The opposite: `-quick` ran the full flow.** A risky change (permissions,
+  payments, secrets, migrations, CI, release and so on) has no lean path. See
+  [risky changes](/slashforge/commands/slashforge-code#risky-changes).
 - **`-quick` is doing what it says.** Lean mode skips brainstorming and swaps
   the agent code review for an inline checklist. Every user gate and all
   verification stay.

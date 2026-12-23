@@ -22,8 +22,12 @@ touching ≤ 2 files.
 requirements, bug fixes where the root cause isn't already understood (use full
 mode so `slashforge-debug` runs in Phase 5).
 
-Lean mode **does not auto-escalate**. If you're unsure, use full `/slashforge-code` —
+Lean mode **does not auto-escalate** for size or difficulty. If you're unsure, use full `/slashforge-code` —
 its fast path already handles trivial tasks without the ceremony.
+
+**The one exception is risk.** Read `slashforge-workflow-risk.md` before anything else. For a risky
+change (authentication, permissions, payments, secrets, migrations, CI, release and so on), say why,
+ignore every override in this file and run the full path. There is no override.
 
 <!--target:claude-->
 **Code graph (Graphify) in lean mode:** skip it. If Graphify is installed and its

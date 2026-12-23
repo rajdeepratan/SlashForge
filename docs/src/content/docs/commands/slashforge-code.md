@@ -188,6 +188,20 @@ and use a lean plan; full tasks run everything.
 Override in your reply with `full flow` or `quick`. Phases 3–10 run normally on
 both paths, so every gate and the Phase 6 verification stay in place.
 
+## Risky changes
+
+A change to authentication, permissions, payments, personal data, secrets,
+database migrations, CI, or release and deploy files is never treated as
+trivial. It runs on the full path, with an approved design and the full review.
+
+It is judged by what the change does, not only by its wording: "let support
+delete users" changes permissions. When in doubt it counts as risky. A change
+only to comments or documentation does not.
+
+There is no override. With `-quick`, or a `quick` reply, the workflow says why
+and runs in full anyway. The check runs again before verification, so a change
+that turns out to be risky goes back to planning.
+
 ## Auto-coverage check
 
 On non-trivial features, the workflow checks whether the change introduces a new
