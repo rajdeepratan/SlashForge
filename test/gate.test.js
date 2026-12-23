@@ -191,3 +191,40 @@ test('the usual ways of running a recorded command are recognised', () => {
   matches('`vercel --prod`', ['vercel --yes --prod'], ['vercel', 'vercel logs']);
   matches('on merge (GitHub Actions)', [], ['on merge']);
 });
+
+test('a release step written in prose never blocks other commands', () => {
+  for (const cell of ["Promote in Vercel's dashboard", 'press the "Promote" button, 6" wide']) {
+    matches(cell, [], ['ls', 'git status']);
+  }
+});
+
+test('common build, test and install steps of a recorded deploy stay free', () => {
+  matches('`pip install -r r.txt && pytest && ./deploy.sh`', ['./deploy.sh'], ['pytest', 'pip install -r r.txt']);
+  matches('`go test ./... && goreleaser release`', ['goreleaser release'], ['go test ./...']);
+  matches('`cargo build --release && fly deploy`', ['fly deploy'], ['cargo build --release']);
+  matches('`docker build -t app . && docker push app`', ['docker push app'], ['docker build -t app .']);
+  matches('`rm -rf dist && vite build && wrangler pages deploy dist`', ['wrangler pages deploy dist'],
+    ['rm -rf dist', 'vite build']);
+  matches('`npm run build:prod && firebase deploy`', ['firebase deploy'], ['npm run build:prod']);
+});
+
+test('a placeholder keeps the text around it, and flags after a subcommand are optional', () => {
+  matches('`make deploy-$ENV`', ['make deploy-prod'], ['make test', 'make lint']);
+  matches('`npm run deploy:$ENV`', ['npm run deploy:prod'], ['npm run dev']);
+  matches('`./deploy-<env>.sh`', ['./deploy-prod.sh', 'bash deploy-prod.sh'], ['./build.sh']);
+  matches('`fly deploy --remote-only`', ['fly deploy'], ['fly logs']);
+  matches('`./ops/deploy.sh`', ['bash -x ops/deploy.sh', 'source ops/deploy.sh', '. ./ops/deploy.sh'], []);
+  matches('`make api` then `make web`', ['make api', 'make web'], ['make test']);
+  matches('manual-deploy.sh', ['./manual-deploy.sh'], []);
+});
+
+test('PowerShell quoting and shell comments do not cause false blocks', () => {
+  const r = repo();
+  const ps = (command) => run(r, 'claude', '', JSON.stringify({ tool_name: 'PowerShell', tool_input: { command } }));
+  for (const c of ['cd "C:\\Users\\me\\"', 'Write-Output "a`nb"', 'dir `\n -Force', "$x = @'\ndon't\n'@"]) {
+    assert.deepStrictEqual([ps(c).status, ps(c).stdout], [0, ''], c);
+  }
+  assert.match(ps('cd "C:\\x\\"; git push').stdout, /ask/);
+  assert.strictEqual(decision(r, 'claude', "x=$(\n # 1) the user's step\n ls\n)"), null);
+  assert.strictEqual(decision(r, 'claude', "cat <<'EOF'\n  EOF\ndon't\nEOF\ngit push"), 'ask');
+});

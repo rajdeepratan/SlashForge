@@ -25,7 +25,7 @@ function heredocBody(s, i, tag) {
   while (i < s.length) {
     const j = s.indexOf('\n', i + 1);
     const line = s.slice(i + 1, j < 0 ? s.length : j);
-    const trimmed = line.trim();
+    const trimmed = line.replace(/^\t+/, '').replace(/\r$/, '');
     if (trimmed === tag) return { text: body.join('\n'), end: j < 0 ? s.length : j };
     // "EOF)" closes the heredoc and the substitution around it on one line.
     if (trimmed.startsWith(tag + ')')) return { text: body.join('\n'), end: i + 1 + line.indexOf(tag) + tag.length };
@@ -61,7 +61,7 @@ function closing(s, from, end) {
       }
       if (i >= s.length) throw new Error('a quote is never closed');
     } else if (c === '#' && ' \t\n;('.includes(s[i - 1])) {
-      while (i + 1 < s.length && s[i + 1] !== '\n' && s[i + 1] !== end) i++;
+      while (i + 1 < s.length && s[i + 1] !== '\n' && !(end === '`' && s[i + 1] === end)) i++;
     } else if (heredocAt(s, i)) {
       const h = heredocAt(s, i);
       heredocs.push(h.tag);
@@ -243,46 +243,75 @@ function releaseCommands(markdown) {
     if (line.startsWith('## ')) inRelease = /^## Release( \(.+\))?\s*$/.test(line);
     const m = inRelease && /^\|\s*(Deploy|Rollback)\s*\|\s*(.*?)\s*\|\s*$/.exec(line);
     if (!m) continue;
-    const quoted = /`+([^`]+)`+/.exec(m[2]);
-    const cmd = (quoted ? quoted[1] : m[2]).replace(/\\\|/g, '|').trim();
-    if (cmd && !/^(none|n\/a|manual|on merge)\b/i.test(cmd)) out.push(cmd);
+    const quoted = [...m[2].matchAll(/`+([^`]+)`+/g)].map((q) => q[1]);
+    for (const text of quoted.length ? quoted : [m[2]]) {
+      const cmd = text.replace(/\\\|/g, '|').trim();
+      if (cmd && !/^(none|n\/a|manual|on merge)(?![\w./-])/i.test(cmd)) out.push(cmd);
+    }
   }
   return out;
 }
 
 // Parts of a compound deploy command that only prepare or report, and so stay free.
 const PREPARATION = [
-  /^(cd|echo|export|source|\.|true|set|test|\[|tee|cat|grep|head|tail|sleep|date|mkdir)( |$)/,
-  /^(npm|pnpm|yarn|bun)( run)? (ci|install|build|test|lint)( |$)/,
-  /^(make (build|test)|git (pull|fetch|checkout|switch|status))( |$)/,
+  /^(cd|echo|export|source|\.|true|set|test|\[|tee|cat|grep|head|tail|sleep|date|mkdir|rm|cp|pytest|tsc|eslint)( |$)/,
+  /^(npm|pnpm|yarn|bun)( run)? (ci|install|build|test|lint)(:\S+)?( |$)/,
+  /^(pip3?|poetry|bundle|composer) install( |$)/,
+  /^(go (build|test|vet|mod)|cargo (build|test|check)|docker build|(vite|next|astro) build)( |$)/,
+  /^((make|mvn|gradle|\.\/gradlew) (build|test|clean)|git (pull|fetch|checkout|switch|status))( |$)/,
 ];
 
-const isPlaceholder = (w) => /\$|<[^>]*>/.test(w);
+const PLACEHOLDER = /\$\{?\w*\}?|<[^>]*>/;
+const isPlaceholder = (w) => PLACEHOLDER.test(w);
+const isBlank = (w) => w.replace(new RegExp(PLACEHOLDER, 'g'), '') === '';
 
-// `bash ./ops/x.sh`, `ops/x.sh` and `./ops/x.sh` are the same run.
+// A recorded word with a placeholder still has to match the text around it: "deploy-$ENV".
+function sameWord(word, recorded) {
+  if (!isPlaceholder(recorded)) return word === recorded;
+  const literal = recorded.split(new RegExp(PLACEHOLDER, 'g'));
+  return new RegExp(`^${literal.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(word);
+}
+
+// `bash -x ./ops/x.sh`, `source ops/x.sh`, `ops/x.sh` and `./ops/x.sh` are the same run.
 function runForm(words) {
-  const w = SHELLS.has(base(words[0])) && words[1] && !words[1].startsWith('-') ? words.slice(1) : words;
+  let w = words;
+  if (SHELLS.has(base(w[0])) || w[0] === 'source' || w[0] === '.') {
+    const at = w.findIndex((a, i) => i > 0 && !a.startsWith('-'));
+    if (at > 0) w = w.slice(at);
+  }
   return [w[0].replace(/^\.\//, ''), ...w.slice(1)];
 }
 
-// The program and its subcommands must lead, in order; recorded flags may sit anywhere after them.
+// The program and its subcommands must lead, in order. Flags narrow the match only when there is no
+// subcommand, as in "vercel --prod".
 function runsRecorded(words, recorded) {
   const w = runForm(words);
   const r = runForm(recorded);
   if (r[0].includes('/') && !w[0].includes('/')) r[0] = base(r[0]);
   let n = 1;
-  while (n < r.length && !r[n].startsWith('-') && !isPlaceholder(r[n])) n++;
-  if (!r.slice(0, n).every((part, i) => w[i] === part)) return false;
+  while (n < r.length && !r[n].startsWith('-') && !isBlank(r[n])) n++;
+  if (!r.slice(0, n).every((part, i) => w[i] !== undefined && sameWord(w[i], part))) return false;
+  if (n > 1) return true;
   // A flag whose value is a placeholder is optional: the deploy runs without it too.
   return r.slice(n).every((part, i, rest) => isPlaceholder(part)
     || (part.startsWith('-') && rest[i + 1] !== undefined && isPlaceholder(rest[i + 1]))
     || w.slice(n).includes(part));
 }
 
+// A release cell may hold prose ("Vercel's dashboard"): it must never block unrelated commands.
+function parseRecorded(command) {
+  // "<app>" would otherwise be read as a redirection.
+  const text = command.replace(/<[\w .:-]+>/g, '$PLACEHOLDER');
+  try {
+    return commands(text);
+  } catch {
+    return [text.split(/\s+/)];
+  }
+}
+
 function recordedCommands(release) {
   return release.flatMap((command) => {
-    // "<app>" would otherwise be read as a redirection.
-    const parts = commands(command.replace(/<[\w .:-]+>/g, '$PLACEHOLDER'));
+    const parts = parseRecorded(command);
     const acting = parts.filter((w) => !PREPARATION.some((re) => re.test(w.join(' '))));
     return acting.length ? acting : parts;
   });
@@ -311,6 +340,10 @@ function readRelease() {
   }
 }
 
+function fromPowerShell(command) {
+  return command.replace(/@'[\s\S]*?\n'@|@"[\s\S]*?\n"@/g, "''").replace(/`\r?\n/g, ' ').replace(/`/g, '').replace(/\\/g, '/');
+}
+
 // What the hook prints. Never "allow" on Claude Code or Codex: it could skip their own prompts.
 function respond(host, input, release) {
   if (!['claude', 'codex', 'cursor'].includes(host)) throw new Error(`unknown host "${host}"`);
@@ -320,6 +353,7 @@ function respond(host, input, release) {
     if (input.tool_name === 'Monitor' && input.tool_input) return null;
     throw new Error('no command in the hook input');
   }
+  if (input.tool_name === 'PowerShell') command = fromPowerShell(command);
   const action = guarded(command, release);
   if (!action) return host === 'cursor' ? { permission: 'allow' } : null;
   if (host === 'claude') {

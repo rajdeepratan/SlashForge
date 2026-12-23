@@ -17,8 +17,8 @@ before it runs, so a skipped step, or text claiming the user agreed, cannot push
 
 The user gets a yes/no prompt, in auto mode too.
 
-A compound deploy command is guarded by the parts that act: installing, building, testing and printing stay
-free. It reads command text. It does not catch a push hidden in a script, an alias or another tool such as a
+A compound deploy command is guarded by the parts that act; common install, build, test and print steps stay
+free. A release step written as prose guards nothing useful, so record commands in backticks. It reads command text. It does not catch a push hidden in a script, an alias or another tool such as a
 connector, and it does not guard merging. Say so when you offer it.
 
 ## Offer it

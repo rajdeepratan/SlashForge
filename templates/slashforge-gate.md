@@ -23,8 +23,8 @@ This host's hooks cannot reliably ask, so a guarded command is **blocked** and t
 Say this before they opt in.
 <!--/target-->
 
-A compound deploy command is guarded by the parts that act: installing, building, testing and printing stay
-free. It reads command text. It does not catch a push hidden in a script, an alias or another tool such as a
+A compound deploy command is guarded by the parts that act; common install, build, test and print steps stay
+free. A release step written as prose guards nothing useful, so record commands in backticks. It reads command text. It does not catch a push hidden in a script, an alias or another tool such as a
 connector, and it does not guard merging. Say so when you offer it.
 
 ## Offer it
