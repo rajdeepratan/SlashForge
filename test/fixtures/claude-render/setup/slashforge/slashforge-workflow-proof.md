@@ -32,7 +32,7 @@ nobody could check never looks the same as one a test proved. It is committed an
 
 - Reading code does not prove behaviour. If a command could show it, run the command.
 - Never claim a result you did not see in this run.
-- The file is committed: never copy a secret, token or personal data from command output into it.
+- The file is committed: never copy a secret, token or personal data into it, from command output or from what the user reports.
 
 ## Which runs
 
@@ -41,7 +41,8 @@ nobody could check never looks the same as one a test proved. It is committed an
 | Full path | every success criterion in `requirements.md` |
 | `/slashforge-fix` | one, for the regression test: the command, failing before the patch and passing after |
 
-Lean and trivial runs write none: they have no success criteria.
+Lean and trivial runs write none: they have no success criteria. Neither does `/slashforge-refactor`.
+After a Phase 6 `abort`, delete an uncommitted `proof.md`: the work it describes is gone.
 
 ## Phase 6 — fill in
 
@@ -49,17 +50,21 @@ Write a row for every criterion while verifying. A criterion that **fails** is a
 retry loop. A criterion that **cannot be checked** here is `not proven` and does not enter the retry loop,
 because no patch would change it.
 
-## Phase 8 — settle, then push
+## Before every push
 
-1. If any row is `not proven`, list those rows with the Phase 8 question and ask, for each: will the user
-   check it, or accept it unchecked? This is part of that gate, not a new one.
-2. Record the answer as `checked by you` or `accepted unchecked`. A check that the user reports as failed
+This covers Phase 8 and every later push, such as after review feedback.
+
+1. If code changed since a row was proven, verify again. A row checked by the user, or accepted,
+   goes back to `not proven` when the code it covers changed. The same applies after a failed check sends the run
+   back to Phase 5.
+2. If any row is `not proven`, list those rows and ask, for each: will the user check it, or accept it
+   unchecked? At Phase 8 this is part of that question, asked before the push, not a new gate.
+3. Record the answer as `checked by you` or `accepted unchecked`. A check that the user reports as failed
    goes back to Phase 5.
-3. No push while a row is `not proven`. Silence is not acceptance.
-4. Commit `proof.md` and put its table in the PR description.
+4. No push while a row is `not proven`. Silence is not acceptance.
+5. Commit `proof.md`, and put its table in the PR description (update it on a later push).
 
-## After the PR
+## Phase 10 — add the PR number
 
-- **Phase 9:** if code changes after review feedback, verify again and update the rows. A row checked by
-  the user, or accepted, goes back to `not proven` when the code it covers changed.
-- **Phase 10:** fill in the PR column (`#<n>`, or `none` when merged without a PR), then archive.
+Once the base branch is checked out, fill in the PR column (`#<n>`), `git add` the file, then move the
+folder to `archive/` and commit both together.
