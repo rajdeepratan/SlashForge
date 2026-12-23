@@ -1607,7 +1607,7 @@ td:first-child { font-family: var(--mono); font-size: 14px; overflow-wrap: anywh
 }
 .main ol.flow li:last-child { margin-bottom: 0; }
 .main ol.flow li:not(:last-child)::after {
-  content: '↓' / ''; position: absolute; left: 20px; bottom: -24px; color: var(--muted);
+  content: '↓'; content: '↓' / ''; position: absolute; left: 20px; bottom: -24px; color: var(--muted);
 }
 .main ol.flow strong { flex: 0 0 180px; }
 .main ol.flow span { flex: 1 1 260px; min-width: 0; }

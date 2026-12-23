@@ -78,8 +78,10 @@ docs/slashforge/
 │  └─ <change>/
 │     ├─ requirements.md   # WHAT & WHY
 │     ├─ plan.md           # HOW
-│     └─ tasks.md          # the checklist
-└─ archive/             # completed changes, moved here on merge
+│     ├─ tasks.md          # the checklist
+│     └─ investigation.md  # from /slashforge-investigate
+├─ archive/             # completed changes, moved here on merge, plus summary.md
+└─ reviews/             # from /slashforge-review-pr
 ```
 
 `architecture.md` also holds two sections the workflow maintains: **`## Release`**, the deploy,
