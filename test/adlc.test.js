@@ -181,3 +181,15 @@ test('on Claude Code the model cannot start fix, refactor, review-pr or release 
     assert.equal(/^disable-model-invocation: true$/m.test(frontmatter), blocked.includes(path.basename(rel)), rel);
   }
 });
+
+// --- Report formats ----------------------------------------------------------
+
+test('no guide or command still describes HTML reports', () => {
+  everyHost(path.join('slashforge', 'review-pr.md'), (body, h) => {
+    assert.ok(body.includes('docs/slashforge/reviews/pr-<N>-<title-slug>.md'), `${h}: review-pr names the wrong review file`);
+    assert.doesNotMatch(body, /shipped shell|spliced|pr-<N>\.html/, `${h}: review-pr still splices HTML`);
+  });
+  everyHost('slashforge-workflow.md', (body, h) => {
+    assert.doesNotMatch(body, /investigation-\*\.html|investigations\/investigation/, `${h}: workflow names the old HTML report`);
+  });
+});

@@ -20,6 +20,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`/slashforge-fix` closes the loop to the incident.** The regression test now names the incident report, the report gains a `## Resolution` section naming the test, and the PR carries an Incident line.
 - **Command count is nine** wherever it is written by hand: README, `package.json` description, the docs home page (now a 3x3 grid), install/introduction/CLI/trust pages. The docs gain a `/slashforge-release` page and the production-signal, Design and run-metric sections.
 
+### Fixed
+- **`/slashforge-review-pr` and the workflow no longer describe HTML reports.** The command file told the agent to write an HTML review into a shell that is no longer shipped, and the workflow named an old HTML investigation report; both now name the Markdown files.
+
 ## [5.3.1] - 2026-10-09
 
 ### Fixed
