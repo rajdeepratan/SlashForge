@@ -69,6 +69,8 @@ next [`/slashforge-release`](/slashforge/commands/slashforge-release).
 - **Verify adds a hard test check.** If the diff added or modified no test file, the run
   fails immediately (`FIX FAILED: no regression test was added or modified.`). A fix with
   no test is not a fix.
+- **The proof is saved.** `proof.md` records the regression test failing before the patch and
+  passing after. See [saved proof](/slashforge/commands/slashforge-code#saved-proof).
 
 Everything after that — review (with the security audit), push, PR, PR feedback, and
 post-merge cleanup — runs exactly as [`/slashforge-code`](/slashforge/commands/slashforge-code).

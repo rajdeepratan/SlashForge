@@ -31,6 +31,7 @@ const GUIDE_FILES = [
   'slashforge-workflow-release.md',
   'slashforge-workflow-evals.md',
   'slashforge-workflow-risk.md',
+  'slashforge-workflow-proof.md',
   'slashforge-rules.md',
   'slashforge-skills.md',
   'slashforge-agents.md',

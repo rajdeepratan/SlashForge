@@ -147,6 +147,8 @@ to Phase 5 — do not proceed to review. A fix with no test is indistinguishable
 the bug is gone. This check is in addition to, not a replacement for, the base workflow's bugfix
 rule that the regression test must be seen failing before the fix and passing after.
 
+Record that red and green run as the single row of `proof.md` (`slashforge-workflow-proof.md`).
+
 ---
 
 ## Close the loop — link the test back to the incident
