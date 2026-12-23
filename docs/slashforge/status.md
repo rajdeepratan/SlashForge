@@ -4,10 +4,11 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
-- **risky-changes-full-path**: auth, payments, secrets, migrations, CI and release changes always take the full path (R5). See `active/risky-changes-full-path/`.
 
 ## Recently archived
 
+- **risky-changes-full-path** — risky changes always take the full path (R5). Merged 2026-12-23 (PR #137),
+  not yet released. See `archive/risky-changes-full-path/`.
 - **adlc-gap-closure** — design record, `/slashforge-release`, maintain loop, run metrics and the
   untrusted-input rule. Merged 2026-12-23 (PR #129), not yet released. See `archive/adlc-gap-closure/`.
 - **command-self-start** — the model cannot start fix, refactor, review-pr or release on Claude Code
