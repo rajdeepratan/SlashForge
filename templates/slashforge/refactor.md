@@ -1,6 +1,7 @@
 ---
 name: /slashforge-refactor
 description: Refactor code with a zero-functional-change guarantee — gated by the existing test suite passing with identical results before and after. Structure only: no behaviour, API, or feature changes.
+disable-model-invocation: true
 ---
 
 ## What this command is

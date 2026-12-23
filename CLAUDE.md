@@ -25,6 +25,9 @@ spec-driven workflow slash commands (`setup`, `code`, `investigate`, `fix`,
 | "push", "create a PR", "branch" (mid-task) | `git` agent |
 | anything else | `developer` agent |
 
+The agent cannot start `/slashforge-fix`, `-refactor`, `-review-pr` or `-release` on Claude Code.
+When a request maps to one of them, it asks you to type the command.
+
 ## Project References
 
 | Type | File |

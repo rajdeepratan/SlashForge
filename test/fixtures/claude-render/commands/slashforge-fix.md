@@ -1,6 +1,7 @@
 ---
 name: /slashforge-fix
 description: Fix a bug straight from a `/slashforge-investigate` finding — reads `.slashforge/latest_investigation.json`, locks context to the implicated files, writes a regression test first, then patches. The tight investigate → code loop, with no full-feature planning phase.
+disable-model-invocation: true
 ---
 
 ## What this command is
