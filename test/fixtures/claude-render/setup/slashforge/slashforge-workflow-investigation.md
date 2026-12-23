@@ -156,7 +156,7 @@ Print **only**:
 
 End with the report's **actual path** substituted in — never emit a placeholder like `<issue-slug>`:
 
-> *"Investigation complete → `docs/slashforge/active/fix-command-lists-stop-at-six/investigation.md`. Want me to fix this? Run `/slashforge-fix` to patch it straight from this investigation (test-first, scoped to the implicated files), or `/slashforge-code fix-command-lists-stop-at-six` for the full planning flow."*
+> *"Investigation complete → `docs/slashforge/active/fix-command-lists-stop-at-six/investigation.md`. To fix this, type `/slashforge-fix` to patch it straight from this investigation (test-first, scoped to the implicated files), or `/slashforge-code fix-command-lists-stop-at-six` for the full planning flow."*
 
 Two hand-off routes, deliberately:
 

@@ -4,6 +4,7 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
+- **command-self-start**: the model cannot start fix, refactor, review-pr or release on Claude Code (PR #136, stacked on #129). See `active/command-self-start/`.
 - **adlc-gap-closure**: design record, release, maintain loop, run metrics and the untrusted-input rule (PR #129). See `active/adlc-gap-closure/`.
 
 ## Recently archived
