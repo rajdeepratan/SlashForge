@@ -72,6 +72,13 @@ and runs the `.github/scripts/check-docs-*.mjs` checks (links, per-target markup
 table width, a11y, and facts-match-`package.json`). See `docs/CLAUDE.md` and
 `docs/.claude/rules/astro-docs.md`.
 
+## Release
+| Step | Command |
+|---|---|
+| Deploy | `on merge` |
+| Health check | `npm view slashforge@$(node -p "require('./package.json').version") version` |
+| Rollback | `none` |
+
 ## Release flow
 
 1. Bump `package.json` on a `release/<version>` branch; finalize `CHANGELOG.md`.
