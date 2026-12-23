@@ -280,6 +280,8 @@ test('a late risk in a fix run hands over its baseline and branch to the new run
     assert.match(body, /run_<issue-slug>\.ckpt\.json/, `${h}: the new run must read the old checkpoint`);
     assert.match(body, /`command: \/slashforge-code`/, `${h}: resume must take the full flow`);
     assert.match(body, /read `slashforge-workflow-fix\.md`/i, `${h}: the handover must load the fix guide`);
+    assert.match(body, /holds a `baseline_commit`/, `${h}: an unstarted run must not skip the branch gate`);
+    assert.match(body, /switch to that branch/, `${h}: the new run must be on the kept branch`);
   });
   everyHost('slashforge-workflow.md', (body, h) => {
     assert.match(body, /keep one the checkpoint already holds/, `${h}: a kept baseline must not be overwritten`);

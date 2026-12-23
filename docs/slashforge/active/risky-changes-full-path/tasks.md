@@ -9,5 +9,5 @@
 - [x] Regenerate the pinned Claude render.
 - [x] Update the command pages, troubleshooting, folder structure, README and CHANGELOG.
 - [x] Verify: npm test, docs build and checks
-- [ ] Review and security pass
+- [x] Review and security pass
 - [ ] Live test

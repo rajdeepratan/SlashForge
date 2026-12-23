@@ -54,8 +54,9 @@ bug, read `slashforge-workflow-fix.md`: the full flow keeps these safeguards fro
 
 Its other overrides (skipped intake, lean plan, file lock) do not apply.
 
-If `.slashforge/run_<issue-slug>.ckpt.json` exists, a fix run already started. Take `baseline_commit` and
-the branch from it: Phase 4 is already answered, and step 6 below applies.
+If `.slashforge/run_<issue-slug>.ckpt.json` exists and holds a `baseline_commit`, a fix run already changed
+code. Take `baseline_commit` and the branch from it: switch to that branch (stop if you cannot), treat
+Phase 4 as answered, and apply step 6 below. Without a `baseline_commit`, ask at Phase 4 as usual.
 
 `/slashforge-refactor` and `/slashforge-test` are not covered: neither is allowed to change behaviour.
 
