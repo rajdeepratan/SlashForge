@@ -72,6 +72,46 @@ and runs the `.github/scripts/check-docs-*.mjs` checks (links, per-target markup
 table width, a11y, and facts-match-`package.json`). See `docs/CLAUDE.md` and
 `docs/.claude/rules/astro-docs.md`.
 
+## Commands
+
+| Task | Command |
+|---|---|
+| Run all tests | `npm test` |
+| Run one test file | `node --test test/install.test.js` |
+| Preview an install without writing | `node bin/install.js --dry-run` |
+| Regenerate the pinned Claude render | `node scripts/snapshot-claude-render.js` |
+| Install docs dependencies (from `docs/`) | `npm ci` |
+| Run or build the docs site (from `docs/`) | `npm run dev`, `npm run build` |
+| Check the built docs (from `docs/`) | `node ../.github/scripts/check-docs-<name>.mjs` |
+
+There is no lint step.
+
+## Evals
+
+`evals/tasks/` holds four fixed tasks (`quick-change`, `full-feature`, `fix-bug`, `add-tests`), used to
+compare two SlashForge versions before a release. The agent run is manual; `scripts/evals.js`
+builds the sandboxes and scores them. Neither is published to npm. See `evals/README.md`.
+
+```bash
+node scripts/evals.js prepare all --out <dir>
+node scripts/evals.js score <dir> --version <v> --out <result.json>
+node scripts/evals.js compare <old.json> <new.json>
+```
+
+## Files the workflow writes
+
+**`.slashforge/`** is machine-local run state and is gitignored.
+
+| File | Holds |
+|---|---|
+| `run_<id>.ckpt.json` | Run checkpoint and metrics, read by `/slashforge-resume` |
+| `latest_investigation.json` | Hand-off from investigate (or test) to `/slashforge-fix` |
+| `latest_release.json`, `latest_release.<environment>.json` | Outcome of the last release |
+| `npm-audit.json` | Audit output used by the security review |
+
+**`docs/slashforge/`** is committed. It holds `constitution.md`, this file and `status.md`, plus one folder
+per change: `active/<change-slug>/` while it is being built, moved to `archive/<change-slug>/` on merge.
+
 ## Release
 | Step | Command |
 |---|---|
