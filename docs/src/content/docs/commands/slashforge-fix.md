@@ -21,9 +21,12 @@ feature-planning phases of [`/slashforge-code`](/slashforge/commands/slashforge-
 > **Use it when the bug is already understood.** For a change big enough to need planning,
 > use `/slashforge-code` instead.
 
+On Claude Code, only you can start this command: type `/slashforge-fix`. If you ask for it in plain
+words, the agent asks you to type it. Cursor and Codex run every command only when typed.
+
 ## The investigate → fix loop
 
-`/slashforge-investigate` writes two artifacts: the HTML report for a human, and a
+`/slashforge-investigate` writes two artifacts: the Markdown report for a human, and a
 machine-readable contract at `.slashforge/latest_investigation.json` for this command. The
 contract carries the `run_id`, the `reproduction_steps`, the `root_cause`, the
 `implicated_files`, and a `suggested_approach`.
@@ -38,6 +41,16 @@ contract carries the `run_id`, the `reproduction_steps`, the `root_cause`, the
 
 `.slashforge/` holds machine-local run state — gitignore it. Only the most recent
 investigation is kept, which is exactly what `/slashforge-fix` reads.
+
+The contract may also carry `source`, `severity`, `first_seen_version` and `incident_ref`
+(optional, so older contracts still work). When it does, the fix announces them.
+
+## Closing the loop to the incident
+
+A fix links back to what prompted it: the regression test carries a comment naming the
+incident report, the report gains a `## Resolution` section naming the test, and the PR gets an
+**Incident** line (report path, severity, first-seen version). The fix reaches production with the
+next [`/slashforge-release`](/slashforge/commands/slashforge-release).
 
 ## What it changes about the standard flow
 

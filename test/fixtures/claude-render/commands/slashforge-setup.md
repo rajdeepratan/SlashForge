@@ -41,7 +41,7 @@ Run in five phases. **Collect every user decision in Phase 1**, then run the res
 *Phase 1 — Decide (explore + gather all consent; write nothing yet):*
 1. Explore the repo — tech stack, folder structure, key abstractions, build/test/lint commands
 2. **Graphify offer — decision only.** Apply the language-fit gate from `/HOME/.claude/setup/slashforge/slashforge-graph.md`: skip silently if under the 70% threshold. Otherwise present the **Offer** half of the matching branch (Branch A if the CLI is not on `PATH`, Branch B if it is but this repo has no `graphify-out/graph.json`) — show the "Why it matters" block and the exact commands, then ask y/n. **Do not run anything yet.** Just capture the decision. Branch C (graph already present) cannot occur in a fresh repo.
-3. Ask the user any remaining clarifying questions
+3. Ask the user any remaining clarifying questions — including the release commands (deploy or `on merge`, health check, rollback, per environment) that `/HOME/.claude/setup/slashforge/slashforge-spec-home.md` records under `## Release`. Propose any you can see in the repo (a `deploy` script, a Makefile target, a CI workflow); never run one, never invent one, never record a secret
 
 *Phase 2 — Provision (run approved installs; touches nothing in `.claude/` or `CLAUDE.md`):*
 4. If Graphify was approved in step 2, run only its **Provision** half from `/HOME/.claude/setup/slashforge/slashforge-graph.md` — the CLI install (Branch A), skill registration (Branches A and B) and `graphify .` indexing. **Stop before `graphify claude install`** — that step appends to `CLAUDE.md` and must wait for Phase 4.
@@ -60,6 +60,8 @@ and `docs/slashforge/status.md` from the Phase 1 exploration — confirm the
 constitution's non-negotiables with the user before writing them — and create
 empty `docs/slashforge/active/` and `docs/slashforge/archive/` directories.
 
+Record the confirmed release commands in `architecture.md` under `## Release`; a command the user says does not exist is written as `none`.
+
 *Phase 4 — Graphify hook-in (the only Graphify step that appends to `CLAUDE.md` / `settings.json`; must run last):*
 10. If Graphify was provisioned in Phase 2, run its **Hook-in** half from `/HOME/.claude/setup/slashforge/slashforge-graph.md` — `graphify claude install` + SUMMARY.html synthesis. Running it after step 9 keeps the kit's `CLAUDE.md` write before Graphify's append, so Graphify's section survives and is treated as user-owned.
 
@@ -74,7 +76,7 @@ Same five-phase shape as single-app — all decisions in Phase 1, Graphify offer
 *Phase 1 — Decide (write nothing yet):*
 1. Explore the repo — understand all apps, shared code, and root structure
 2. **Graphify offer — decision only, once at the root.** Apply the language-fit gate to the full repo's non-trivial source. Present the **Offer** half of the matching branch from `/HOME/.claude/setup/slashforge/slashforge-graph.md` (branching on whether the CLI is on `PATH` and whether `graphify-out/graph.json` exists at the repo root) and capture y/n. Do not run anything yet.
-3. Ask the user any remaining clarifying questions (including which apps need setup)
+3. Ask the user any remaining clarifying questions (including which apps need setup) — including the release commands (deploy or `on merge`, health check, rollback, per environment) that `/HOME/.claude/setup/slashforge/slashforge-spec-home.md` records under `## Release`. Propose any you can see in the repo (a `deploy` script, a Makefile target, a CI workflow); never run one, never invent one, never record a secret
 
 *Phase 2 — Provision:*
 4. If Graphify was approved, run its **Provision** half once at the root — CLI install (if needed) + skill registration + `graphify .`. Stop before `graphify claude install`.
@@ -90,6 +92,8 @@ generate `docs/slashforge/constitution.md`, `docs/slashforge/architecture.md`
 and `docs/slashforge/status.md` from the Phase 1 exploration — confirm the
 constitution's non-negotiables with the user first — and create empty
 `docs/slashforge/active/` and `docs/slashforge/archive/` directories.
+
+Record the confirmed release commands in `architecture.md` under `## Release`; a command the user says does not exist is written as `none`.
 
 *Phase 4 — Graphify hook-in:*
 8. If Graphify was provisioned, run its **Hook-in** half once at the root — `graphify claude install` + SUMMARY.html — AFTER all root and per-app `CLAUDE.md` files are written.
@@ -111,7 +115,7 @@ Same five-phase shape — decisions first, file writes in the middle, Graphify's
 3. Explore the repo to understand what has changed since the setup was created
 4. Identify gaps — missing agents, outdated rules, incomplete CLAUDE.md sections
 5. **Graphify offer / freshness — decision only.** Follow `/HOME/.claude/setup/slashforge/slashforge-graph.md`: skip silently if under the 70% language-fit threshold. Otherwise the guide branches automatically — **Branch A** (CLI not on `PATH`) offers full install; **Branch B** (CLI on `PATH`, no graph in this repo) offers index-only; **Branch C** (CLI on `PATH`, graph exists) runs the freshness check and offers a re-index if stale. Present only the **Offer** half here and capture y/n. Branches A and B re-fire on every Update run for users who declined previously.
-6. Ask the user any remaining clarifying questions before making changes
+6. Ask the user any remaining clarifying questions before making changes — including the release commands (deploy or `on merge`, health check, rollback, per environment) that `/HOME/.claude/setup/slashforge/slashforge-spec-home.md` records under `## Release`. Propose any you can see in the repo (a `deploy` script, a Makefile target, a CI workflow); never run one, never invent one, never record a secret
 
 *Phase 2 — Provision:*
 7. If Graphify was approved in step 5, run its **Provision** half — CLI install (Branch A) + skill registration (Branches A and B) + `graphify .`, or the re-index (Branch C stale). Stop before `graphify claude install`.
@@ -124,7 +128,7 @@ Same five-phase shape — decisions first, file writes in the middle, Graphify's
 *Phase 3 (all hosts) — spec home:* If `docs/slashforge/` does not yet exist,
 scaffold it per `/HOME/.claude/setup/slashforge/slashforge-spec-home.md` (constitution,
 architecture, status, and empty `active/` and `archive/`). If it exists, refresh
-`architecture.md` and `status.md` from the current exploration, leave a
+`architecture.md` (keeping its `## Release` and `## Release (<environment>)` commands and `## Design decisions` — add a missing `## Release` after asking) and `status.md` from the current exploration, leave a
 user-authored `constitution.md` untouched, and never discard `active/` or
 `archive/` contents.
 

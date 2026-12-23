@@ -51,6 +51,9 @@ loads one extra guide.
 Every command carries the `slashforge-` prefix, which keeps it from colliding
 with commands you already have — and it is the same name on every host.
 
+For the picture in one page, see [How it works](/slashforge/guides/how-it-works) and
+[Folder structure](/slashforge/guides/folder-structure).
+
 ## The vocabulary
 
 `/slashforge-setup` generates six kinds of file into your repo. They are concepts
@@ -64,7 +67,7 @@ in its own place — shown here for your selected agent:
 | Rules | Conventions the agent must follow. Short, imperative, scoped to the files they govern | `.claude/rules/` |
 | Skills | Repo-specific procedures — how to add a migration, how to ship a component | `.claude/skills/` |
 | Agents | Specialist sub-agents invoked for one job, such as code review or git operations | `.claude/agents/` |
-| Commands | Repo-specific commands, on top of the eight SlashForge installs | `.claude/commands/` |
+| Commands | Repo-specific commands, on top of the nine SlashForge installs | `.claude/commands/` |
 | Hooks | Automated behaviours that fire on an event, without being asked | `.claude/settings.json` |
 :::
 
@@ -75,7 +78,7 @@ in its own place — shown here for your selected agent:
 | Rules | Conventions the agent must follow. Short, imperative, scoped to the files they govern | `.cursor/rules/*.mdc` |
 | Skills | Repo-specific procedures — how to add a migration, how to ship a component | `.cursor/skills/` |
 | Agents | Specialist sub-agents invoked for one job, such as code review or git operations | `.cursor/agents/` |
-| Commands | Repo-specific commands, on top of the eight SlashForge installs | `.cursor/commands/` |
+| Commands | Repo-specific commands, on top of the nine SlashForge installs | `.cursor/commands/` |
 | Hooks | Automated behaviours that fire on an event, without being asked | `.cursor/hooks.json` |
 :::
 
@@ -86,7 +89,7 @@ in its own place — shown here for your selected agent:
 | Rules | Conventions the agent must follow. Short, imperative, scoped to the files they govern | nested `AGENTS.md` |
 | Skills | Repo-specific procedures — how to add a migration, how to ship a component | `.agents/skills/` |
 | Agents | Specialist sub-agents invoked for one job, such as code review or git operations | `.codex/agents/*.toml` |
-| Commands | Repo-specific commands, on top of the eight SlashForge installs | none — a skill instead |
+| Commands | Repo-specific commands, on top of the nine SlashForge installs | none — a skill instead |
 | Hooks | Automated behaviours that fire on an event, without being asked | `.codex/hooks.json` |
 :::
 
@@ -101,7 +104,7 @@ folder per change under `active/` holding its `requirements.md`, `plan.md` and
 rather than going stale. The same layout on every host — see
 [the spec home](/slashforge/commands/slashforge-setup#the-spec-home).
 
-## The eight commands
+## The nine commands
 
 Each command triggers one distinct workflow.
 
@@ -115,7 +118,10 @@ commands, and hooks in your agent's own layout. Handles fresh repos and partial 
 
 The full ten-phase development workflow, ending in a merged PR. Four points
 stop and wait for you: plan confirmation, branch decision, PR target, and
-post-merge cleanup.
+post-merge cleanup. A full plan carries a **Design** section — the options weighed, the choice
+and why — that you approve at the plan gate; on merge the lasting decisions are copied into
+`architecture.md`. Each run also records its verify retries, review failures and gate rejections
+in `archive/<change>/summary.md`.
 
 Pass `-quick` for lean mode on small changes — it skips brainstorming, uses a
 two-section plan, and swaps the agent code review for an inline checklist.
@@ -131,7 +137,8 @@ full feature-planning phase. For a change big enough to need planning, use `/sla
 ### `/slashforge-investigate`
 
 Read-only research. Reproduces a bug, finds the root cause, and writes a report
-to `docs/slashforge/investigations/`. No branch, no PR, no code changes. It ends by
+to `docs/slashforge/active/<issue-slug>/`. It also takes a production alert, a log excerpt or a
+GitHub issue, and records severity and the first version affected. No branch, no PR, no code changes. It ends by
 offering `/slashforge-fix` (or `/slashforge-code`), so the fix starts with the diagnosis
 already loaded instead of you restating the bug.
 
@@ -166,6 +173,13 @@ Refactors with a zero-functional-change guarantee, gated by your test suite pass
 identical results before and after. Refuses on a red baseline and auto-builds a test net
 with `/slashforge-test` when coverage is thin.
 
+### `/slashforge-release`
+
+Releases what is on the base branch using *your* deploy, health-check and rollback commands,
+recorded by setup. Not a deploy tool: it runs them verbatim, each behind an explicit `yes`, and
+asks again before any rollback. A failed release hands off to `/slashforge-investigate` with the
+captured logs.
+
 ## Why the workflow matters
 
 The gates are the point. An agent that plans, gets confirmation, then implements
@@ -196,6 +210,7 @@ to a workflow this heavy.
 | `/slashforge-resume` | cheap — reads one checkpoint and continues |
 | `/slashforge-test` | light — discovers the framework, writes and runs tests for the targeted files, then reports |
 | `/slashforge-refactor` | tracks the base workflow, gated by the test suite passing before and after |
+| `/slashforge-release` | light — reads `architecture.md`, runs your tests, then your own deploy and health check. Not yet measured |
 
 The range is driven by the size of the feature, not by the tooling — a
 single-module change lands near the bottom, a multi-layer feature near the top.

@@ -30,8 +30,10 @@ records:
 
 - **`current_phase`** — the phase that just completed. Resume re-enters at `current_phase + 1`.
 - **`git_branch`** and the commit at checkpoint time.
-- **`context_snapshot`** — the plan and tasks paths, which gates you have already answered, and
-  a short summary of progress.
+- **`context_snapshot`** — the plan and tasks paths, which gates you have already answered
+  (including whether the Design was approved), and a short summary of progress.
+- **`metrics`** — verify retries, review failures and gate rejections, carried forward so an
+  interrupted run does not lose its count.
 
 `.slashforge/` holds machine-local run state — gitignore it.
 

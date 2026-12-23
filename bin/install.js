@@ -28,6 +28,8 @@ const GUIDE_FILES = [
   'slashforge-workflow-conflicts.md',
   'slashforge-workflow-test.md',
   'slashforge-workflow-refactor.md',
+  'slashforge-workflow-release.md',
+  'slashforge-workflow-evals.md',
   'slashforge-rules.md',
   'slashforge-skills.md',
   'slashforge-agents.md',
@@ -69,6 +71,7 @@ const COMMAND_FILES = [
   path.join('slashforge', 'review-pr.md'),
   path.join('slashforge', 'test.md'),
   path.join('slashforge', 'refactor.md'),
+  path.join('slashforge', 'release.md'),
 ];
 
 // Discipline skills. They install the same way as the commands above, as
@@ -601,6 +604,8 @@ function frontmatterEnd(lines) {
 // Adds a key as the last line of the frontmatter block.
 function withFrontmatterLine(content, line) {
   const lines = content.split('\n');
+  // A template may already carry the line itself (e.g. release.md): never duplicate a key.
+  if (lines.slice(0, frontmatterEnd(lines)).some((l) => l.trim() === line)) return content;
   lines.splice(frontmatterEnd(lines), 0, line);
   return lines.join('\n');
 }
@@ -1208,6 +1213,7 @@ async function install({ dryRun, assumeYes, project = false }) {
     console.log('  • /slashforge-review-pr [number] — review a PR against this repo\'s rules, then comment or approve');
     console.log('  • /slashforge-test [file|glob] — generate spec-based test coverage for existing files (no branch, no PR)');
     console.log('  • /slashforge-refactor [file|glob] — zero-functional-change refactor, gated by the suite passing before and after');
+    console.log('  • /slashforge-release [environment] — run the repo\'s own deploy, health check and rollback, each behind an explicit yes');
   }
   if (ok.agents) {
     if (!ok.claude) console.log('\nIn Cursor the commands are /slashforge-setup, /slashforge-code, …');

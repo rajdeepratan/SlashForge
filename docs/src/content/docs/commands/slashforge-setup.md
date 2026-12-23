@@ -78,14 +78,25 @@ docs/slashforge/
 │  └─ <change>/
 │     ├─ requirements.md   # WHAT & WHY
 │     ├─ plan.md           # HOW
-│     └─ tasks.md          # the checklist
-└─ archive/             # completed changes, moved here on merge
+│     ├─ tasks.md          # the checklist
+│     └─ investigation.md  # from /slashforge-investigate
+├─ archive/             # completed changes, moved here on merge, plus summary.md
+└─ reviews/             # from /slashforge-review-pr
 ```
+
+`architecture.md` also holds two sections the workflow maintains: **`## Release`**, the deploy,
+health-check and rollback commands you confirm during setup (read by
+[`/slashforge-release`](/slashforge/commands/slashforge-release)), and **`## Design decisions`**,
+filled from each merged change's plan. Setup proposes release commands it can see in the repo and
+never runs or invents one.
 
 The generated rules reference `constitution.md` rather than restate it, so the
 non-negotiables have a single home. See
 [`/slashforge-code`](/slashforge/commands/slashforge-code) for how the lifecycle
 fills `active/` and moves each change to `archive/` on merge.
+
+For everything that appears in your repo, including what builds up as you work, see
+[Folder structure](/slashforge/guides/folder-structure).
 
 ## Safe re-runs
 

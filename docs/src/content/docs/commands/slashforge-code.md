@@ -23,7 +23,7 @@ The argument is optional. Pass a description, a file, or nothing:
 
 ```
 /slashforge-code
-/slashforge-code investigation-2026-08-02-1432.html
+/slashforge-code fix-command-lists-stop-at-six
 /slashforge-code docs/spec.md
 ```
 
@@ -33,16 +33,12 @@ already answered it. Anything else is treated as a free-form description, and
 no argument at all means it asks.
 
 The main source of those files is
-[`/slashforge-investigate`](/slashforge/commands/slashforge-investigate), which
-ends by printing exactly this command with its report filename filled in.
-Pasting it carries the root cause into a fresh session rather than making you
-restate the bug from memory.
+[`/slashforge-investigate`](/slashforge/commands/slashforge-investigate). Pass its issue name and the
+command reads `docs/slashforge/active/<issue-slug>/investigation.md`, so the root cause carries into
+a fresh session instead of being retyped from memory.
 
-Resolution is deliberately forgiving. A **bare filename** resolves against
-`docs/slashforge/investigations/`, which is the short form the investigate hand-off prints. A
-**full path** works as given, so `docs/spec.md` or any other requirements
-document is equally valid. A leading `@` or `#` is stripped first, so a pasted
-mention still works.
+A **full path** works as given, so `docs/spec.md` or any other requirements document is equally
+valid. A leading `@` or `#` is stripped first, so a pasted mention still works.
 
 :::note
 A requirements document is an input, not an approval. Phase 1 still classifies
@@ -86,10 +82,28 @@ throwaway report:
 | Phase | Writes |
 | --- | --- |
 | 1 Intake | `active/<change>/requirements.md` — WHAT & WHY |
-| 2 Plan | `active/<change>/plan.md` + `tasks.md` — HOW & the checklist |
+| 2 Plan | `active/<change>/plan.md` + `tasks.md` — HOW & the checklist. A full plan includes a **Design** section |
+| 3 Confirm | you approve the plan **and its Design**; no Phase 4 without it |
 | 5 Implement | ticks each `- [ ]` in `tasks.md` as it lands |
 | 6 Verify | converges — every success criterion met, every box ticked |
-| 10 Cleanup | moves `active/<change>/` to `archive/<change>/` on merge |
+| 10 Cleanup | copies the Design's lasting decisions into `architecture.md`, writes `summary.md` (run metrics), then moves `active/<change>/` to `archive/<change>/` on merge |
+
+### The Design section
+
+A full plan records *why*, not just *what*: **options considered** (at least two, with their
+trade-offs), the **decision** and its reason, new or changed **interfaces**, and **data
+changes**. You approve it at the same Phase 3 gate as the plan, so you can reject the decision
+without rejecting the tasks. When the change merges, each lasting decision is copied into
+`architecture.md` under `## Design decisions`, so the next contributor does not have to
+rediscover it. Lean mode, trivial changes, `/slashforge-fix` and `/slashforge-refactor` skip it.
+
+### Run metrics
+
+Each run counts its **verify retries**, **review failures** and **gate rejections** in the
+checkpoint, and writes them to `archive/<change>/summary.md` at cleanup (`.slashforge/` is
+gitignored, so the archive is where they survive). The counters only record what happened; they
+never change what the workflow does. Maintainers use them to compare SlashForge versions on a
+fixed task set (`evals/` in the source repo, not shipped).
 
 Lean mode (`-quick`) and auto-classified **trivial** changes write a lean
 `plan.md` + `tasks.md` and skip `requirements.md` — but they still get an

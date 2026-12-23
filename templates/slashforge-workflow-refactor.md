@@ -44,7 +44,7 @@ baseline. Before touching anything:
 - **Intake:** resolve the target and the refactor's intent (what structure
   improves, and why). No `slashforge-brainstorm` — a refactor adds no behaviour to
   design.
-- **Plan (`slashforge-plan`, lean):** describe the structural change only —
+- **Plan (`slashforge-plan`, lean — no Design section):** describe the structural change only —
   what moves where, what is extracted or renamed. The plan must assert **no**
   change to public APIs, exports, behaviour, or tests. List the baseline test
   command so Phase R6 re-runs exactly it.

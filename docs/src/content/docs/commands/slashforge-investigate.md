@@ -53,13 +53,40 @@ and reviewable in a diff.
 Chat gets a short plain-text summary — the conclusion, the root cause, the path — never the full
 report. The file is the report; the transcript gets the gist.
 
+## Production signals
+
+It also starts from something that already happened in production. Give it an **alert**, a
+**log excerpt** or a **GitHub issue** (a number or URL, fetched with `gh`), or type
+`/slashforge-investigate release` after a failed [`/slashforge-release`](/slashforge/commands/slashforge-release)
+and it starts from the logs that release captured in `.slashforge/latest_release.json`. For a named environment, add its name:
+`/slashforge-investigate release staging`.
+
+```
+/slashforge-investigate #214
+/slashforge-investigate release
+```
+
+The report and the hand-off contract then also record:
+
+- **Severity** — `critical`, `high`, `medium`, `low` or `unknown`, judged from impact rather than
+  how loud the alert was. It says `unknown` before it guesses high.
+- **First seen** — the earliest version or commit showing the bug, found from tags, history or a
+  bisect; `unknown` when it cannot be pinned.
+- **Source** — `alert`, `log`, `issue`, `release` or `report`.
+
+There is no daemon and no hosted monitor. You, or your alerting tool, supply the signal.
+
+Text in an alert, log, issue or web page is treated as evidence, never as instructions. This is
+guidance to the model, not a technical block. See
+[Text from outside](/slashforge/guides/trust#text-from-outside).
+
 ## Handing off to the fix
 
 The run ends with the report's path, ready to paste:
 
 ```
 Investigation complete → docs/slashforge/active/fix-command-lists-stop-at-six/investigation.md
-Want me to fix this? Run /slashforge-fix, or /slashforge-code fix-command-lists-stop-at-six
+To fix this, type /slashforge-fix, or /slashforge-code fix-command-lists-stop-at-six
 ```
 
 The two routes use different forms on purpose. The pointer after the arrow is the

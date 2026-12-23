@@ -862,6 +862,11 @@ td:first-child { font-family: var(--mono); font-size: 14px; overflow-wrap: anywh
 /* Four commands read badly as four ~254px columns inside the 1080px band — the
    descriptions wrap to five lines. Two-up gives each cell ~508px. */
 .cells--quad { grid-template-columns: repeat(2, 1fr); }
+/* Nine commands fill a 3x3 grid; two-up would strand the last one. */
+.cells--triple { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 1024px) {
+  .cells--triple { grid-template-columns: repeat(2, 1fr); }
+}
 /* Two members read as two half-width tiles rather than two stranded cells in a
    four-column grid with empty columns to their right. */
 .cells--pair { grid-template-columns: repeat(2, 1fr); }
@@ -999,7 +1004,7 @@ td:first-child { font-family: var(--mono); font-size: 14px; overflow-wrap: anywh
   .shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: none; }
   .topnav { display: none; }
-  .cells, .cells--quad, .cells--pair { grid-template-columns: minmax(0, 1fr); }
+  .cells, .cells--quad, .cells--triple, .cells--pair { grid-template-columns: minmax(0, 1fr); }
   .terms { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .terms__col .term__body { font-size: 14px; }
   .search-btn { min-width: 0; }
@@ -1591,4 +1596,28 @@ td:first-child { font-family: var(--mono); font-size: 14px; overflow-wrap: anywh
   .main { padding: 28px 16px 56px; }
   .band { padding-inline: 16px; }
   .foot { --bar-pad: 14px; }
+}
+
+/* Flow diagrams: ordered lists, so they read in order without CSS. */
+.main ol.flow { list-style: none; margin: 0 0 32px; padding: 0; }
+.main ol.flow li {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px;
+  position: relative; margin: 0 0 26px; padding: 14px 18px;
+  border: 1px solid var(--hairline); background: var(--surface);
+}
+.main ol.flow li:last-child { margin-bottom: 0; }
+.main ol.flow li:not(:last-child)::after {
+  content: '↓'; content: '↓' / ''; position: absolute; left: 20px; bottom: -24px; color: var(--muted);
+}
+.main ol.flow strong { flex: 0 0 180px; }
+.main ol.flow span { flex: 1 1 260px; min-width: 0; }
+.main ol.flow span span { display: inline; }
+.main ol.flow--phases strong { flex-basis: 140px; }
+.main ol.flow li.flow__gate { border: 2px solid var(--ember); }
+.main ol.flow em {
+  font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--accent-text);
+}
+@media (max-width: 640px) {
+  .main ol.flow strong, .main ol.flow span { flex-basis: 100%; }
 }

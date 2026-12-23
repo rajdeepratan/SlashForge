@@ -106,6 +106,11 @@ const commands = [
     href: 'commands/slashforge-refactor',
     desc: 'Refactors with a zero-functional-change guarantee, gated by your test suite passing with identical results before and after. Auto-builds a test net first when coverage is thin.',
   },
+  {
+    name: '/slashforge-release',
+    href: 'commands/slashforge-release',
+    desc: 'Releases what is on your base branch using your own deploy, health-check and rollback commands. Each runs only after an explicit yes, and a failed release hands off to investigate with the logs. Never a deploy tool.',
+  },
 ];
 
 // Ordered the way a reader meets the costs, roughly following the commands
@@ -171,7 +176,7 @@ const committee = [
 <Base
   agentInHeader={false}
   title="SlashForge: workflow slash commands for AI coding agents"
-  description="Spec-driven workflow slash commands for AI coding agents: /slashforge-setup, /slashforge-code, /slashforge-investigate, /slashforge-fix, /slashforge-resume, /slashforge-review-pr, /slashforge-test, /slashforge-refactor. From intake to a merged PR, for Claude Code, Cursor and Codex."
+  description="Spec-driven workflow slash commands for AI coding agents: /slashforge-setup, /slashforge-code, /slashforge-investigate, /slashforge-fix, /slashforge-resume, /slashforge-review-pr, /slashforge-test, /slashforge-refactor, /slashforge-release. From intake to a merged PR, for Claude Code, Cursor and Codex."
   rawTitle
 >
   <main id="main-content">
@@ -305,10 +310,24 @@ const committee = [
     <section class="section">
       <div class="band">
         <div class="section__head">
-          <h2>Eight commands</h2>
+          <h2>How it works</h2>
+          <a class="replay__link" href={`${base}/guides/how-it-works`}>See the diagrams →</a>
+        </div>
+        <div class="cells cells--triple">
+          <div class="cell"><code>npx slashforge</code><p>Once per machine. Installs the commands and the guides they read.</p></div>
+          <div class="cell"><code><span data-cmd="setup">/slashforge-setup</span></code><p>Once per repo. Writes your agent's configuration and the spec home.</p></div>
+          <div class="cell"><code><span data-cmd="code">/slashforge-code</span></code><p>Every change. Plans, builds, verifies and opens the PR, stopping for your decisions.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="band">
+        <div class="section__head">
+          <h2>Nine commands</h2>
           <span class="label">Each command triggers one distinct workflow</span>
         </div>
-        <div class="cells cells--quad">
+        <div class="cells cells--triple">
           {
             commands.map((c) => (
               <a class="cell cell--link" href={`${base}/${c.href}`}>
@@ -322,7 +341,7 @@ const committee = [
         </div>
         <p class="caveat">
           Names follow the agent picked in the header. Codex invokes them with{' '}
-          <code>$</code> rather than <code>/</code>. All eight run on every agent:{' '}
+          <code>$</code> rather than <code>/</code>. All nine run on every agent:{' '}
           <code>setup</code> writes each host's own layout, so on Cursor you get{' '}
           <code>.cursor/rules/*.mdc</code> and on Codex nested <code>AGENTS.md</code> plus{' '}
           <code>.codex/agents/*.toml</code>, never <code>.claude/</code>.

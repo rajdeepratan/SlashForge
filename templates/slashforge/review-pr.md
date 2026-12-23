@@ -1,6 +1,7 @@
 ---
 name: /slashforge-review-pr
 description: Review a pull request against this repo's own rules and conventions, then post line-level comments or approve — only after you confirm. Lists PRs awaiting your review; pass --assigned, --mine or --all to change what it looks for.
+disable-model-invocation: true
 ---
 
 ## Step 0 — Preflight (do this first)
@@ -66,7 +67,7 @@ only writes are to GitHub, and only after the user approves the exact text at th
 - **R3 — Review against *this* repo:** the entry file, the repo's rule files, surrounding conventions, then the Phase 7 checklist from `slashforge-workflow.md`
 <!--/target-->
 - **R3b — Security audit (dual-track):** `npm audit --json` on a dependency-file diff (High/Critical = blocking) + a rigid AppSec OWASP pass on source diffs. Blocking security findings get their own `SECURITY FINDINGS` header
-- **R4 — Write the review document:** `docs/slashforge/reviews/<YYYY-MM-DD>-pr-<N>.html`, body fragment only, spliced into the shipped shell — blocking security findings rendered in red under a `SECURITY FINDINGS` header
+- **R4 — Write the review document:** `docs/slashforge/reviews/pr-<N>-<title-slug>.md`, plain Markdown — blocking security findings go under a `SECURITY FINDINGS` header
 - **R5 — The gate:** show the exact GitHub text, then ask `approve` · `comment` · `request-changes` · `edit` · `cancel`
 - **R6 — Post it:** one review through the reviews API, prose never touching JSON syntax
 - **R7 — Confirm:** what was posted, where, which event, how many line comments

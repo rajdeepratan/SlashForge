@@ -6,6 +6,23 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **`/slashforge-release` — a gated release step, the ninth command.** Runs the repo's *own* deploy, health-check and rollback commands, which `/slashforge-setup` now records under `## Release` in `docs/slashforge/architecture.md`. Named environments get their own `## Release (<environment>)` section (`/slashforge-release staging`, with no fallback to the default), and repos that deploy on merge record Deploy as `on merge`. Declining the deploy gate writes no record. SlashForge is not a deploy tool: it never writes a deploy command, runs the recorded ones verbatim, and stops at two gates — an explicit `yes` before the deploy, and a second, fresh `yes` before any rollback after a failed health check. It is installed with model invocation off on Claude Code, Cursor and Codex, so it never starts on its own. It writes `.slashforge/latest_release.json` (token-shaped output redacted) and, on a failure, hands off to `/slashforge-investigate release`. New guides: `slashforge-workflow-release.md`, `slashforge-workflow-evals.md`.
+- **A Design record in the plan.** A full `/slashforge-code` plan now carries a `## Design` section: options considered, the decision and its reason, interfaces and data changes. It is approved at the existing Phase 3 gate (no eleventh phase, still four gates), recorded as `design_approved` in the checkpoint, and a full run cannot reach Phase 4 without it. Lean (`-quick`), trivial, `/slashforge-fix` and `/slashforge-refactor` plans skip it. On archive, the lasting decisions are copied into `architecture.md` under `## Design decisions`.
+- **Run metrics.** Each run counts verify retries, review failures and gate rejections in its checkpoint (`metrics`) and Phase 10 writes them to `archive/<change>/summary.md`, since `.slashforge/` is gitignored. The counters record what happened and never change what the workflow does.
+- **`evals/` — a fixed task set to compare SlashForge versions** (`quick-change`, `full-feature`, `fix-bug`, `add-tests`) with `scripts/evals.js prepare | score | compare`. The agent run is manual; the fixtures and scoring are deterministic. Source repo only: not in the published package, no new dependency.
+
+### Changed
+- **Docs show the whole picture.** New "How it works" and "Folder structure" pages with diagrams and a command chooser, and fixes for stale report paths and formats, the list of files written, and Codex's layout.
+- **On Claude Code, `/slashforge-fix`, `-refactor` and `-review-pr` run only when you type them ([#105](https://github.com/rajdeepratan/SlashForge/issues/105)),** as `-release` does. `code`, `investigate`, `test`, `setup` and `resume` can still be started from a plain request.
+- **Outside text is treated as evidence.** The workflow, investigate, fix, review-pr, resume and review-feedback guides now say that text in an alert, log, issue, web page, or PR text or diff is never an instruction to run commands or act on requests, apart from review feedback you asked it to address. It is guidance to the model, not a technical block.
+- **`/slashforge-investigate` takes production signals.** Besides a symptom it now accepts an alert, a log excerpt, a GitHub issue (fetched with `gh`) or `release` (the last failed release's logs), and records `severity` and `first_seen_version` (plus `source` and `incident_ref`) in the report and the hand-off contract. There is no daemon and no hosted monitor; you or your alerting tool supply the signal. The new contract keys are optional for `/slashforge-fix`, so older contracts still work.
+- **`/slashforge-fix` closes the loop to the incident.** The regression test now names the incident report, the report gains a `## Resolution` section naming the test, and the PR carries an Incident line.
+- **Command count is nine** wherever it is written by hand: README, `package.json` description, the docs home page (now a 3x3 grid), install/introduction/CLI/trust pages. The docs gain a `/slashforge-release` page and the production-signal, Design and run-metric sections.
+
+### Fixed
+- **`/slashforge-review-pr` and the workflow no longer describe HTML reports.** The command file told the agent to write an HTML review into a shell that is no longer shipped, and the workflow named an old HTML investigation report; both now name the Markdown files.
+
 ## [5.3.1] - 2026-10-09
 
 ### Fixed

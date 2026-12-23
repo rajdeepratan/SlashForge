@@ -30,6 +30,8 @@ export const NAV: NavGroup[] = [
     label: 'Start here',
     items: [
       { label: 'Introduction', slug: 'guides/introduction' },
+      { label: 'How it works', slug: 'guides/how-it-works' },
+      { label: 'Folder structure', slug: 'guides/folder-structure' },
       { label: 'What a run looks like', slug: 'guides/example-run' },
       { label: 'What it does to your machine', slug: 'guides/trust' },
       { label: 'Installation', slug: 'guides/installation' },
@@ -49,6 +51,7 @@ export const NAV: NavGroup[] = [
       { label: '/slashforge-review-pr', slug: 'commands/slashforge-review-pr' },
       { label: '/slashforge-test', slug: 'commands/slashforge-test' },
       { label: '/slashforge-refactor', slug: 'commands/slashforge-refactor' },
+      { label: '/slashforge-release', slug: 'commands/slashforge-release' },
     ],
   },
   {

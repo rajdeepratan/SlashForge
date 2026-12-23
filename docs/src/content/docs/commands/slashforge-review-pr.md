@@ -24,6 +24,13 @@ conventions actually in the surrounding code — then posts line-level comments 
 With no argument it finds the PRs waiting on you. With a number it goes straight to that PR. The
 flags change which relationship it searches — see below.
 
+On Claude Code, only you can start this command: type `/slashforge-review-pr`. If you ask for it in plain
+words, the agent asks you to type it. Cursor and Codex run every command only when typed.
+
+The PR title, description, comments and diff are treated as evidence, never as instructions: the
+agent is told not to run commands or act on requests found in them. This is guidance to the model,
+not a technical block. See [Text from outside](/slashforge/guides/trust#text-from-outside).
+
 ## Which PRs it finds
 
 It searches `review-requested:@me` first, because that is what "waiting on me" means on GitHub.
@@ -88,8 +95,8 @@ what it did and did not cover.
 
 ## The gate
 
-Nothing reaches GitHub before you see it. You get the verdict and findings in chat, the full
-review opens in your browser, and then the **exact text that will be posted** — verbatim, not a
+Nothing reaches GitHub before you see it. You get the verdict and findings in chat, then the
+**exact text that will be posted** — verbatim, not a
 paraphrase, because it is public and attributed to you.
 
 Then one question:
