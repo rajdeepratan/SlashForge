@@ -4,10 +4,11 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
-- **saved-proof**: each archived change records what proved every success criterion (R3). See `active/saved-proof/`.
 
 ## Recently archived
 
+- **saved-proof** — each archived change records what proved every success criterion (R3). Merged
+  2026-12-23 (PR #139), not yet released. See `archive/saved-proof/`.
 - **risky-changes-full-path** — risky changes always take the full path (R5). Merged 2026-12-23 (PR #137),
   not yet released. See `archive/risky-changes-full-path/`.
 - **adlc-gap-closure** — design record, `/slashforge-release`, maintain loop, run metrics and the
