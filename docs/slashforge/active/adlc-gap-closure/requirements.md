@@ -100,7 +100,7 @@ Each gets its own slug and `requirements.md` when picked up.
 
 | Ref | Priority | Requirement | Draft check |
 |---|---|---|---|
-| R2 | P1, own PR | On Claude Code the model cannot start chosen commands by itself ([#105](https://github.com/rajdeepratan/SlashForge/issues/105)). To decide there: which commands, since the generated `CLAUDE.md` routes "build" and "investigate" to commands | A Claude install blocks model start on the chosen commands and no discipline skill; routing matches |
+| R2 | P1, ships in #129 | On Claude Code the model cannot start chosen commands by itself ([#105](https://github.com/rajdeepratan/SlashForge/issues/105)). To decide there: which commands, since the generated `CLAUDE.md` routes "build" and "investigate" to commands | A Claude install blocks model start on the chosen commands and no discipline skill; routing matches |
 | R3 | P1 | Each archived change shows every success criterion, what proved it, the result and the PR | An archive lists all of them |
 | R4 | P1 | Push, PR creation, review posting, deploy and rollback are blocked without recorded approval ([#85](https://github.com/rajdeepratan/SlashForge/issues/85)) | A push with no approval is blocked where hooks exist |
 | R5 | P1 | Changes to auth, permissions, payments, personal data, secrets, migrations, CI or release files are never trivial | A one-line auth change takes the full path |
