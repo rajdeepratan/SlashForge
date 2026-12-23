@@ -36,17 +36,21 @@ bundles several merged changes, so it starts from the base branch, not from a ch
 
 ## R1 — Preflight (read-only)
 
-1. **Read `## Release`** in `docs/slashforge/architecture.md`: Deploy, Health check, Rollback.
+1. **Pick the section** in `docs/slashforge/architecture.md`. No argument → `## Release`. An argument
+   names an environment → `## Release (<environment>)`. No section with exactly that name → stop and
+   list the recorded ones. **Never fall back to `## Release`** or to another environment: a typo must
+   not deploy to production. Deploy, Health check and Rollback all come from that one section.
    - Missing section or no Deploy command → stop: *"No release commands are recorded. Run
      `/slashforge-setup` (Update) or tell me the commands and I will record them in
      `architecture.md` for you to review."* Never infer a command from the repo.
    - Deploy `none` → there is nothing to run; say so and stop.
+   - Deploy `on merge` → merging already deploys. It is **not a command**: never execute it.
 2. **State of the tree:** on the base branch, working tree clean, in sync with the remote
    (`git fetch`, then compare). If not, stop and say which — never switch branches or pull on the
    user's behalf here.
-3. **What ships:** the label is the argument if given, else the short SHA of `HEAD`. List the
-   commits since the last tag (`git describe --tags --abbrev=0`; no tag → the last 20 commits) with
-   `git log <tag>..HEAD --oneline`.
+3. **What ships:** the label is the tag on `HEAD` (`git describe --tags --exact-match`), else the short
+   SHA. List the commits since the previous tag (`git describe --tags --abbrev=0 HEAD^`; no tag → the
+   last 20 commits) with `git log <tag>..HEAD --oneline`.
 4. **Evidence it is releasable:** run the repo's test command (from the repo's agent
    instructions file or `architecture.md`) and report the result. If `gh` is authenticated, also report the CI state of
    `HEAD` (`gh run list --commit <sha> --json status,conclusion,name`). Red or pending is shown at the
@@ -54,13 +58,19 @@ bundles several merged changes, so it starts from the base branch, not from a ch
 
 ## R2 — Deploy gate
 
-Ask: **"Release `<label>` (N commits, tests <pass|fail>, CI <state>) by running `<deploy command>`?
-Reply `yes` to run it."** Not yes → stop, change nothing, and write the record with outcome
-`declined`.
+Name the environment in the question (`default` when there was no argument). Ask: **"Release `<label>`
+to `<environment>` (N commits, tests <pass|fail>, CI <state>) by running `<deploy command>`?
+Reply `yes` to run it."**
+
+For `on merge`, ask instead: **"Has the deploy of `<sha>` to `<environment>` finished? Reply `yes`
+to run the health check."**
+
+Not yes → stop, change nothing and write no record, so an earlier failure record survives. If the user
+says the `on merge` deploy **failed**, the outcome is `deploy_failed`: go to R6.
 
 ## R3 — Deploy
 
-Run the recorded deploy command **verbatim**, from the repo root. Do not add flags, retry, or run it
+For `on merge`, run nothing and go to R4. Otherwise run the recorded deploy command **verbatim**, from the repo root. Do not add flags, retry, or run it
 twice. Keep the exit code and the last ~40 lines of output.
 
 - **Non-zero exit** → outcome `deploy_failed`. Skip to R6 (record + hand-off). Do not run the health
@@ -78,7 +88,7 @@ Run the recorded health-check command verbatim; keep its exit code and output ta
 
 ## R5 — Rollback gate (only after a failed health check or a failed deploy the user wants undone)
 
-Ask again, fresh: **"The release `<label>` failed: `<one-line reason>`. Roll back by running
+Ask again, fresh: **"The release `<label>` to `<environment>` failed: `<one-line reason>`. Roll back by running
 `<rollback command>`? Reply `yes` to run it."**
 
 - Not yes, or Rollback is `none` → do not run anything. Outcome stays `health_failed` /
@@ -89,7 +99,8 @@ Ask again, fresh: **"The release `<label>` failed: `<one-line reason>`. Roll bac
 
 ## R6 — Record and hand off
 
-Write `.slashforge/latest_release.json` atomically (temp file, then `mv`; `.slashforge/` is
+Write `.slashforge/latest_release.json`, or `latest_release.<environment>.json` for a named environment
+(so a staging run never overwrites a production failure), atomically (temp file, then `mv`; `.slashforge/` is
 gitignored). Replace anything in an output tail that looks like a token, key or password with
 `[REDACTED]` first.
 
@@ -97,19 +108,22 @@ gitignored). Replace anything in an output tail that looks like a token, key or 
 {
   "run_id": "release-<yyyymmdd-hhmm>",
   "version": "<label>",
+  "environment": "default | <environment>",
   "commit": "<sha>",
   "previous": "<last tag or sha, or empty>",
   "released_at": "<ISO-8601>",
   "deploy": { "command": "...", "exit_code": 0, "output_tail": "..." },
   "health_check": { "command": "...", "exit_code": 1, "output_tail": "..." },
   "rollback": { "command": "...", "ran": false, "exit_code": null, "output_tail": "" },
-  "outcome": "healthy | health_failed | deploy_failed | rolled_back | rollback_failed | declined"
+  "outcome": "healthy | health_failed | deploy_failed | rolled_back | rollback_failed"
 }
 ```
 
-Report the outcome in one line. If it is anything but `healthy` or `declined`, hand off:
-*"Release `<label>` ended `<outcome>`. Run `/slashforge-investigate release` to investigate with
-the captured logs — it reads `.slashforge/latest_release.json`, so you do not need to retype
+For `on merge`, `deploy.command` is `on merge` and `deploy.exit_code` is `null`.
+
+Report the outcome in one line. If it is anything but `healthy`, hand off:
+*"Release `<label>` ended `<outcome>`. Run `/slashforge-investigate release` (add the
+environment name if you gave one) to investigate with the captured logs, so you do not need to retype
 anything."* `/slashforge-investigate` then feeds `/slashforge-fix`; the fix reaches `main` through
 the normal flow and ships with the next `/slashforge-release`.
 

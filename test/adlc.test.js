@@ -144,3 +144,16 @@ test('metrics reach archive/<change>/summary.md at cleanup because .slashforge/ 
   });
   everyHost('slashforge-workflow.md', (body, h) => assert.match(body, /summary\.md/, h));
 });
+
+test('release handles on merge, named environments and a declined gate safely', () => {
+  everyHost('slashforge-workflow-release.md', (body, h) => {
+    assert.match(body, /\*\*not a command\*\*: never execute it/, `${h}: on merge is never run`);
+    assert.match(body, /\*\*Never fall back to `## Release`\*\*/, `${h}: unknown environment stops`);
+    assert.match(body, /to `<environment>` \(N commits/, `${h}: deploy gate names the environment`);
+    assert.match(body, /to `<environment>` failed/, `${h}: rollback gate names the environment`);
+    assert.match(body, /write no record/, `${h}: declined keeps the earlier record`);
+    assert.doesNotMatch(body, /declined"/, h);
+    assert.match(body, /latest_release\.<environment>\.json/, `${h}: record per environment`);
+  });
+  everyHost('slashforge-workflow-investigation.md', (body, h) => assert.match(body, /latest_release\.<environment>\.json/, h));
+});

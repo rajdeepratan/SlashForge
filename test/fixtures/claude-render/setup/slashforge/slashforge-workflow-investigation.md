@@ -19,7 +19,7 @@ This file is loaded by `/slashforge-investigate`.
    - A free-form symptom description
    - A bug report or issue link the user pastes
    - **A production signal** — an alert, a log excerpt, or a GitHub issue (see below)
-   - **`release`** → the last release failed; read `.slashforge/latest_release.json` (written by `/slashforge-release`) and start from its `health_check` / `deploy` output and `version`. If the file is missing or its `outcome` is `healthy`, say so and ask for the symptom instead
+   - **`release`** → the last release failed; read `.slashforge/latest_release.json` (`release <environment>` → `latest_release.<environment>.json`; written by `/slashforge-release`) and start from its `health_check` / `deploy` output and `version`. If the file is missing or its `outcome` is `healthy`, say so and ask for the symptom instead
    - Nothing → ask: **"What's the symptom you want me to investigate?"**
 
    **Production signals.** SlashForge runs no monitor and no daemon — the user, or their own alerting tool, supplies the signal. A pasted alert or log excerpt is the evidence: quote the lines that matter into the report, never invent others. For an issue, fetch it with `gh issue view <n> --json title,body,labels,createdAt,comments` (a bare number, a `#n`, or a URL); if `gh` is unavailable, ask the user to paste it. Record where it came from as the `source`: `alert`, `log`, `issue`, `release` or `report`.

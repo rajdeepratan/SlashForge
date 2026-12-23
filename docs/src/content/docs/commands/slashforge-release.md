@@ -5,7 +5,7 @@ description: Release what is on your base branch with your own deploy, health-ch
 
 ```
 /slashforge-release
-/slashforge-release [version]
+/slashforge-release [environment]
 ```
 
 :::note
@@ -39,19 +39,28 @@ confirm in `docs/slashforge/architecture.md`:
 
 Setup may suggest a command it can see in the repo (a `deploy` script, a Makefile target), but it
 never runs one and never invents one. A step you do not have is recorded as `none`. Commands only,
-never a secret. With no deploy command recorded, `/slashforge-release` stops and says so.
+never a secret.
+
+If merging already deploys, record Deploy as `on merge`: nothing is run, and the command asks you to
+confirm that the deploy finished before the health check. For other environments, add a section such as
+`## Release (staging)` and run `/slashforge-release staging`. A name with no matching section stops
+the run; it never falls back to the default.
+
+With no deploy command recorded, `/slashforge-release` stops and says so.
 
 ## The flow
 
-1. **Preflight (read-only).** Reads `## Release`, checks you are on a clean, up-to-date base
+1. **Preflight (read-only).** Picks the release section, checks you are on a clean, up-to-date base
    branch, lists the commits since the last tag, runs your tests and reports the CI state of `HEAD`.
 2. **Deploy gate.** Shows the exact command and what it ships, then waits for `yes`.
 3. **Deploy.** Runs the recorded command verbatim. A non-zero exit stops the flow.
 4. **Health check.** Runs your health-check command. With none recorded, it asks you for the
    verdict rather than assuming the release is healthy.
 5. **Rollback gate.** If the release failed, it asks again, fresh, before any rollback.
-6. **Record and hand off.** Writes `.slashforge/latest_release.json` (command output with anything
+6. **Record and hand off.** Writes `.slashforge/latest_release.json` (`latest_release.<environment>.json` for a named one; command output with anything
    token-shaped redacted) and, on a failure, points at `/slashforge-investigate release`.
+
+Saying no at the deploy gate writes nothing, so an earlier failure record is kept.
 
 ## Two gates, no exceptions
 

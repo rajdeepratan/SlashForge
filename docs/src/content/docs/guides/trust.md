@@ -45,7 +45,7 @@ And, whichever agent you use, these are the same:
 | `~/.agents/setup/slashforge/meta.json` | On install — the record of what was installed, which `status`, the update prompt and `uninstall` read |
 | `<repo>/` your agent's own dir | Only with `npx slashforge --project` — the same files as above, vendored into the repo so teammates get them from git |
 | `<repo>/docs/slashforge/active/<issue-slug>/` | On `/slashforge-investigate` — the findings report |
-| `<repo>/.slashforge/latest_release.json` | On `/slashforge-release` — the outcome of the last release and the tail of its command output (token-shaped strings redacted). Machine-local; gitignore it |
+| `<repo>/.slashforge/latest_release.json` (and `latest_release.<environment>.json`) | On `/slashforge-release` — the outcome of the last release and the tail of its command output (token-shaped strings redacted). Machine-local; gitignore it |
 | `<repo>/docs/slashforge/` | On `/slashforge-setup` and `/slashforge-code` — the Markdown spec home: `constitution.md`, `architecture.md`, `status.md`, and `active/<change>/` (`requirements.md`, `plan.md`, `tasks.md`), moved to `archive/` on merge |
 | `<repo>/docs/slashforge/reviews/` | On `/slashforge-review-pr` — the review document |
 

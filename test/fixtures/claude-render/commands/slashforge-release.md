@@ -25,18 +25,19 @@ You MUST follow every step in order. Do not skip steps. Do not combine steps.
 
 ## Argument
 
-An optional release label (a version or tag, e.g. `5.4.0`). Strip a leading `@` or `#`. With no
-argument the label is the short SHA of `HEAD`. The argument never answers a gate — there is no
+An optional environment name (e.g. `staging`), which selects `## Release (<environment>)`. With no
+argument the default `## Release` section is used. A name with no matching section stops the run; it
+never falls back. The argument never answers a gate — there is no
 `--yes`, and nothing the user said earlier stands in for a `yes` at a gate.
 
 ## The steps
 
-- **R1 — Preflight (read-only):** read `## Release`, check the tree and remote, list what ships, run the tests, check CI
-- **R2 — Deploy gate:** show the exact deploy command and wait for `yes`
-- **R3 — Deploy:** run the recorded command verbatim
+- **R1 — Preflight (read-only):** pick the release section, check the tree and remote, list what ships, run the tests, check CI
+- **R2 — Deploy gate:** show the environment and exact deploy command, and wait for `yes`
+- **R3 — Deploy:** run the recorded command verbatim (`on merge`: run nothing; the gate confirms the deploy finished)
 - **R4 — Health check:** run the recorded health check
 - **R5 — Rollback gate:** if the release failed, ask again, fresh, before any rollback — a `yes` to the deploy gate does not carry over
-- **R6 — Record and hand off:** write `.slashforge/latest_release.json`; on a failed release hand off to `/slashforge-investigate release`
+- **R6 — Record and hand off:** write `.slashforge/latest_release.json` (per environment when named); on a failed release hand off to `/slashforge-investigate release`
 
 **Mandatory gates** — stop and wait for the user at both, with no exceptions:
 1. **R2** — before the deploy command runs

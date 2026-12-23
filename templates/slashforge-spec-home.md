@@ -120,7 +120,9 @@ document, not a record written once.
 ```
 
 `## Release` is written by `/slashforge-setup` from what the user confirms and read by
-`/slashforge-release`. A step with no command is written `none`. Commands only — **never a secret**.
+`/slashforge-release`. A step with no command is written `none`. When merging already deploys, Deploy is
+written `on merge`. Each extra environment gets its own `## Release (<environment>)` section with the
+same three rows. Commands only — **never a secret**.
 SlashForge does not deploy anything itself; it runs these, after the user says yes.
 
 ## The lifecycle

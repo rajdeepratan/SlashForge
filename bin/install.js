@@ -1213,7 +1213,7 @@ async function install({ dryRun, assumeYes, project = false }) {
     console.log('  • /slashforge-review-pr [number] — review a PR against this repo\'s rules, then comment or approve');
     console.log('  • /slashforge-test [file|glob] — generate spec-based test coverage for existing files (no branch, no PR)');
     console.log('  • /slashforge-refactor [file|glob] — zero-functional-change refactor, gated by the suite passing before and after');
-    console.log('  • /slashforge-release [version] — run the repo\'s own deploy, health check and rollback, each behind an explicit yes');
+    console.log('  • /slashforge-release [environment] — run the repo\'s own deploy, health check and rollback, each behind an explicit yes');
   }
   if (ok.agents) {
     if (!ok.claude) console.log('\nIn Cursor the commands are /slashforge-setup, /slashforge-code, …');
