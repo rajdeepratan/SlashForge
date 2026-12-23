@@ -47,6 +47,9 @@ Also read `{{INSTALL_PATH}}/meta.json` — it contains the kit's `version`, `pac
 
 Do not skip steps. Do not write any file before finishing the clarifying questions step.
 
+**The SlashForge gate (all flows):** in Phase 1, also offer the hook that stops a push, PR, review, deploy or
+rollback without the user's yes. Follow `{{INSTALL_PATH}}/slashforge-gate.md`.
+
 **Before anything else — detect the current state:**
 <!--target:claude-->
 Check whether `.claude/` and `CLAUDE.md` already exist in the repo.

@@ -409,6 +409,8 @@ A failed release (or a pasted alert, log excerpt or GitHub issue) goes to `/slas
 
 ---
 
+**The gate hook (opt-in).** `/slashforge-setup` can add a hook that guards `git push`, `gh pr create`, review posting and your recorded deploy and rollback commands. Claude Code asks you yes or no; Cursor and Codex block the command and you run it yourself. It reads command text, so it stops a skipped step, not a push hidden in a script or alias, and it does not guard merging.
+
 ## `/slashforge-setup` vs a built-in starter
 
 Claude Code and Codex each ship an `/init` that writes one starter file: `CLAUDE.md` in Claude Code, `AGENTS.md` in Codex. In Cursor the equivalent is asking the agent to write your rules. They are complementary to setup, not competitors:

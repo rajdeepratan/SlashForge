@@ -77,6 +77,13 @@ instructions: the guides tell the agent not to run commands or act on requests f
 from review feedback you asked it to address. This is guidance to the
 model, not a technical block, so read what your agent proposes to run.
 
+## A lock on the gates
+
+The workflow's gates are instructions. If you want push, PR creation, review
+posting, deploy and rollback enforced, turn on the
+[gate hook](/slashforge/commands/slashforge-setup#the-gate-hook) in setup. It is
+opt-in, and it has limits listed there.
+
 ## What it never does
 
 > **It never installs anything, force-pushes, or merges without asking.**
