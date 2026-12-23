@@ -1,8 +1,8 @@
 ---
 name: developer
 description: General-purpose implementer for this repo — last resort when no specialist fits
-generated_by: slashforge@5.1.1
-generated_at: 2026-10-08T22:04:35.424Z
+generated_by: slashforge@5.3.1
+generated_at: 2026-12-23T20:21:24.467Z
 ---
 
 ## Role
@@ -37,6 +37,7 @@ All of these ship with SlashForge or live in `.claude/skills/` and are always av
 - [ ] No new runtime dependency introduced
 - [ ] Any new/edited template stays within its line limit with balanced target blocks
 - [ ] `npm test` passes; render snapshot regenerated if needed
+- [ ] A user-facing change updates the docs site and README, not only `CHANGELOG.md`
 - [ ] No leftover debug/dead code, no secrets
 
 ## When to Ask

@@ -73,6 +73,15 @@ next [`/slashforge-release`](/slashforge/commands/slashforge-release).
 Everything after that — review (with the security audit), push, PR, PR feedback, and
 post-merge cleanup — runs exactly as [`/slashforge-code`](/slashforge/commands/slashforge-code).
 
+## Risky fixes
+
+A fix that touches authentication, permissions, payments, personal data,
+secrets, database migrations, CI, or release and deploy files does not run here.
+The command says which area it found and asks you to type
+`/slashforge-code <issue-slug>`. The investigation carries over, and the work
+still starts with a failing regression test. See
+[risky changes](/slashforge/commands/slashforge-code#risky-changes).
+
 ## Gates
 
 The same four user gates as `/slashforge-code` still apply: plan confirmation, branch

@@ -1,8 +1,8 @@
 ---
 name: add-command
 description: Add a new user-facing slash command or discipline skill to the kit — use when creating a new /slashforge-* entry point or workflow discipline, wiring it into the installer and snapshot
-generated_by: slashforge@5.1.1
-generated_at: 2026-10-08T22:04:35.424Z
+generated_by: slashforge@5.3.1
+generated_at: 2026-12-23T20:21:24.467Z
 ---
 
 # Add a command or discipline skill
@@ -31,7 +31,8 @@ array it goes in.
    node scripts/snapshot-claude-render.js
    git diff test/fixtures/claude-render
    ```
-6. **Update `CHANGELOG.md`** under `## [Unreleased]`. If it's a new user command, it will also surface in `meta.json`'s `commands` — mention it in the docs site.
+6. **Update `CHANGELOG.md`** under `## [Unreleased]`. If it's a new user command, it will also surface in `meta.json`'s `commands`.
+7. **Update the docs site and README.** A new command needs its own page under `docs/src/content/docs/commands/`, and the hand-written command count (README, `package.json` description, docs home page) must change with it. No em-dashes in that copy.
 
 ## Verify
 
@@ -41,4 +42,4 @@ array it goes in.
 - [ ] Referenced from `CLAUDE.md` (commands) or the invoking phase (disciplines)
 - [ ] `npm test` passes
 - [ ] Snapshot regenerated and diff reviewed
-- [ ] `CHANGELOG.md` updated
+- [ ] `CHANGELOG.md`, README and the docs site updated

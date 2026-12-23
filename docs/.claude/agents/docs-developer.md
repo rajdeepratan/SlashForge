@@ -1,8 +1,8 @@
 ---
 name: docs-developer
 description: Owns the docs/ Astro site — content, components, plugins, and build health
-generated_by: slashforge@5.1.1
-generated_at: 2026-10-08T22:04:35.424Z
+generated_by: slashforge@5.3.1
+generated_at: 2026-12-23T20:21:24.467Z
 ---
 
 ## Role
@@ -40,6 +40,7 @@ All ship with SlashForge and are always available.
 - [ ] Interactive elements have accessible names (`check-docs-a11y.mjs`)
 - [ ] Documented facts match `package.json` (`check-docs-facts.mjs`) — no hand-written version
 - [ ] No macOS-only lockfile committed
+- [ ] No em-dashes in marketing copy, descriptions or new page text
 
 ## When to Ask
 

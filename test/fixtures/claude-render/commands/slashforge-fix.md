@@ -38,6 +38,10 @@ Announce what you loaded and the scope you are locked to, then begin:
 > *"Loaded investigation `<run_id>` (severity: [severity], first seen: [version], when the contract has them).
 > Root cause: [one line]. Fixing test-first, scoped to: `<file>`, `<file>` … Say 'stop' to abort."*
 
+**Then check the risk.** Read `/HOME/.claude/setup/slashforge/slashforge-workflow-risk.md` and judge the contract's root
+cause, suggested approach and implicated files. If the fix is risky, stop here: name the area and ask the
+user to type `/slashforge-code <issue-slug>`.
+
 ## Workflow files
 
 Read the following in full — together they are your complete workflow guide:

@@ -1,8 +1,8 @@
 ---
 name: add-guide-file
 description: Add a new slashforge-* guide template to the kit — use when creating a new workflow/reference guide that agents read, wiring it into the installer, and regenerating the render snapshot
-generated_by: slashforge@5.1.1
-generated_at: 2026-10-08T22:04:35.424Z
+generated_by: slashforge@5.3.1
+generated_at: 2026-12-23T20:21:24.467Z
 ---
 
 # Add a guide file
@@ -29,7 +29,7 @@ Read `.claude/rules/templates.md` (authoring rules) and `.claude/rules/cli.md`
    git diff test/fixtures/claude-render
    ```
    Review the diff: the new guide should appear, and nothing unrelated should change.
-7. **Update `CHANGELOG.md`** under `## [Unreleased]` describing the new guide.
+7. **Update `CHANGELOG.md`** under `## [Unreleased]` describing the new guide, and update the docs site and README if users see the change.
 
 ## Verify
 

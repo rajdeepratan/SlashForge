@@ -193,3 +193,99 @@ test('no guide or command still describes HTML reports', () => {
     assert.doesNotMatch(body, /investigation-\*\.html|investigations\/investigation/, `${h}: workflow names the old HTML report`);
   });
 });
+
+// --- R5: risky changes take the full path -----------------------------------
+
+const RISK = 'slashforge-workflow-risk.md';
+
+test('the risk guide ships on every host', () => {
+  assert.ok(GUIDE_FILES.includes(RISK));
+});
+
+test('the risk guide names every risky area and how to judge a change', () => {
+  everyHost(RISK, (body, h) => {
+    const areas = ['authentication', 'permissions', 'payments', 'personal data', 'secrets',
+      'database migrations', 'CI', 'release', 'deploy'];
+    for (const area of areas) assert.ok(body.includes(area), `${h}: risk guide lost "${area}"`);
+    assert.match(body, /what the change does/i, `${h}: judged by behaviour, not wording`);
+    assert.match(body, /unsure.*risky/i, `${h}: unsure means risky`);
+    assert.match(body, /comments? or documentation/i, `${h}: comment-only exception`);
+    assert.match(body, /no override/i, `${h}: lean mode cannot be forced`);
+    assert.match(body, /\/slashforge-code <issue-slug>/, `${h}: fix hands over to the full flow`);
+    assert.match(body, /regression test/i, `${h}: the handover keeps the regression test`);
+    assert.match(body, /back to Phase 1/, `${h}: late risk goes back to planning`);
+    assert.ok(lines(body) <= 200, `${h}: risk guide is ${lines(body)} lines`);
+  });
+});
+
+test('every path that can skip the full flow points to the risk guide', () => {
+  const callers = ['slashforge-workflow.md', 'slashforge-workflow-quick.md', 'slashforge-workflow-fix.md',
+    path.join('slashforge', 'code.md'), path.join('slashforge', 'fix.md')];
+  for (const f of callers) {
+    everyHost(f, (body, h) => assert.ok(body.includes(RISK), `${h}: ${f} does not point to the risk guide`));
+  }
+});
+
+test('the workflow re-checks the changed files before verifying', () => {
+  everyHost('slashforge-workflow.md', (body, h) => {
+    const phase6 = body.slice(body.indexOf('## Phase 6'), body.indexOf('## Phase 7'));
+    assert.ok(phase6.includes(RISK), `${h}: no risk re-check at Phase 6`);
+    assert.ok(lines(body) <= 200, `${h}: workflow.md is ${lines(body)} lines`);
+  });
+});
+
+const stripFrontmatter = (s) => s.replace(/^(---\n[\s\S]*?\n---\n)+/, '');
+
+test('each risky area has its own table row', () => {
+  everyHost(RISK, (body, h) => {
+    const text = stripFrontmatter(body);
+    for (const area of ['authentication', 'permissions', 'payments', 'personal data', 'secrets',
+      'database migrations', 'CI', 'release or deploy']) {
+      assert.ok(text.includes(`| ${area} |`), `${h}: no table row for "${area}"`);
+    }
+  });
+});
+
+test('a late switch keeps the code and the baseline, and resume cannot skip the Design', () => {
+  everyHost(RISK, (body, h) => {
+    assert.match(body, /WIP commit/, `${h}: late code must be committed`);
+    assert.match(body, /keep the original `baseline_commit`/i, `${h}: baseline must not move`);
+    assert.match(body, /rewrite the checkpoint/i, `${h}: stale checkpoint skips the full path`);
+    assert.match(body, /watch it fail against `baseline_commit`/, `${h}: red run with the patch in place`);
+  });
+  everyHost('slashforge-workflow.md', (body, h) => {
+    assert.match(body, /risky run with no approved Design/, `${h}: Phase 6 must not depend on remembering the mode`);
+    assert.match(body, /after each retry patch/, `${h}: retry patches are re-checked`);
+    assert.match(body, /never for a risky change/, `${h}: quick reply cannot force lean`);
+  });
+});
+
+test('lean mode checks the risk on the description before planning', () => {
+  everyHost('slashforge-workflow-quick.md', (body, h) => {
+    const row = body.split('\n').find((l) => l.startsWith('| **1 Intake**'));
+    assert.ok(row.includes(RISK), `${h}: the intake override skips the risk check`);
+  });
+});
+
+test('a handed-over risky bug fix keeps the fix flow safeguards', () => {
+  everyHost(RISK, (body, h) => {
+    for (const s of ['slashforge-workflow-fix.md', '## Resolution', 'Incident', 'no test']) {
+      assert.ok(body.includes(s), `${h}: handover lost "${s}"`);
+    }
+  });
+});
+
+test('a late risk in a fix run hands over its baseline and branch to the new run', () => {
+  everyHost(RISK, (body, h) => {
+    assert.match(body, /run_<issue-slug>\.ckpt\.json/, `${h}: the new run must read the old checkpoint`);
+    assert.match(body, /`command: \/slashforge-code`/, `${h}: resume must take the full flow`);
+    assert.match(body, /read `slashforge-workflow-fix\.md`/i, `${h}: the handover must load the fix guide`);
+    assert.match(body, /holds a `baseline_commit`/, `${h}: an unstarted run must not skip the branch gate`);
+    assert.match(body, /switch to that branch/, `${h}: the new run must be on the kept branch`);
+  });
+  everyHost('slashforge-workflow.md', (body, h) => {
+    assert.match(body, /keep one the checkpoint already holds/, `${h}: a kept baseline must not be overwritten`);
+    assert.match(body, /refactor excepted/, `${h}: refactor never has a Design`);
+    assert.ok(lines(body) <= 200, `${h}: workflow.md is ${lines(body)} lines`);
+  });
+});

@@ -3,9 +3,9 @@ name: templates
 description: Conventions for authoring the slashforge-* guide and command templates in templates/
 paths:
   - "templates/**/*.md"
-  - "templates/**/*.html"
-generated_by: slashforge@5.1.1
-generated_at: 2026-10-08T22:04:35.424Z
+  - "templates/**/*.js"
+generated_by: slashforge@5.3.1
+generated_at: 2026-12-23T20:21:24.467Z
 ---
 
 # Template authoring
@@ -19,6 +19,8 @@ mistakes here ship to every user, so the rules below are enforced by tests.
 - Every guide/command `.md` stays **≤ 200 lines**, except a skill's `SKILL.md`, which may run to **≤ 500 lines**.
 - Over the limit → split by meaning into a sibling guide and link it; never truncate.
 - This is a project non-negotiable — see `docs/slashforge/constitution.md`.
+- The limit applies to the rendered file. `slashforge-workflow.md` is at it: put a new rule in a sibling
+  guide and point to it from an existing line.
 
 ## Frontmatter
 
@@ -44,10 +46,10 @@ Host-specific wording is fenced with balanced tokens. Valid target names: `claud
 
 ## Asset files (no frontmatter)
 
-`slashforge-report-shell.html`, `slashforge-open.sh`, `slashforge-splice.js`,
-`slashforge-review-payload.js`, `slashforge-audit.js` are copied verbatim — do not
-add frontmatter and do not expect rendering. A shipped `.js`/`.sh`/`.html` exists
-so a host permission rule can allow it by path.
+`slashforge-review-payload.js` and `slashforge-audit.js` (`ASSET_FILES`) are copied
+verbatim — do not add frontmatter and do not expect rendering. They ship as files so
+a host permission rule can allow each by path. A retired asset goes into
+`REMOVED_ASSET_FILES`, so an upgrade clears it.
 
 ## After editing any template Claude Code reads
 

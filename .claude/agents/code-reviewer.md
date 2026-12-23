@@ -1,8 +1,8 @@
 ---
 name: code-reviewer
 description: Reviews every implementation against this repo's rules and non-negotiables before it ships
-generated_by: slashforge@5.1.1
-generated_at: 2026-10-08T22:04:35.424Z
+generated_by: slashforge@5.3.1
+generated_at: 2026-12-23T20:21:24.467Z
 ---
 
 ## Role
@@ -38,6 +38,8 @@ Ships with SlashForge and is always available.
 - [ ] **No new runtime dependency** (zero-dep non-negotiable)
 - [ ] Every new/edited template within its line limit, valid frontmatter, balanced target blocks
 - [ ] If templates changed, `test/fixtures/claude-render` was regenerated (not hand-edited) and the diff is intentional
+- [ ] A risky change (auth, permissions, payments, personal data, secrets, migrations, CI, release files) went through the full path with an approved Design
+- [ ] Security pass done on source diffs; a blocking security finding stops the change
 - [ ] `npm test` passes; no `package.json` version bump unless this is an intentional release
 - [ ] **`.claude/` coverage** — if the diff introduces a new domain not covered by existing agents/rules/`CLAUDE.md`, raise it as a review note (not a block): flag the gap and suggest the addition
 

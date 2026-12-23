@@ -5,8 +5,8 @@ paths:
   - "test/**/*.js"
   - "bin/**/*.js"
   - "templates/**"
-generated_by: slashforge@5.1.1
-generated_at: 2026-10-08T22:04:35.424Z
+generated_by: slashforge@5.3.1
+generated_at: 2026-12-23T20:21:24.467Z
 ---
 
 # Testing
@@ -39,7 +39,7 @@ Never hand-edit a fixture to make a test pass — regenerate it from the templat
 ## Docs tests run in the docs workspace
 
 Some tests (`docs-agent-only.test.js`) import `unist-util-visit`, which only the
-docs workspace installs. The root `npm test` skips them; CI runs them from
+docs workspace installs. Without those, the root `npm test` skips them; CI runs them from
 `docs/` after `npm ci`. See `docs/.claude/rules/astro-docs.md`.
 
 ## CI gates

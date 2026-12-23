@@ -4,8 +4,8 @@ description: Conventions for the installer CLI in bin/install.js
 paths:
   - "bin/**/*.js"
   - "scripts/**/*.js"
-generated_by: slashforge@5.1.1
-generated_at: 2026-10-08T22:04:35.424Z
+generated_by: slashforge@5.3.1
+generated_at: 2026-12-23T20:21:24.467Z
 ---
 
 # CLI conventions (`bin/install.js`)
@@ -14,7 +14,7 @@ generated_at: 2026-10-08T22:04:35.424Z
 
 ## Zero runtime dependencies (hard)
 
-- The installer uses only Node built-ins (`fs`, `path`, `os`, `readline`). **Never add a runtime dependency** and never add a `dependencies` block to the root `package.json`. `files` ships only `bin/` and `templates/`.
+- The installer uses only Node built-ins (`fs`, `path`, `os`, `readline`, `http`, `https`). **Never add a runtime dependency** and never add a `dependencies` block to the root `package.json`. `files` ships only `bin/` and `templates/`.
 - This is a project non-negotiable — see `docs/slashforge/constitution.md`. A test asserts it.
 
 ## Node and module style

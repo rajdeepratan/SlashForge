@@ -17,8 +17,12 @@ touching ≤ 2 files.
 requirements, bug fixes where the root cause isn't already understood (use full
 mode so `slashforge-debug` runs in Phase 5).
 
-Lean mode **does not auto-escalate**. If you're unsure, use full `/slashforge-code` —
+Lean mode **does not auto-escalate** for size or difficulty. If you're unsure, use full `/slashforge-code` —
 its fast path already handles trivial tasks without the ceremony.
+
+**The one exception is risk.** Read `slashforge-workflow-risk.md` before anything else. For a risky
+change (authentication, permissions, payments, secrets, migrations, CI, release and so on), say why,
+ignore every override in this file and run the full path. There is no override.
 
 **Code graph (Graphify) in lean mode:** skip it. If Graphify is installed and its
 PreToolUse hook would normally surface a graph summary before Glob/Grep, that's
@@ -45,7 +49,7 @@ brainstorming and go straight to a short plan.)"**
 
 | Phase | Standard behaviour | Lean override |
 |---|---|---|
-| **1 Intake** | `slashforge-brainstorm` | **SKIP** — go straight to Phase 2 with the user's description as-is |
+| **1 Intake** | `slashforge-brainstorm` | **SKIP** — first judge the description against `slashforge-workflow-risk.md`; if it is not risky, go straight to Phase 2 with it as-is |
 | **2 Plan** | Full template: Changes, Affected surface, Env vars, Breaking changes, Risks, Test strategy | **LEAN** — writes a lean `plan.md` + `tasks.md` into `docs/slashforge/active/<change-slug>/`; pick the `<change-slug>` here, since brainstorm (which picks it on the full path) is skipped, and there is no `requirements.md`. Include only **Changes** and **Test strategy** — **no Design section**. If a section genuinely applies (e.g. a new env var was added), include it; otherwise omit it. Do not write "N/A" — a missing section *is* the N/A. |
 | **3 Confirm plan** | User gate | **KEEP** |
 | **4 Branch decision** | User gate | **KEEP** |

@@ -315,6 +315,8 @@ The gates are the product. Everything between them runs without interruption.
 
 Phase 1 **auto-classifies** the task as trivial or full based on an explicit checklist (≤ 2 files, no new abstraction / dependency / public API, no force-full keywords like `refactor` or `migrate`). The agent announces the decision (*"Treating this as trivial: single-file string change. Say 'full flow' to override."*) and proceeds: trivial tasks skip brainstorming and use a lean plan (Changes + Test strategy only), full tasks run the whole flow. You can override with `full flow` or `quick` in your reply. Phases 3 to 10 run normally in both paths, so every gate and the Phase 6 verification stay in place.
 
+**Risky changes always run in full.** A change to authentication, permissions, payments, personal data, secrets, database migrations, CI, or release and deploy files is never trivial, and `-quick` cannot force it lean. The agent says which area it found. `/slashforge-fix` hands such a fix to `/slashforge-code`, keeping the investigation and the regression test.
+
 ```
 /slashforge-code -quick
 ```
@@ -326,7 +328,7 @@ Lean workflow for small changes where the full `/slashforge-code` ceremony is ov
 
 All four user gates stay (plan confirmation, branch, PR, cleanup). Phase 6 lint/test/build verification stays. Phase 5 runs TDD when the change is testable, straight implementation otherwise. No `slashforge-debug`, no `slashforge-parallel`.
 
-`/slashforge-code -quick` does **not auto-escalate**: if the plan reveals more than 2 files or a new abstraction, it stops and tells you to restart with `/slashforge-code`. Typical footprint: **40 to 70k tokens** (vs `/slashforge-code`'s 100 to 250k).
+`/slashforge-code -quick` does **not auto-escalate** for size (a risky change is the exception and always runs in full): if the plan reveals more than 2 files or a new abstraction, it stops and tells you to restart with `/slashforge-code`. Typical footprint: **40 to 70k tokens** (vs `/slashforge-code`'s 100 to 250k).
 
 Use for: typos, copy changes, config tweaks, renames, minor refactors touching ≤ 2 files.
 Don't use for: bug fixes where the root cause isn't already understood (use `/slashforge-code`), anything multi-file with new abstractions.
