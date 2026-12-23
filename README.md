@@ -460,6 +460,7 @@ Start with [Troubleshooting](https://www.rajdeepratan.com/slashforge/reference/t
 
 | | |
 | --- | --- |
+| **Question or idea** | [Start a discussion](https://github.com/rajdeepratan/SlashForge/discussions). Q&A for help, Ideas for suggestions, Show and tell for what you've built |
 | **Bug or feature request** | [Open an issue](https://github.com/rajdeepratan/SlashForge/issues/new/choose). Include the output of `npx slashforge status`: it is the single most useful thing you can attach |
 | **Anything else** | [slashforge@rajdeepratan.com](mailto:slashforge@rajdeepratan.com) |
 
