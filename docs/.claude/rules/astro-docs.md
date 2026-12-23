@@ -1,8 +1,8 @@
 ---
 name: astro-docs
 description: Conventions and known traps for the docs/ Astro workspace
-generated_by: slashforge@5.1.1
-generated_at: 2026-10-08T22:04:35.424Z
+generated_by: slashforge@5.3.1
+generated_at: 2026-12-23T20:21:24.467Z
 ---
 
 # Docs site (`docs/`) conventions

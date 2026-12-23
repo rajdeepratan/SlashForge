@@ -43,7 +43,7 @@ A single CommonJS file, no build step. Responsibilities:
 | Commands | `slashforge/{setup,code,investigate,fix,resume,review-pr,test,refactor,release}.md` (`COMMAND_FILES`) | User-typed entry points; drive `meta.json` + `status` |
 | Disciplines | `slashforge/{brainstorm,plan,debug,tdd,verify,request-review,review-feedback,worktree,parallel}.md` (`SKILL_FILES`) | Workflow disciplines invoked on the user's behalf |
 | Agents | `agents/*.md` | Agent dispatch templates |
-| Assets | `slashforge-*.{html,sh,js}` (`ASSET_FILES`) | Copied verbatim, no frontmatter |
+| Assets | `slashforge-*.js` (`ASSET_FILES`) | Copied verbatim, no frontmatter |
 
 ### Target blocks
 
@@ -132,8 +132,8 @@ See `/cut-release` for the guided sequence.
 
 Lasting decisions copied from each merged change's plan (see `slashforge-spec-home.md`).
 
-- **adlc-gap-closure** (unmerged) — Design is a section of `plan.md`, not an eleventh phase. Why: it keeps ten phases and four gates; the Phase 3 gate already approves the plan, so it approves the Design with it.
-- **adlc-gap-closure** (unmerged) — Release is its own command, `/slashforge-release`, not Phase 11 of `/slashforge-code`. Why: a release often bundles several merged changes, and it needs its own two gates.
-- **adlc-gap-closure** (unmerged) — Monitoring is supplied, not built in. Why: the user or their alerting tool provides the alert, log or issue, which keeps the package dependency-free and daemon-free.
-- **adlc-gap-closure** (unmerged) — Run metrics live in the checkpoint and are written to `archive/<change>/summary.md` at cleanup. Why: `.slashforge/` is gitignored, so the archive is the only place they survive.
-- **adlc-gap-closure** (unmerged) — The eval task set lives in `evals/` + `scripts/evals.js`, outside the package `files`. Why: it is a maintainer's pre-release check, not a user feature; the agent run is manual and only fixtures and scoring are deterministic.
+- **adlc-gap-closure** (2026-12-23) — Design is a section of `plan.md`, not an eleventh phase. Why: it keeps ten phases and four gates; the Phase 3 gate already approves the plan, so it approves the Design with it.
+- **adlc-gap-closure** (2026-12-23) — Release is its own command, `/slashforge-release`, not Phase 11 of `/slashforge-code`. Why: a release often bundles several merged changes, and it needs its own two gates.
+- **adlc-gap-closure** (2026-12-23) — Monitoring is supplied, not built in. Why: the user or their alerting tool provides the alert, log or issue, which keeps the package dependency-free and daemon-free.
+- **adlc-gap-closure** (2026-12-23) — Run metrics live in the checkpoint and are written to `archive/<change>/summary.md` at cleanup. Why: `.slashforge/` is gitignored, so the archive is the only place they survive.
+- **adlc-gap-closure** (2026-12-23) — The eval task set lives in `evals/` + `scripts/evals.js`, outside the package `files`. Why: it is a maintainer's pre-release check, not a user feature; the agent run is manual and only fixtures and scoring are deterministic.

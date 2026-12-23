@@ -1,8 +1,8 @@
 ---
 name: cli-developer
 description: Owns changes to the installer CLI and the templates it ships
-generated_by: slashforge@5.1.1
-generated_at: 2026-10-08T22:04:35.424Z
+generated_by: slashforge@5.3.1
+generated_at: 2026-12-23T20:21:24.467Z
 ---
 
 ## Role
@@ -41,6 +41,7 @@ All ship with SlashForge or live in `.claude/skills/`.
 - [ ] New testable members exported from `bin/install.js`
 - [ ] Render snapshot regenerated and diff reviewed when output changed
 - [ ] Legacy upgrade/uninstall paths not broken
+- [ ] A user-facing change updates the docs site and README, not only `CHANGELOG.md`
 
 ## When to Ask
 

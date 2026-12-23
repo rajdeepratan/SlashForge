@@ -1,4 +1,4 @@
-<!-- generated_by: slashforge@5.1.1 generated_at: 2026-10-08T22:04:35.424Z -->
+<!-- generated_by: slashforge@5.3.1 generated_at: 2026-12-23T20:21:24.467Z -->
 
 # slashforge
 
@@ -89,9 +89,10 @@ templates/
 ├─ slashforge-*.md        # guide/reference files read by agents at runtime
 ├─ slashforge/*.md        # commands (setup, code, …) + discipline skills (plan, tdd, …)
 ├─ agents/                # agent dispatch templates
-└─ slashforge-*.{html,sh,js}  # asset files, copied verbatim (no frontmatter)
+└─ slashforge-*.js        # asset files, copied verbatim (no frontmatter)
 test/                     # node:test suite + fixtures/ (incl. pinned claude-render)
 scripts/snapshot-claude-render.js   # regenerates the pinned fixture
+scripts/evals.js, evals/  # fixed tasks to compare two versions (not published)
 docs/                     # Astro docs site (separate workspace)
 docs/slashforge/          # the spec home — constitution, architecture, status, archive
 .github/workflows/        # ci.yml, auto-release.yml, publish.yml

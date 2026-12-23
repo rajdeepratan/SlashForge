@@ -7,7 +7,7 @@ A change in a risky area always goes through the full `/slashforge-code` flow, w
 `/slashforge-code` decides what is trivial from size and wording. A one-line change to who can delete
 users qualifies, so it skips brainstorming and the design approval. `-quick` skips them on request, and
 also swaps the agent review for a self-review. `/slashforge-fix` writes a short plan with no design.
-This is R5 in `active/adlc-gap-closure/requirements.md`.
+This is R5 in `archive/adlc-gap-closure/requirements.md`.
 
 ## Behaviour
 
