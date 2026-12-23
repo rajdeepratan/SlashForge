@@ -26,6 +26,9 @@ than leaving half of it on disk. Installed packs are recorded in `meta.json`, so
 them and `uninstall` removes them cleanly. A pack's files live in their own
 `extensions/<id>/` subtree, which upgrades never touch.
 
+A config file is copied only when it is missing, so your edits survive a reinstall. To take a
+pack's new defaults, delete the installed config and reinstall.
+
 ## The manifest
 
 A pack is a directory with a `slashforge-ext.json` manifest. It is JSON, not YAML, because the

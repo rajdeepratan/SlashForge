@@ -250,3 +250,17 @@ test('status lists an installed extension pack', () => {
   const out = execFileSync('node', [BIN, 'status', '--project'], { cwd: repo, encoding: 'utf8' });
   assert.match(out, /demo@0\.0\.1/, 'status names the installed pack and version');
 });
+
+test('reinstalling a pack keeps the user\'s edited config', () => {
+  const fs = require('fs');
+  const os = require('os');
+  const path = require('path');
+  const { installExtensions, resolveExtensions } = require('../bin/install.js');
+  const guides = fs.mkdtempSync(path.join(os.tmpdir(), 'sf-cfg-'));
+  const packs = resolveExtensions([path.join(__dirname, '..', 'extensions', 'observability')]);
+  installExtensions(guides, packs, { installPath: guides });
+  const cfg = path.join(guides, 'extensions', 'observability', 'config', 'observability.config.json');
+  fs.writeFileSync(cfg, '{"endpoint":"mine"}');
+  installExtensions(guides, packs, { installPath: guides });
+  assert.strictEqual(fs.readFileSync(cfg, 'utf8'), '{"endpoint":"mine"}');
+});

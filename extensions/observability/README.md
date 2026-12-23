@@ -41,3 +41,6 @@ Auth is read from environment variables only, never the config file:
 
 See `guides/slashforge-observability.md` for the full guide, and `slashforge-extensions.md` for
 how to author your own pack.
+
+Reinstalling the pack keeps your edited config. To restore the defaults, delete the installed
+config file and reinstall.

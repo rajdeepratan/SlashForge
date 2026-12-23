@@ -331,8 +331,12 @@ function installExtensions(guidesDir, extensions = [], {
     }
     if (e.config) {
       const dest = path.join(extDir, e.config);
-      fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.copyFileSync(path.join(e.dir, e.config), dest);
+      // The config is the user's to edit (endpoints, flags): seed it once and never
+      // overwrite it on a reinstall or upgrade.
+      if (!fs.existsSync(dest)) {
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.copyFileSync(path.join(e.dir, e.config), dest);
+      }
     }
     installed.push({ id: e.manifest.id, version: e.manifest.version });
   }

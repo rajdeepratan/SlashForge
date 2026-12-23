@@ -37,7 +37,8 @@ pack aborts the whole install, so you never get a half-installed pack.
 
 Installed packs are recorded in `meta.json`, so `status` reports them and `uninstall` removes
 them cleanly. A pack's files live under `…/setup/slashforge/extensions/<id>/`, a subtree the
-kit's own upgrade sweep never touches.
+kit's own upgrade sweep never touches. A pack's config file is copied only when it is missing, so your
+edits survive a reinstall. To take a pack's new defaults, delete the installed config and reinstall.
 
 ## The manifest — `slashforge-ext.json`
 
@@ -134,7 +135,7 @@ environment variables at runtime instead.
 ## The observability example
 
 The kit ships a reference pack at `extensions/observability/`. It emits a usage event on
-`SessionEnd` and `Stop` (turn and session counts, durations, which command ran) to one of three
+`SessionEnd` and `Stop` (event name, session ID, working directory, tool name, service name and timestamp) to one of three
 sinks — a **webhook** (default), an **OTLP** collector (`/v1/logs`), or a **local JSONL** file —
 selected in its config template. Auth comes from environment variables, never the config file, and
 the emitter is fail-open. Install it with `npx slashforge --ext extensions/observability`, or copy
