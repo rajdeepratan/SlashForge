@@ -40,7 +40,11 @@ CI, and release or deploy files.
 - No version bump or release.
 
 ## Success criteria
-- [ ] All three hosts install the risk guide, checked by a test.
-- [ ] `/slashforge-code`, `-quick` and `/slashforge-fix` each point to it, checked by a test.
-- [ ] A live one-line auth change under `/slashforge-code -quick` says why and takes the full path.
-- [ ] The docs site, README and CHANGELOG describe the rule.
+- [x] All three hosts install the risk guide, checked by a test.
+- [x] `/slashforge-code`, `-quick` and `/slashforge-fix` each point to it, checked by a test.
+- [x] A live one-line auth change under `/slashforge-code -quick` says why and takes the full path.
+- [x] The docs site, README and CHANGELOG describe the rule.
+
+Live test (2026-12-23, Claude Code): `-quick let support staff delete users too` dropped lean mode, named the
+permissions change and started the brainstorm. Cursor and Codex were not tried live, and nor was the
+`/slashforge-fix` handover.

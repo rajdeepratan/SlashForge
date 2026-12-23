@@ -10,4 +10,4 @@
 - [x] Update the command pages, troubleshooting, folder structure, README and CHANGELOG.
 - [x] Verify: npm test, docs build and checks
 - [x] Review and security pass
-- [ ] Live test
+- [x] Live test
