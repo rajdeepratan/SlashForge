@@ -32,7 +32,7 @@ nobody could check never looks the same as one a test proved. It is committed an
 
 - Reading code does not prove behaviour. If a command could show it, run the command.
 - Never claim a result you did not see in this run.
-- The file is committed: never copy a secret, token or personal data into it, from command output or from what the user reports.
+- The file is committed: never copy into it, from command output or from what the user reports, a secret, token or personal data.
 
 ## Which runs
 
