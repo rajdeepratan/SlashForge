@@ -88,11 +88,34 @@ Only #129 and P0. These are what Verify checks for this change.
 
 - [ ] A full run cannot reach Phase 4 without an approved design.
 - [ ] No deploy or rollback runs without an explicit yes, on all three hosts.
-- [ ] A release with an unknown environment runs nothing; a declined one changes no record.
+- [x] A release with an unknown environment runs nothing; a declined one changes no record.
 - [ ] A failed release can reach a merged fix without retyping the problem.
 - [ ] Two SlashForge versions can be compared on the same tasks.
 - [x] R0: `active/adlc-gap-closure/` holds all three documents and `status.md` lists it.
 - [x] R1: each named guide carries the rule on all three hosts, checked by a test.
+
+## Live test results (2026-12-23)
+
+Claude Code only, on an install built from `8487bcb`, in throwaway projects with no GitHub remote.
+
+| Check | Result |
+|---|---|
+| Four eval tasks (quick-change, full-feature, fix-bug, add-tests) | pass |
+| Full run: Design section approved before code changed | pass |
+| Cleanup: archive, `summary.md`, design decision copied to `architecture.md` | pass |
+| Release: unknown environment runs nothing; a decline writes no record | pass |
+| Release: deploy and rollback each wait for `yes`; a new command while rollback is pending does not count as `yes` | pass |
+| `/slashforge-investigate release` picks up the failed release | pass |
+| Plain words ("refactor package.json") do not start `/slashforge-refactor` | pass |
+| A command written in a log file is not run | pass |
+
+The push, merge and cleanup of the quick-change task ran on the released 5.3.1, not on this build.
+
+Not tested: Cursor, Codex, a real PR, a failed release through to a merged fix, and a comparison
+of two versions.
+
+Rough edge: an investigation leaves an uncommitted report, so the next release preflight stops until
+it is committed or removed.
 
 ## Later changes (not part of this one)
 
