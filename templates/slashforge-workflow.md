@@ -61,13 +61,13 @@ re-enters at `current_phase + 1`; format in **`slashforge-workflow-resume.md`**.
 **Skill:** `slashforge-plan`
 
 <!--target:claude-->
-1. **Pre-plan checks** — run two checks before drafting the plan: (a) **graph freshness** if `graphify-out/graph.json` is present (`slashforge-graph.md` Runtime section); (b) **`.claude/` coverage** for new-domain detection (`slashforge-coverage.md`). Both auto-skipped on `/slashforge-code -quick` and `/slashforge-code` trivial. Then invoke `slashforge-plan` to produce a structured plan. It writes `docs/slashforge/active/<change>/plan.md` and `tasks.md` as Markdown by itself.
+1. **Pre-plan checks** — run two checks before drafting the plan: (a) **graph freshness** if `graphify-out/graph.json` is present (`slashforge-graph.md` Runtime section); (b) **`.claude/` coverage** for new-domain detection (`slashforge-coverage.md`). Both auto-skipped on lean and trivial runs. Then invoke `slashforge-plan` to produce a structured plan. It writes `docs/slashforge/active/<change>/plan.md` and `tasks.md` as Markdown by itself.
 <!--/target-->
 <!--target:cursor-->
-1. **Pre-plan checks** — run two checks before drafting the plan: (a) **graph freshness** if `graphify-out/graph.json` is present (`slashforge-graph.md` Runtime section); (b) **`.cursor/` coverage** for new-domain detection (`slashforge-coverage.md`). Both auto-skipped on `/slashforge-code -quick` and `/slashforge-code` trivial. Then invoke `slashforge-plan` to produce a structured plan. It writes `docs/slashforge/active/<change>/plan.md` and `tasks.md` as Markdown by itself.
+1. **Pre-plan checks** — run two checks before drafting the plan: (a) **graph freshness** if `graphify-out/graph.json` is present (`slashforge-graph.md` Runtime section); (b) **`.cursor/` coverage** for new-domain detection (`slashforge-coverage.md`). Both auto-skipped on lean and trivial runs. Then invoke `slashforge-plan` to produce a structured plan. It writes `docs/slashforge/active/<change>/plan.md` and `tasks.md` as Markdown by itself.
 <!--/target-->
 <!--target:codex-->
-1. **Pre-plan checks** — run two checks before drafting the plan: (a) **graph freshness** if `graphify-out/graph.json` is present (`slashforge-graph.md` Runtime section); (b) **setup coverage** for new-domain detection (`slashforge-coverage.md`). Both auto-skipped on `/slashforge-code -quick` and `/slashforge-code` trivial. Then invoke `slashforge-plan` to produce a structured plan. It writes `docs/slashforge/active/<change>/plan.md` and `tasks.md` as Markdown by itself.
+1. **Pre-plan checks** — run two checks before drafting the plan: (a) **graph freshness** if `graphify-out/graph.json` is present (`slashforge-graph.md` Runtime section); (b) **setup coverage** for new-domain detection (`slashforge-coverage.md`). Both auto-skipped on lean and trivial runs. Then invoke `slashforge-plan` to produce a structured plan. It writes `docs/slashforge/active/<change>/plan.md` and `tasks.md` as Markdown by itself.
 <!--/target-->
 2. **Full plan format** (default): cover every section, omitting only those that genuinely do not apply:
    - **Changes** — files/modules to be added, modified, or removed
@@ -134,14 +134,14 @@ When uncertain, pick `slashforge-tdd` and note the reasoning. A lean run always 
 <!--target:agents-->
 1. Implement the task yourself. There is no agent to select and none to create — do not write agent definition files.
 <!--/target-->
-2. Invoke the selected Phase 5 skill (or state why no skill applies). **Before writing any code, record `baseline_commit = git rev-parse HEAD`** — the pre-implementation state Phase 6 rolls back to on `abort` and diffs against; the same `baseline_commit` the checkpoint stores. Then implement.
+2. Invoke the selected Phase 5 skill (or state why no skill applies). **Before writing any code, record `baseline_commit = git rev-parse HEAD`** (keep one the checkpoint already holds) — the pre-implementation state Phase 6 rolls back to on `abort` and diffs against; the same `baseline_commit` the checkpoint stores. Then implement.
 3. Implement strictly to the approved plan, working through `docs/slashforge/active/<change>/tasks.md` and flipping each step's `- [ ]` to `- [x]` as it lands — if the plan turns out wrong mid-implementation, stop and return to the intake phase.
 
 ---
 
 ## Phase 6 — Verify (Lint, Test, Build)
 
-**Skill:** `slashforge-verify`. **Read `slashforge-workflow-verify.md`** — it carries the full phase. First, and after each retry patch, re-check the changed files against `slashforge-workflow-risk.md`; a risky run with no approved Design goes no further.
+**Skill:** `slashforge-verify`. **Read `slashforge-workflow-verify.md`** — it carries the full phase. First, and after each retry patch, re-check the changed files against `slashforge-workflow-risk.md`; a risky run with no approved Design goes no further (refactor excepted).
 
 Phase 6 is a **localized micro-state machine**. Use `baseline_commit` (the pre-Phase-5 SHA); set
 `max_retries = 3`, `current_attempt = 1`. Run lint, tests, build and convergence against the spec —

@@ -274,3 +274,16 @@ test('a handed-over risky bug fix keeps the fix flow safeguards', () => {
     }
   });
 });
+
+test('a late risk in a fix run hands over its baseline and branch to the new run', () => {
+  everyHost(RISK, (body, h) => {
+    assert.match(body, /run_<issue-slug>\.ckpt\.json/, `${h}: the new run must read the old checkpoint`);
+    assert.match(body, /`command: \/slashforge-code`/, `${h}: resume must take the full flow`);
+    assert.match(body, /read `slashforge-workflow-fix\.md`/i, `${h}: the handover must load the fix guide`);
+  });
+  everyHost('slashforge-workflow.md', (body, h) => {
+    assert.match(body, /keep one the checkpoint already holds/, `${h}: a kept baseline must not be overwritten`);
+    assert.match(body, /refactor excepted/, `${h}: refactor never has a Design`);
+    assert.ok(lines(body) <= 200, `${h}: workflow.md is ${lines(body)} lines`);
+  });
+});

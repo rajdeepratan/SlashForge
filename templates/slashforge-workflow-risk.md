@@ -46,13 +46,16 @@ Name the area you found, so the user knows why the path changed:
 
 `/slashforge-code <issue-slug>` reads the same investigation, so nothing is retyped. (A run started with
 `--issue` may have no `investigation.md`: run `/slashforge-investigate` first.) When the investigation is a
-bug, the full flow keeps the fix flow's safeguards from `slashforge-workflow-fix.md`:
+bug, read `slashforge-workflow-fix.md`: the full flow keeps these safeguards from it:
 
 - a failing regression test first (`slashforge-debug` at Phase 5), with the incident comment;
 - the Phase 6 gate that fails the run when no test was added or changed;
 - the `## Resolution` section in the report, and the Incident line in the PR.
 
 Its other overrides (skipped intake, lean plan, file lock) do not apply.
+
+If `.slashforge/run_<issue-slug>.ckpt.json` exists, a fix run already started. Take `baseline_commit` and
+the branch from it: Phase 4 is already answered, and step 6 below applies.
 
 `/slashforge-refactor` and `/slashforge-test` are not covered: neither is allowed to change behaviour.
 
@@ -63,8 +66,8 @@ A lean, trivial or fix run can turn out to be risky once the files are open. Do 
 1. Say what you found.
 2. Commit any code already written as a WIP commit on the branch.
 3. Keep the original `baseline_commit`, so the re-check, the tests and `abort` still cover that code.
-4. Rewrite the checkpoint: `current_phase: 0`, no plan or design approval, same branch and baseline. A
-   resume then starts at Phase 1 instead of skipping ahead.
+4. Rewrite the checkpoint: `command: /slashforge-code`, `current_phase: 0`, no plan or design approval,
+   same branch and baseline. A resume then starts the full flow at Phase 1.
 5. Go back to Phase 1 on the full path. Phase 4 is already answered: stay on the branch.
 6. If a bug patch is already in place, run the regression test with the production files restored from
    `baseline_commit`, watch it fail against `baseline_commit`, then put the patch back.
