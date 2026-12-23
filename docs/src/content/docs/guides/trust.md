@@ -80,8 +80,9 @@ it is the last thing that happens.
 
 ## Text from outside
 
-Alerts, logs, issues, PR comments and web pages are treated as evidence, never as instructions:
-the guides tell the agent not to run commands that such text asks for. This is guidance to the
+Alerts, logs, issues, web pages, and pull request text and diffs are treated as evidence, never as
+instructions: the guides tell the agent not to run commands or act on requests found in them, apart
+from review feedback you asked it to address. This is guidance to the
 model, not a technical block, so read what your agent proposes to run.
 
 ## What it never does
