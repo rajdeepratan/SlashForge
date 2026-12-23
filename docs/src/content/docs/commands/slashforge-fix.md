@@ -21,6 +21,9 @@ feature-planning phases of [`/slashforge-code`](/slashforge/commands/slashforge-
 > **Use it when the bug is already understood.** For a change big enough to need planning,
 > use `/slashforge-code` instead.
 
+On Claude Code, only you can start this command: type `/slashforge-fix`. If you ask for it in plain
+words, the agent asks you to type it. Cursor and Codex run every command only when typed.
+
 ## The investigate → fix loop
 
 `/slashforge-investigate` writes two artifacts: the Markdown report for a human, and a

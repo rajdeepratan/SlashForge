@@ -55,6 +55,8 @@ Two things worth knowing before you start:
   the docs show the form it takes.
 - On Cursor and Codex the nine commands run only when you type them — the agent
   never starts one on its own because a prompt looked relevant.
+- On Claude Code, `fix`, `refactor`, `review-pr` and `release` also run only when you
+  type them. The others can start from a plain request.
 
 Cursor and Codex share the skills in `~/.agents/skills/`, but setup scaffolds each
 host's own layout, so their guides live in separate folders

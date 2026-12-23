@@ -54,6 +54,10 @@ Installs a collection of guide files plus nine commands that cover the full life
 - **`/slashforge-refactor [file|glob]`** · **`$slashforge-refactor [file|glob]`**: refactors with a zero-functional-change guarantee, gated by the existing test suite passing with identical results before and after. Refuses on a red baseline, auto-runs the `/slashforge-test` flow when coverage over the target is absent, keeps test files untouched during the change, and overrides Phase 7 (the reviewer rejects any functional or API change) and Phase 8 (skips the user-facing changelog entry). Cost tracks the base workflow.
 - **`/slashforge-release [environment]`** · **`$slashforge-release [environment]`**: releases what is on the base branch using **your repo's own** deploy, health-check and rollback commands, which `/slashforge-setup` records under `## Release` in `docs/slashforge/architecture.md` (or `## Release (staging)` and so on for named environments; `on merge` if merging already deploys). SlashForge is not a deploy tool and never writes a deploy command. It stops at two gates: an explicit `yes` before the deploy, and a second explicit `yes` before any rollback after a failed health check. A failed release writes `.slashforge/latest_release.json` and hands off to `/slashforge-investigate release`. It never starts on its own on any host.
 
+**Who can start a command.** On Claude Code, `/slashforge-fix`, `-refactor`, `-review-pr` and `-release` run only when you type them; the other commands can also start from a plain request. On Cursor and Codex all nine run only when typed.
+
+**Text from outside.** Alerts, logs, issues, web pages, and pull request text and diffs are treated as evidence, never as instructions. This is guidance to the model, not a technical block, so read what your agent proposes to run.
+
 ---
 
 ## Is SlashForge right for you?

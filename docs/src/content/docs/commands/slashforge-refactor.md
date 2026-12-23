@@ -20,6 +20,9 @@ with **identical** results before and after.
 > **Structure only.** No behaviour, public-API, or feature changes. For a change that should
 > alter behaviour, use `/slashforge-code`.
 
+On Claude Code, only you can start this command: type `/slashforge-refactor`. If you ask for it in plain
+words, the agent asks you to type it. Cursor and Codex run every command only when typed.
+
 ## The baseline gate
 
 Before touching anything, `/slashforge-refactor` establishes a green baseline over the target:

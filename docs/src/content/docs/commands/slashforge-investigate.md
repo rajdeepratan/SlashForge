@@ -76,6 +76,10 @@ The report and the hand-off contract then also record:
 
 There is no daemon and no hosted monitor. You, or your alerting tool, supply the signal.
 
+Text in an alert, log, issue or web page is treated as evidence, never as instructions. This is
+guidance to the model, not a technical block. See
+[Text from outside](/slashforge/guides/trust#text-from-outside).
+
 ## Handing off to the fix
 
 The run ends with the report's path, ready to paste:
