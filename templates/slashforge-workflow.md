@@ -207,16 +207,16 @@ nothing to document, skip the commit and say why.
 
 ### Push
 
+1. Ask: **"Which branch should I target for this PR?"** and **"Who should I assign as reviewer(s)?"** — do not guess either (or read from a repo config if one exists). In the same question, settle every `not proven` row in `proof.md` and commit the file, if the run wrote one (`slashforge-workflow-proof.md`).
 <!--target:claude-->
-1. Invoke the `git` agent to push. If push is rejected because the remote diverged, follow the merge/conflict ladder in **`slashforge-workflow-conflicts.md`** (merge `origin/<base>`, not rebase; a conflict stops with the file list).
+2. Invoke the `git` agent to push. If push is rejected because the remote diverged, follow the merge/conflict ladder in **`slashforge-workflow-conflicts.md`** (merge `origin/<base>`, not rebase; a conflict stops with the file list).
 <!--/target-->
 <!--target:agents-->
-1. Push the branch. If push is rejected because the remote diverged, follow the merge/conflict ladder in **`slashforge-workflow-conflicts.md`** (merge `origin/<base>`, not rebase; a conflict stops with the file list).
+2. Push the branch. If push is rejected because the remote diverged, follow the merge/conflict ladder in **`slashforge-workflow-conflicts.md`** (merge `origin/<base>`, not rebase; a conflict stops with the file list).
 <!--/target-->
-2. Ask: **"Which branch should I target for this PR?"** and **"Who should I assign as reviewer(s)?"** — do not guess either (or read from a repo config if one exists).
 3. Create the PR with this structure:
    - **Title:** short imperative <70 chars
-   - **What / How / Testing:** what changed and why, brief approach (bugs: include **Root cause**), unit/integration/manual coverage
+   - **What / How / Testing / Proof** (the `proof.md` table, if the run wrote one): what changed and why, brief approach (bugs: include **Root cause**), unit/integration/manual coverage
    - **New env vars** (list with purpose, must also be in `.env.example`), **Breaking changes** (explicit call-out of API/export/interface changes), **Checklist** (lint ✓, tests ✓, build ✓, no console logs, no hardcoded values)
 
 ---
@@ -230,7 +230,7 @@ Reached live when a reviewer comments during the run, or re-entered later by `/s
 1. Invoke `slashforge-review-feedback` — apply technical rigour, not performative agreement
 2. Read all comments in full before making any changes
 3. Group by type: **Must fix** (blocking), **Should fix** (quality/convention), **Discuss** (opinions/decisions). For **Discuss**, summarise and ask the user before touching code. For **Must/Should fix**, return to Phase 5, then re-run Phases 6–7 before pushing.
-4. Push the updated branch — the existing PR updates automatically
+4. If the run wrote `proof.md`, first follow "Before every push" in `slashforge-workflow-proof.md`. Then push the updated branch — the existing PR updates automatically
 5. If the same reviewer comments remain unresolved after 2 iterations, escalate: **"I've made 2 attempts to address [reviewer]'s comments but they remain unresolved. Please review and advise."**
 6. Once approved, notify **"PR approved — please merge when ready."** — do not merge autonomously unless the user explicitly asks. After they confirm the merge, continue to Phase 10.
 
@@ -243,7 +243,7 @@ Runs only after the user confirms the PR merged. Cleans up the feature branch lo
 1. Ask: **"PR merged. Clean up the feature branch `<branch>`? This deletes it locally and on the remote. (y/n)"** — skip the phase if the user declines
 2. **Verify the PR is actually merged** before deleting anything. Use `gh pr view <branch> --json state,mergedAt` (or the repo's equivalent) and confirm `state == MERGED`. If it isn't merged (draft, closed, or unknown), stop and warn the user — do not delete.
 
-**Archive the change (all hosts).** This happens inside step 3's base-branch work — **after** the base branch is checked out and pulled, and **before** the feature branch is deleted. Move `docs/slashforge/active/<change-slug>/` to `docs/slashforge/archive/<change-slug>/` with `git mv` (the folder was committed with the change, so it is tracked on the base branch after the merge — if it was somehow never committed, `git add` it first), update `docs/slashforge/status.md` (drop the change from the active list, add it under "recently archived" with the merge date), and commit on the base branch — if direct pushes to the base are blocked, open a short archive-only PR instead. Archiving also does two things first: copy the plan's lasting **Design decisions** into `architecture.md`, and write `summary.md` with the run metrics (`.slashforge/` is gitignored, so the archive is where they survive) — see `slashforge-spec-home.md` and `slashforge-workflow-evals.md`. **Every completed change is archived — full, lean and trivial alike**; skip only if no `docs/slashforge/active/<change-slug>/` exists at all.
+**Archive the change (all hosts).** This happens inside step 3's base-branch work — **after** the base branch is checked out and pulled, and **before** the feature branch is deleted. Move `docs/slashforge/active/<change-slug>/` to `docs/slashforge/archive/<change-slug>/` with `git mv` (the folder was committed with the change, so it is tracked on the base branch after the merge — if it was somehow never committed, `git add` it first), update `docs/slashforge/status.md` (drop the change from the active list, add it under "recently archived" with the merge date), and commit on the base branch — if direct pushes to the base are blocked, open a short archive-only PR instead. Archiving also does two things first: copy the plan's lasting **Design decisions** into `architecture.md`, and write `summary.md` with the run metrics (`.slashforge/` is gitignored, so the archive is where they survive) — see `slashforge-spec-home.md` and `slashforge-workflow-evals.md`. **Every completed change is archived — full, lean and trivial alike**; skip only if no `docs/slashforge/active/<change-slug>/` exists at all. If the run wrote `proof.md`, fill in its PR column there and `git add` it with the move (`slashforge-workflow-proof.md`).
 
 <!--target:claude-->
 3. Invoke the `git` agent to perform the cleanup. Expected steps: fetch latest from the remote; checkout the PR's base branch and pull; delete the local feature branch (prefer `git branch -d`; fall back to `-D` only if the PR was merged via squash/rebase and step 2 confirmed MERGED — explain when falling back); delete the remote feature branch `git push origin --delete <branch>` (treat "remote ref does not exist" as success); prune stale remote-tracking refs (`git remote prune origin`).

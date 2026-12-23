@@ -108,6 +108,7 @@ your-repo/
 │  │  ├─ requirements.md         # what and why (full runs)
 │  │  ├─ plan.md                 # how
 │  │  ├─ tasks.md                # the checklist
+│  │  ├─ proof.md                # what proved it (full and fix runs)
 │  │  └─ investigation.md        # from /slashforge-investigate
 │  ├─ archive/<change>/          # merged, plus summary.md
 │  └─ reviews/                   # from /slashforge-review-pr

@@ -49,7 +49,7 @@ belongs in `.gitignore`.
   forward on every checkpoint and on every resume so an interrupted run does not lose its count.
   Defined in `slashforge-workflow-evals.md`; written to `summary.md` at Phase 10.
 - **`context_snapshot`** — everything the next phase needs that is not already on disk: the plan and
-  tasks paths, which gates the user already answered (so they are not re-asked), and a short prose
+  tasks paths (and `proof.md`, once written), which gates the user already answered (so they are not re-asked), and a short prose
   summary. It is a snapshot, not a transcript — keep it small. The Phase 8 checkpoint additionally
   records `pr_number`/`pr_url` once the PR is created, which the feedback re-entry below reads.
 

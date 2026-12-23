@@ -35,10 +35,13 @@ Run every step, in order, reading each output in full:
   `docs/slashforge/active/<change>/requirements.md` is individually met, and every step box in
   `tasks.md` is ticked. (The lean and trivial paths have no `requirements.md`; converge against the
   plan's Changes and `tasks.md` instead.)
+- **Save the proof** — write each criterion's row in `proof.md` as `slashforge-workflow-proof.md` sets out. One that cannot be
+  checked here is `not proven`, not a failure.
 
 ## On success
 
-Lint, tests, build and convergence all pass with evidence → proceed to Phase 7. Nothing less.
+Lint, tests, build and convergence all pass with evidence → proceed to Phase 7. Nothing less, except that a
+criterion recorded `not proven` moves on and is settled with the user before the push.
 
 ## On failure (any command exits non-zero, or convergence is not met)
 

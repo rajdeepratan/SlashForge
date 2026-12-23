@@ -85,7 +85,7 @@ throwaway report:
 | 2 Plan | `active/<change>/plan.md` + `tasks.md` — HOW & the checklist. A full plan includes a **Design** section |
 | 3 Confirm | you approve the plan **and its Design**; no Phase 4 without it |
 | 5 Implement | ticks each `- [ ]` in `tasks.md` as it lands |
-| 6 Verify | converges — every success criterion met, every box ticked |
+| 6 Verify | converges — every success criterion met, every box ticked; writes `active/<change>/proof.md` |
 | 10 Cleanup | copies the Design's lasting decisions into `architecture.md`, writes `summary.md` (run metrics), then moves `active/<change>/` to `archive/<change>/` on merge |
 
 ### The Design section
@@ -96,6 +96,23 @@ changes**. You approve it at the same Phase 3 gate as the plan, so you can rejec
 without rejecting the tasks. When the change merges, each lasting decision is copied into
 `architecture.md` under `## Design decisions`, so the next contributor does not have to
 rediscover it. Lean mode, trivial changes, `/slashforge-fix` and `/slashforge-refactor` skip it.
+
+### Saved proof
+
+A full run records what proved each success criterion in `proof.md`, which is
+archived with the change and copied into the PR description:
+
+| Result | Meaning |
+| --- | --- |
+| proven | a command ran and showed it |
+| read | checked by reading a file, such as docs wording |
+| checked by you | the agent could not check it and you did |
+| accepted unchecked | the agent could not check it and you accepted that |
+
+A criterion that fails is fixed and retried as usual. One that cannot be checked
+is marked `not proven`, and before pushing the agent asks you about it. Nothing
+is pushed while a row is still unproven. Lean and trivial runs have no success
+criteria, so they write no proof.
 
 ### Run metrics
 

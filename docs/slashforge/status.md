@@ -4,6 +4,7 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
+- **saved-proof**: each archived change records what proved every success criterion (R3). See `active/saved-proof/`.
 
 ## Recently archived
 

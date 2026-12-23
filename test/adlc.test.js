@@ -289,3 +289,61 @@ test('a late risk in a fix run hands over its baseline and branch to the new run
     assert.ok(lines(body) <= 200, `${h}: workflow.md is ${lines(body)} lines`);
   });
 });
+
+// --- R3: saved proof for every success criterion ----------------------------
+
+const PROOF = 'slashforge-workflow-proof.md';
+
+test('the proof guide ships on every host', () => {
+  assert.ok(GUIDE_FILES.includes(PROOF));
+});
+
+test('the proof guide defines the row, the results and the gate', () => {
+  everyHost(PROOF, (body, h) => {
+    for (const r of ['proven', 'read', 'checked by you', 'accepted unchecked', 'not proven']) {
+      assert.ok(body.includes(`| ${r} |`), `${h}: no table row for result "${r}"`);
+    }
+    assert.match(body, /\| Criterion \| Proof \| Result \| PR \|/, `${h}: table shape`);
+    assert.match(body, /does not enter the retry loop/, `${h}: uncheckable is not a failure`);
+    assert.match(body, /No push while a row is `not proven`/, `${h}: the gate`);
+    assert.match(body, /never.*secret.*token.*personal data/i, `${h}: proof is committed, so no secrets`);
+    assert.match(body, /Lean and trivial runs write none/, `${h}: scope`);
+    assert.ok(lines(body) <= 200, `${h}: proof guide is ${lines(body)} lines`);
+  });
+});
+
+test('verify, PR, feedback, archive, fix, resume and spec home all use proof.md', () => {
+  everyHost('slashforge-workflow.md', (body, h) => {
+    const phase = (n) => body.slice(body.indexOf(`## Phase ${n} `), body.indexOf(`## Phase ${n + 1} `));
+    assert.ok(phase(8).includes(PROOF), `${h}: Phase 8 does not settle unproven rows`);
+    assert.match(phase(9), /proof\.md/, `${h}: feedback changes are not re-proved`);
+    assert.match(body.slice(body.indexOf('## Phase 10 ')), /proof\.md/, `${h}: archive does not add the PR number`);
+    assert.ok(lines(body) <= 200, `${h}: workflow.md is ${lines(body)} lines`);
+  });
+  for (const f of ['slashforge-workflow-verify.md', 'slashforge-workflow-fix.md']) {
+    everyHost(f, (body, h) => assert.ok(body.includes(PROOF), `${h}: ${f} does not point to the proof guide`));
+  }
+  for (const f of ['slashforge-workflow-resume.md', 'slashforge-spec-home.md']) {
+    everyHost(f, (body, h) => assert.ok(body.includes('proof.md'), `${h}: ${f} does not mention proof.md`));
+  }
+});
+
+test('unproven rows are asked about before anything is pushed', () => {
+  everyHost('slashforge-workflow.md', (body, h) => {
+    const phase8 = body.slice(body.indexOf('## Phase 8 '), body.indexOf('## Phase 9 '));
+    const push = phase8.slice(phase8.indexOf('### Push'));
+    const ask = push.indexOf('`not proven`');
+    assert.ok(ask > -1 && ask < push.search(/^2\. (Invoke the `git` agent to push|Push the branch)/m),
+      `${h}: the push comes before the question`);
+    const phase9 = body.slice(body.indexOf('## Phase 9 '), body.indexOf('## Phase 10 '));
+    assert.ok(phase9.includes(PROOF), `${h}: Phase 9 does not point to the proof guide`);
+    assert.ok(body.slice(body.indexOf('## Phase 10 ')).includes(PROOF), `${h}: archive does not point to the proof guide`);
+  });
+  everyHost(PROOF, (body, h) => {
+    const every = body.slice(body.indexOf('## Before every push'));
+    assert.match(every, /No push while a row is `not proven`/, `${h}: the rule must cover every push`);
+    assert.match(every, /goes back to `not proven`/, `${h}: stale rows must be reset`);
+    assert.match(every, /PR description/, `${h}: the PR table must be updated`);
+    assert.match(body, /what the user reports.*secret/is, `${h}: user reports are committed too`);
+  });
+});

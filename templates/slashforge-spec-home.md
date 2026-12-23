@@ -19,7 +19,8 @@ docs/slashforge/
 │  └─ <change-slug>/
 │     ├─ requirements.md     # WHAT & WHY (product scope)
 │     ├─ plan.md             # HOW (files changed, schemas, approach)
-│     └─ tasks.md            # sequential checklist, - [ ] / - [x]
+│     ├─ tasks.md            # sequential checklist, - [ ] / - [x]
+│     └─ proof.md            # what proved each success criterion, and the PR
 └─ archive/                 # completed changes, moved here unchanged on merge
    └─ <change-slug>/
 ```
@@ -135,7 +136,7 @@ commands.
 | Propose  | 1 (brainstorm) | write `active/<change>/requirements.md` |
 | Plan     | 2 (plan)       | write `active/<change>/plan.md` + `tasks.md` |
 | Apply    | 5 (implement)  | work `tasks.md`, flipping `- [ ]` to `- [x]` |
-| Converge | 6 (verify)     | check every success criterion in `requirements.md`; all task boxes ticked |
+| Converge | 6 (verify)     | check every success criterion in `requirements.md`; all task boxes ticked; write `proof.md` |
 | Review   | 7 (review)     | change matches `requirements.md` and honours `constitution.md` |
 | Design   | 2–3 (plan + gate) | the plan's `## Design` is approved with the plan (full runs only) |
 | Archive  | 10 (post-merge)| copy the Design's lasting decisions into `architecture.md`; write `summary.md`; move `active/<change>/` → `archive/<change>/`; update `status.md` |

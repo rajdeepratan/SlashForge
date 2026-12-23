@@ -403,6 +403,8 @@ Record Deploy as `on merge` if merging already deploys, and add a `## Release (s
 
 A failed release (or a pasted alert, log excerpt or GitHub issue) goes to `/slashforge-investigate`, which records the severity and the first version the bug appeared in. `/slashforge-fix` then writes the regression test, links it back to the incident report, and the fix ships with the next release. There is no daemon and no hosted monitor: you or your alerting tool supply the signal.
 
+**Saved proof.** A full run records what proved each success criterion in `proof.md`, archived with the change and copied into the PR. A criterion the agent cannot check is marked `not proven`, and you are asked about it before anything is pushed. `/slashforge-fix` records its regression test the same way; lean and trivial runs have no criteria and write none.
+
 **Design decisions and run metrics.** A full `/slashforge-code` plan carries a **Design** section (options considered, the choice and why, interfaces, data changes) that you approve at the same Phase 3 gate; lean and trivial runs skip it. On merge, the lasting decisions are copied into `architecture.md`. Each run also counts verify retries, review failures and gate rejections in its checkpoint and writes them to `docs/slashforge/archive/<change>/summary.md`. Maintainers can compare two SlashForge versions on the same fixed tasks with the repo's `evals/` set (source repo only, not shipped); see `evals/README.md`.
 
 ---
