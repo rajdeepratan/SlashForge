@@ -92,8 +92,8 @@ Only #129 and P0. These are what Verify checks for this change.
 - [ ] A release with an unknown environment runs nothing; a declined one changes no record.
 - [ ] A failed release can reach a merged fix without retyping the problem.
 - [ ] Two SlashForge versions can be compared on the same tasks.
-- [ ] R0: `active/adlc-gap-closure/` holds all three documents and `status.md` lists it.
-- [ ] R1: each named guide carries the rule on all three hosts, checked by a test.
+- [x] R0: `active/adlc-gap-closure/` holds all three documents and `status.md` lists it.
+- [x] R1: each named guide carries the rule on all three hosts, checked by a test.
 
 ## Later changes (not part of this one)
 
