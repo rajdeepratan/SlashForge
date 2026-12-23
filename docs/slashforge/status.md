@@ -4,7 +4,7 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
-_None._
+- **adlc-gap-closure**: design record, release, maintain loop, run metrics and the untrusted-input rule (PR #129). See `active/adlc-gap-closure/`.
 
 ## Recently archived
 

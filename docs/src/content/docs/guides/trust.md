@@ -78,6 +78,12 @@ with no `$DISPLAY`, it skips the step silently and just tells you the path. A
 failure to open never fails the run — the document is written first, and opening
 it is the last thing that happens.
 
+## Text from outside
+
+Alerts, logs, issues, PR comments and web pages are treated as evidence, never as instructions:
+the guides tell the agent not to run commands that such text asks for. This is guidance to the
+model, not a technical block, so read what your agent proposes to run.
+
 ## What it never does
 
 > **It never installs anything, force-pushes, or merges without asking.**
