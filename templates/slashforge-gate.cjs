@@ -8,35 +8,92 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh']);
-const WRAPPERS = new Set(['sudo', 'env', 'command', 'exec', 'nohup', 'time', 'timeout', 'nice', 'xargs', 'stdbuf']);
+const WRAPPERS = new Set(['sudo', 'env', 'command', 'exec', 'nohup', 'time', 'timeout', 'nice', 'xargs', 'stdbuf', 'setsid', 'find']);
 const KEYWORDS = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until', '!', '{']);
 const base = (w) => w.slice(w.lastIndexOf('/') + 1);
 
-// Index just past the ")" or "`" closing a substitution that starts at `from`.
+// A heredoc opener at s[i], or null. The tag starts with a letter, so "1<<2" is not one.
+function heredocAt(s, i) {
+  if (s[i] !== '<' || s[i + 1] !== '<' || s[i + 2] === '<' || s[i - 1] === '<') return null;
+  const m = /^<<-?[ \t]*(\\?)(['"]?)([A-Za-z_][\w.-]*)\2/.exec(s.slice(i, i + 200));
+  return m && { length: m[0].length, tag: m[3], quoted: Boolean(m[1] || m[2]) };
+}
+
+// From the newline at s[i], the heredoc body and where it ends, or null when the tag never appears.
+function heredocBody(s, i, tag) {
+  const body = [];
+  while (i < s.length) {
+    const j = s.indexOf('\n', i + 1);
+    const line = s.slice(i + 1, j < 0 ? s.length : j);
+    const trimmed = line.trim();
+    if (trimmed === tag) return { text: body.join('\n'), end: j < 0 ? s.length : j };
+    // "EOF)" closes the heredoc and the substitution around it on one line.
+    if (trimmed.startsWith(tag + ')')) return { text: body.join('\n'), end: i + 1 + line.indexOf(tag) + tag.length };
+    body.push(line);
+    i = j < 0 ? s.length : j;
+  }
+  return null;
+}
+
+// Index of the quote closing the one opened just before s[from]. An open quote blocks the command.
+function quoteEnd(s, from, quote, escapes) {
+  for (let i = from; i < s.length; i++) {
+    if (escapes && s[i] === '\\') i++;
+    else if (s[i] === quote) return i;
+  }
+  throw new Error('a quote is never closed');
+}
+
+// Index just past the ")" or backtick closing a substitution that starts at s[from].
 function closing(s, from, end) {
   let depth = 0;
-  let quote = '';
+  let heredocs = [];
   for (let i = from; i < s.length; i++) {
     const c = s[i];
-    if (c === '\\' && quote !== "'") i++;
-    else if (quote) { if (c === quote) quote = ''; }
+    if (c === '\\') i++;
     else if (c === end && depth === 0) return i + 1;
-    else if (c === '"' || c === "'") quote = c;
-    else if (c === '(') depth++;
+    else if (c === '$' && s[i + 1] === "'") i = quoteEnd(s, i + 2, "'", true);
+    else if (c === "'") i = quoteEnd(s, i + 1, "'", false);
+    else if (c === '"') {
+      for (i++; i < s.length && s[i] !== '"'; i++) {
+        if (s[i] === '\\') i++;
+        else if (s[i] === '$' && s[i + 1] === '(') i = closing(s, i + 2, ')') - 1;
+      }
+      if (i >= s.length) throw new Error('a quote is never closed');
+    } else if (c === '#' && ' \t\n;('.includes(s[i - 1])) {
+      while (i + 1 < s.length && s[i + 1] !== '\n' && s[i + 1] !== end) i++;
+    } else if (heredocAt(s, i)) {
+      const h = heredocAt(s, i);
+      heredocs.push(h.tag);
+      i += h.length - 1;
+    } else if (c === '\n') {
+      for (const tag of heredocs) {
+        const body = heredocBody(s, i, tag);
+        if (body) i = body.end;
+      }
+      heredocs = [];
+      if (s[i] === end && depth === 0) return i + 1;
+    } else if (c === '(') depth++;
     else if (c === ')') depth--;
   }
-  return s.length + 1;
+  throw new Error('a substitution is never closed');
 }
 
 // Splits a command line into simple commands (arrays of words), including the ones run inside
-// $( ), backticks and heredocs fed to a shell.
+// $( ), backticks and heredocs fed to a shell. Redirection targets are dropped.
 function segments(s, out = []) {
   let words = [];
   let word = null;
+  let target = false;
   let heredocs = [];
   const add = (t) => { word = (word === null ? '' : word) + t; };
-  const endWord = () => { if (word !== null) words.push(word); word = null; };
-  const endSegment = () => { endWord(); if (words.length) out.push(words); words = []; };
+  const endWord = () => {
+    if (word === null) return;
+    if (!target) words.push(word);
+    word = null;
+    target = false;
+  };
+  const endSegment = () => { endWord(); target = false; if (words.length) out.push(words); words = []; };
   const substitution = (i) => {
     const tick = s[i] === '`';
     const start = i + (tick ? 1 : 2);
@@ -47,11 +104,16 @@ function segments(s, out = []) {
   };
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
+    const h = c === '<' && heredocAt(s, i);
     if (c === '\\') { if (s[i + 1] !== '\n') add(s[i + 1] || ''); i++; }
-    else if (c === "'") {
-      const j = s.indexOf("'", i + 1);
-      add(s.slice(i + 1, j < 0 ? s.length : j));
-      i = j < 0 ? s.length : j;
+    else if (c === '$' && s[i + 1] === "'") {
+      const j = quoteEnd(s, i + 2, "'", true);
+      add(s.slice(i + 2, j));
+      i = j;
+    } else if (c === "'") {
+      const j = quoteEnd(s, i + 1, "'", false);
+      add(s.slice(i + 1, j));
+      i = j;
     } else if (c === '"') {
       add('');
       for (i++; i < s.length && s[i] !== '"'; i++) {
@@ -59,60 +121,71 @@ function segments(s, out = []) {
         else if (s[i] === '`' || (s[i] === '$' && s[i + 1] === '(')) i = substitution(i);
         else add(s[i]);
       }
+      if (i >= s.length) throw new Error('a quote is never closed');
     } else if (c === '`' || (c === '$' && s[i + 1] === '(')) i = substitution(i);
     else if (c === '#' && word === null) { while (i + 1 < s.length && s[i + 1] !== '\n') i++; }
-    else if (c === '<' && s[i + 1] === '<' && s[i + 2] !== '<') {
-      const m = /^<<-?[ \t]*(\\?)(['"]?)([\w.-]+)\2/.exec(s.slice(i));
-      if (!m) { endWord(); i++; continue; }
+    else if (h) {
       endWord();
-      heredocs.push({ tag: m[3], quoted: Boolean(m[1] || m[2]) });
-      i += m[0].length - 1;
+      heredocs.push(h);
+      i += h.length - 1;
     } else if (c === '\n') {
       const shell = words.concat(word || []).some((w) => SHELLS.has(base(w)));
       endSegment();
-      for (const h of heredocs) {
-        const body = [];
-        while (i + 1 < s.length) {
-          const j = s.indexOf('\n', i + 1);
-          const line = s.slice(i + 1, j < 0 ? s.length : j);
-          i = j < 0 ? s.length : j;
-          if (line.trim() === h.tag) break;
-          body.push(line);
-        }
-        const text = body.join('\n');
-        if (shell) segments(text, out);
-        else if (!h.quoted) for (const m of text.matchAll(/\$\(([^()]*)\)|`([^`]*)`/g)) segments(m[1] || m[2], out);
+      for (const doc of heredocs) {
+        const body = heredocBody(s, i, doc.tag);
+        if (!body) continue;
+        i = body.end;
+        if (shell) segments(body.text, out);
+        else if (!doc.quoted) for (const m of body.text.matchAll(/\$\(([^()]*)\)|`([^`]*)`/g)) segments(m[1] || m[2], out);
       }
       heredocs = [];
     } else if (';&|()'.includes(c)) endSegment();
-    else if (' \t<>'.includes(c)) endWord();
+    else if (c === '<' || c === '>') {
+      if (word !== null && /^\d+$/.test(word)) word = null;
+      endWord();
+      while ('<>&|'.includes(s[i + 1]) && i + 1 < s.length) i++;
+      target = s[i + 1] !== '(';
+    } else if (c === ' ' || c === '\t') endWord();
     else add(c);
   }
   endSegment();
   return out;
 }
 
-// Every simple command that would run: keywords and assignments stripped, wrappers and
-// `sh -c` / `eval` opened up.
+// Every simple command that would run: keywords and assignments stripped, wrappers, `sh -c`,
+// `eval` and `submodule foreach` opened up.
 function commands(line, depth = 0) {
   const out = [];
+  const seen = new Set();
   const visit = (words) => {
     let i = 0;
-    while (i < words.length && (KEYWORDS.has(words[i]) || /^[A-Za-z_]\w*\+?=/.test(words[i]))) i++;
+    for (;;) {
+      if (words[i] === 'function') i += 2;
+      else if (i < words.length && (KEYWORDS.has(words[i]) || /^[A-Za-z_]\w*\+?=/.test(words[i]))) i++;
+      else break;
+    }
     const w = words.slice(i);
-    if (!w.length) return;
+    // Suffixes of one command differ only in length, which keeps repeated wrappers linear.
+    if (!w.length || seen.has(w.length)) return;
+    seen.add(w.length);
     out.push(w);
     const name = base(w[0]);
     // A wrapper's own options vary, so every later word is tried as the command it runs.
     if (WRAPPERS.has(name)) for (let j = 1; j < w.length; j++) visit(w.slice(j));
     if (depth > 4) return;
-    if (name === 'eval') out.push(...commands(w.slice(1).join(' '), depth + 1));
+    const run = (text) => out.push(...commands(text, depth + 1));
+    if (name === 'eval') run(w.slice(1).join(' '));
+    if (name === 'git' && w[1] === 'submodule' && w.includes('foreach')) run(w.slice(w.indexOf('foreach') + 1).join(' '));
     if (SHELLS.has(name)) {
       const flag = w.findIndex((a) => /^-[a-z]*c[a-z]*$/.test(a));
-      if (flag > 0 && w[flag + 1]) out.push(...commands(w[flag + 1], depth + 1));
+      const script = flag > 0 && w.slice(flag + 1).find((a) => !a.startsWith('-'));
+      if (script) run(script);
     }
   };
-  segments(line).forEach(visit);
+  for (const words of segments(line.replace(/\r\n?/g, '\n'))) {
+    seen.clear();
+    visit(words);
+  }
   return out;
 }
 
@@ -140,11 +213,12 @@ function ghApiAction(args) {
     else if (!a.startsWith('-') && !endpoint) endpoint = a;
   }
   if (endpoint === 'graphql') {
-    const writes = args.some((a) => /\bmutation\b/.test(a) || /^query=@/.test(a) || a.startsWith('--input'));
+    // A query held in a file, variable or substitution cannot be read, so it counts as a write.
+    const writes = args.some((a) => /\bmutation\b/.test(a) || /^query=(@|\s*\$(\(\)|\{?\w+\}?)\s*$)/.test(a) || a.startsWith('--input'));
     return writes ? 'gh api graphql' : null;
   }
   const write = (method || (fields ? 'POST' : 'GET')).toUpperCase() !== 'GET';
-  return write && /(^|\/)(pulls|issues)(\/|\?|$)/.test(endpoint) ? 'gh api (pull request write)' : null;
+  return write && /(^|\/)(pulls(\/|\?|$)|issues\/(\d+|comments)(\/|\?|$))/.test(endpoint) ? 'gh api (pull request write)' : null;
 }
 
 function ghAction(all) {
@@ -160,31 +234,68 @@ function ghAction(all) {
   return null;
 }
 
-// Deploy and Rollback commands from every "## Release" section. `none` and `on merge` name no command.
+// Deploy and Rollback commands from every "## Release" section. A backticked command is taken from
+// its cell; "none", "N/A", "manual" and "on merge" name no command.
 function releaseCommands(markdown) {
   const out = [];
   let inRelease = false;
-  for (const line of markdown.split('\n')) {
+  for (const line of markdown.split(/\r?\n/)) {
     if (line.startsWith('## ')) inRelease = /^## Release( \(.+\))?\s*$/.test(line);
     const m = inRelease && /^\|\s*(Deploy|Rollback)\s*\|\s*(.*?)\s*\|\s*$/.exec(line);
     if (!m) continue;
-    const cmd = m[2].replace(/^`+|`+$/g, '').replace(/\\\|/g, '|').trim();
-    if (cmd && !/^(none|on merge)$/i.test(cmd)) out.push(cmd);
+    const quoted = /`+([^`]+)`+/.exec(m[2]);
+    const cmd = (quoted ? quoted[1] : m[2]).replace(/\\\|/g, '|').trim();
+    if (cmd && !/^(none|n\/a|manual|on merge)\b/i.test(cmd)) out.push(cmd);
   }
   return out;
 }
 
-const HARMLESS = new Set(['cd', 'echo', 'export', 'source', '.', 'true', 'set']);
+// Parts of a compound deploy command that only prepare or report, and so stay free.
+const PREPARATION = [
+  /^(cd|echo|export|source|\.|true|set|test|\[|tee|cat|grep|head|tail|sleep|date|mkdir)( |$)/,
+  /^(npm|pnpm|yarn|bun)( run)? (ci|install|build|test|lint)( |$)/,
+  /^(make (build|test)|git (pull|fetch|checkout|switch|status))( |$)/,
+];
+
+const isPlaceholder = (w) => /\$|<[^>]*>/.test(w);
+
+// `bash ./ops/x.sh`, `ops/x.sh` and `./ops/x.sh` are the same run.
+function runForm(words) {
+  const w = SHELLS.has(base(words[0])) && words[1] && !words[1].startsWith('-') ? words.slice(1) : words;
+  return [w[0].replace(/^\.\//, ''), ...w.slice(1)];
+}
+
+// The program and its subcommands must lead, in order; recorded flags may sit anywhere after them.
+function runsRecorded(words, recorded) {
+  const w = runForm(words);
+  const r = runForm(recorded);
+  if (r[0].includes('/') && !w[0].includes('/')) r[0] = base(r[0]);
+  let n = 1;
+  while (n < r.length && !r[n].startsWith('-') && !isPlaceholder(r[n])) n++;
+  if (!r.slice(0, n).every((part, i) => w[i] === part)) return false;
+  // A flag whose value is a placeholder is optional: the deploy runs without it too.
+  return r.slice(n).every((part, i, rest) => isPlaceholder(part)
+    || (part.startsWith('-') && rest[i + 1] !== undefined && isPlaceholder(rest[i + 1]))
+    || w.slice(n).includes(part));
+}
+
+function recordedCommands(release) {
+  return release.flatMap((command) => {
+    // "<app>" would otherwise be read as a redirection.
+    const parts = commands(command.replace(/<[\w .:-]+>/g, '$PLACEHOLDER'));
+    const acting = parts.filter((w) => !PREPARATION.some((re) => re.test(w.join(' '))));
+    return acting.length ? acting : parts;
+  });
+}
 
 // The guarded action a command line would perform, or null.
 function guarded(line, release = []) {
-  // Each part of a compound deploy command is guarded, so running the parts apart still counts.
-  const recorded = release.flatMap((c) => commands(c)).filter((w) => !HARMLESS.has(w[0]));
+  const recorded = recordedCommands(release);
   for (const words of commands(line)) {
     const name = base(words[0]);
     const action = name === 'git' ? gitAction(words.slice(1)) : name === 'gh' ? ghAction(words.slice(1)) : null;
     if (action) return action;
-    const hit = recorded.find((r) => r.every((part, i) => words[i] === part));
+    const hit = recorded.find((r) => runsRecorded(words, r));
     if (hit) return hit.join(' ');
   }
   return null;

@@ -100,6 +100,8 @@ Keep hook scripts in `.claude/hooks/` and reference them via `$CLAUDE_PROJECT_DI
 
 ## Setting Up Hooks in a Repo
 
+To stop a push, PR, review, deploy or rollback without a yes, use the ready-made gate: `slashforge-gate.md`.
+
 1. Ask the team what should happen *automatically* vs what should be agent-guided behavior
 2. Decide scope (project if team-shared, local if personal)
 3. Use the `update-config` skill if it's available:

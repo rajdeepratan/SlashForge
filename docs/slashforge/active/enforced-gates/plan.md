@@ -6,6 +6,9 @@
   install would be missing for teammates, and the command would run unguarded.
 - Deploy and rollback commands are read from the repo's release section each time.
 
+- Cursor denies rather than asks: its docs link leads to a page that lists `ask` but does not say it holds
+  in every mode.
+
 ## Steps
 1. Check Cursor's and Codex's hook docs.
 2. Write failing tests: guarded commands, variants, look-alikes, broken input.

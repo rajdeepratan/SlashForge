@@ -23,7 +23,8 @@ This host's hooks cannot reliably ask, so a guarded command is **blocked** and t
 Say this before they opt in.
 <!--/target-->
 
-It reads command text. It does not catch a push hidden in a script, an alias or another tool such as a
+A compound deploy command is guarded by the parts that act: installing, building, testing and printing stay
+free. It reads command text. It does not catch a push hidden in a script, an alias or another tool such as a
 connector, and it does not guard merging. Say so when you offer it.
 
 ## Offer it
@@ -56,8 +57,9 @@ yes?"** Off unless they say yes. On no, change no hook config.
 <!--/target-->
 <!--target:codex-->
 1. Copy `{{INSTALL_PATH}}/slashforge-gate.cjs` to `.codex/hooks/slashforge-gate.cjs` and commit it.
-2. Merge into `.codex/hooks.json`, keeping every existing hook. Tell the user that project hooks load only
-   once the repo is trusted:
+2. Merge into `.codex/hooks.json`, keeping every existing hook. Tell the user the gate is **not active** until
+   they trust the repo and approve this hook in `/hooks`, again after every change to it, and that each
+   teammate must do the same:
 
 ```json
 { "hooks": { "PreToolUse": [ { "matcher": "Bash", "hooks": [

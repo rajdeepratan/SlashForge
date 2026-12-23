@@ -112,7 +112,7 @@ it, a script in the repo checks each shell command before it runs:
 
 On Claude Code you get a yes/no prompt, in auto mode too. On Cursor and Codex the
 command is **blocked** and you run it yourself. The script is copied into the
-repo and committed, so your team gets it too; it applies from the next session.
+repo and committed, so your team gets it too; it applies from the next session. On Codex the gate is not active until each person trusts the repo and approves the hook in `/hooks`.
 
 **What it does not catch.** It reads the command's text, so it stops a skipped
 step, not a disguise: a push inside a script or an alias gets through, as does

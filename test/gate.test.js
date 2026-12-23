@@ -138,3 +138,56 @@ test('setup offers the gate on every host, and each host wires a command that fa
     for (const block of guide.match(/```json\n[\s\S]*?\n```/g)) JSON.parse(block.slice(8, -4));
   }
 });
+
+const commit = (body, then) => `git commit -m "$(cat <<'EOF'\n${body}\nEOF\n)"${then}`;
+
+test('quotes and brackets in a commit message do not hide what follows', () => {
+  const r = repo();
+  for (const body of ["fix: the user's input", 'a " mark', 'an ( open', 'a ) close', "don't and can't"]) {
+    for (const then of [' && git push', '\ngit push', ' && gh pr create --fill']) {
+      assert.strictEqual(decision(r, 'claude', commit(body, then)), 'ask', body + then);
+    }
+    assert.strictEqual(decision(r, 'claude', commit(body, '')), null, body);
+  }
+});
+
+test('less common but plausible forms are caught', () => {
+  const r = repo();
+  for (const c of ["git commit -m $'fix: don\\'t' && git push", 'git add . \r\ngit push\r\n', '>log git push',
+    '2>&1 git push', '(( x = 1<<2 ))\ngit push', 'function f { git push; }; f', 'bash -c -x "git push"',
+    'find . -maxdepth 0 -exec git push ;', 'setsid git push', 'git submodule foreach git push',
+    "gh api graphql -f query=\"$(cat <<'EOF'\nmutation { x }\nEOF\n)\"", 'gh api graphql -f query="$Q"',
+    'gh api repos/o/r/issues/comments/5 -X DELETE', 'sudo '.repeat(30) + 'git push']) {
+    assert.strictEqual(decision(r, 'claude', c), 'ask', c);
+  }
+  for (const c of ['gh api repos/o/r/issues -f title=bug', 'gh api repos/o/r/labels -f name=x',
+    "gh api graphql -f query='query($o:String!) { x }'"]) assert.strictEqual(decision(r, 'claude', c), null, c);
+});
+
+test('a command that never closes a quote is blocked, not waved through', () => {
+  assert.strictEqual(run(repo(), 'claude', 'echo "abc && git push').status, 2);
+});
+
+const rec = (cmd) => repo(`## Release\n| Step | Command |\n|---|---|\n| Deploy | ${cmd} |\n| Rollback | N/A |\n`);
+function matches(cell, yes, no) {
+  const r = rec(cell);
+  for (const c of yes) assert.strictEqual(decision(r, 'claude', c), 'ask', `${cell} should guard: ${c}`);
+  for (const c of no) assert.strictEqual(decision(r, 'claude', c), null, `${cell} should not guard: ${c}`);
+}
+
+test('preparation steps of a recorded deploy stay free', () => {
+  matches('`npm run build && npm run deploy`', ['npm run deploy'], ['npm run build']);
+  matches('`npm ci && make ship`', ['make ship'], ['npm ci']);
+  matches('`test -f dist && make deploy \\| tee log`', ['make deploy'], ['test -f dist', 'tee log']);
+  matches('`npm run build`', ['npm run build'], []);
+});
+
+test('the usual ways of running a recorded command are recognised', () => {
+  matches('`./ops/deploy.sh`', ['bash ops/deploy.sh', 'sh ./ops/deploy.sh', 'ops/deploy.sh', 'cd ops && ./deploy.sh'],
+    ['cat ops/deploy.sh']);
+  matches('`fly deploy --app <app>`', ['fly deploy --app foo', 'fly deploy'], ['fly status']);
+  matches('`VERSION=$TAG ./rollback.sh $PREV`', ['./rollback.sh v1', './rollback.sh'], []);
+  matches('`npm run deploy` (prod)', ['npm run deploy'], []);
+  matches('`vercel --prod`', ['vercel --yes --prod'], ['vercel', 'vercel logs']);
+  matches('on merge (GitHub Actions)', [], ['on merge']);
+});

@@ -409,7 +409,7 @@ A failed release (or a pasted alert, log excerpt or GitHub issue) goes to `/slas
 
 ---
 
-**The gate hook (opt-in).** `/slashforge-setup` can add a hook that guards `git push`, `gh pr create`, review posting and your recorded deploy and rollback commands. Claude Code asks you yes or no; Cursor and Codex block the command and you run it yourself. It reads command text, so it stops a skipped step, not a push hidden in a script or alias, and it does not guard merging.
+**The gate hook (opt-in).** `/slashforge-setup` can add a hook that guards `git push`, `gh pr create`, review posting and your recorded deploy and rollback commands. Claude Code asks you yes or no; Cursor and Codex block the command and you run it yourself. It reads command text, so it stops a skipped step, not a push hidden in a script or alias, and it does not guard merging. On Codex the gate is not active until each person trusts the repo and approves the hook in `/hooks`.
 
 ## `/slashforge-setup` vs a built-in starter
 
