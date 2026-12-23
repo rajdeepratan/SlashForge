@@ -121,6 +121,9 @@ command, not the workflow — Phase 6 failing is the feature doing its job.
 
 ## Still stuck
 
+For questions and ideas, [start a discussion](https://github.com/rajdeepratan/SlashForge/discussions).
+For bugs:
+
 [Open an issue](https://github.com/rajdeepratan/SlashForge/issues/new/choose)
 and **include the output of `npx slashforge status`**. It is the single most
 useful thing you can attach.
