@@ -54,6 +54,10 @@ can otherwise start a skill on their own, so each command skill opts out:
 `agents/openai.yaml` beside it for Codex. The nine discipline skills stay available to
 the workflow.
 
+On Claude Code, `fix`, `refactor`, `review-pr` and `release` also run only when you type them, using
+the same `disable-model-invocation: true` line. The other commands can still be started from a plain
+request, and they stop at their own gates.
+
 ### Why every name is `slashforge-`
 
 The same name on every host. Cursor and Codex name a skill by the folder that
