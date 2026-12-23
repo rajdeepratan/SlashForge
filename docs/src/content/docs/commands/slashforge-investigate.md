@@ -86,7 +86,7 @@ The run ends with the report's path, ready to paste:
 
 ```
 Investigation complete → docs/slashforge/active/fix-command-lists-stop-at-six/investigation.md
-Want me to fix this? Run /slashforge-fix, or /slashforge-code fix-command-lists-stop-at-six
+To fix this, type /slashforge-fix, or /slashforge-code fix-command-lists-stop-at-six
 ```
 
 The two routes use different forms on purpose. The pointer after the arrow is the

@@ -30,6 +30,8 @@ export const NAV: NavGroup[] = [
     label: 'Start here',
     items: [
       { label: 'Introduction', slug: 'guides/introduction' },
+      { label: 'How it works', slug: 'guides/how-it-works' },
+      { label: 'Folder structure', slug: 'guides/folder-structure' },
       { label: 'What a run looks like', slug: 'guides/example-run' },
       { label: 'What it does to your machine', slug: 'guides/trust' },
       { label: 'Installation', slug: 'guides/installation' },

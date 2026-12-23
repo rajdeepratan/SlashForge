@@ -51,6 +51,9 @@ loads one extra guide.
 Every command carries the `slashforge-` prefix, which keeps it from colliding
 with commands you already have — and it is the same name on every host.
 
+For the picture in one page, see [How it works](/slashforge/guides/how-it-works) and
+[Folder structure](/slashforge/guides/folder-structure).
+
 ## The vocabulary
 
 `/slashforge-setup` generates six kinds of file into your repo. They are concepts

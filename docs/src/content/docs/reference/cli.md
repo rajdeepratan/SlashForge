@@ -124,7 +124,7 @@ npx slashforge
 ```
 
 Re-running on a machine that already has it prompts to update to the latest
-version. Worth doing when either optional integration changes upstream — if
+version. Worth doing when the optional integration changes upstream — if
 Graphify changes its install commands, or a workflow phase changes, the guide
 files need to catch up.
 

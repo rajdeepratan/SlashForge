@@ -176,7 +176,7 @@ should say so.
 
 > **Nothing has reached GitHub yet.**
 
-You get the verdict, the review opens in your browser, and then the exact text
+You get the verdict, and then the exact text
 that will be posted — verbatim, not a paraphrase, because it is public and
 attributed to you.
 
@@ -197,7 +197,7 @@ suggestion obvious — but choosing to block someone else's work is yours.
 | Where | What |
 | --- | --- |
 | The PR | One review: the summary and every line comment, in a single notification |
-| `docs/slashforge/reviews/` | The review as HTML, opened in your browser |
+| `docs/slashforge/reviews/` | The review as a Markdown file |
 
 The local copy stays whether or not you posted, so a review you cancelled is
 still a review you can read.

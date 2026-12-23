@@ -35,7 +35,7 @@ yours in the header:
 | `~/.agents/setup/slashforge/codex/` | On install — the guide files that carry the workflow, plus the shipped helper scripts (`slashforge-review-payload.js`, `slashforge-audit.js`; files rather than inline scripts, so a permission rule can allow each by its path) |
 | `~/.agents/skills/` | On install — the nine commands, plus SlashForge's nine discipline skills, each named `slashforge-<name>` (`brainstorm`, `plan`, `worktree`, `debug`, `parallel`, `tdd`, `verify`, `request-review`, `review-feedback`). Shared with Cursor |
 | `<repo>/AGENTS.md` | On `/slashforge-setup`, after you answer its questions |
-| `<repo>/.codex/` | On `/slashforge-setup` — rules, skills, agents, commands, hooks |
+| `<repo>/.agents/skills/`, `<repo>/.codex/` | On `/slashforge-setup`: skills, subagents and hooks. Rules go in nested `AGENTS.md` files |
 :::
 
 And, whichever agent you use, these are the same:
@@ -47,7 +47,11 @@ And, whichever agent you use, these are the same:
 | `<repo>/docs/slashforge/active/<issue-slug>/` | On `/slashforge-investigate` — the findings report |
 | `<repo>/.slashforge/latest_release.json` (and `latest_release.<environment>.json`) | On `/slashforge-release` — the outcome of the last release and the tail of its command output (token-shaped strings redacted). Machine-local; gitignore it |
 | `<repo>/docs/slashforge/` | On `/slashforge-setup` and `/slashforge-code` — the Markdown spec home: `constitution.md`, `architecture.md`, `status.md`, and `active/<change>/` (`requirements.md`, `plan.md`, `tasks.md`), moved to `archive/` on merge |
-| `<repo>/docs/slashforge/reviews/` | On `/slashforge-review-pr` — the review document |
+| `<repo>/docs/slashforge/reviews/` | On `/slashforge-review-pr`: the review document |
+| `<repo>/.slashforge/run_<id>.ckpt.json` | After each phase of a run, so `/slashforge-resume` can continue it |
+| `<repo>/.slashforge/latest_investigation.json` | On `/slashforge-investigate` and a failing `/slashforge-test`: the hand-off to `/slashforge-fix` |
+| `<repo>/.slashforge/npm-audit.json` | During review, when a dependency file changed |
+| `<repo>/graphify-out/` | Only if you accept Graphify |
 
 Nothing is written outside those paths. Every generated file carries a
 `generated_by` marker; remove or edit it and that file is treated as yours
@@ -65,18 +69,6 @@ The one command that runs something you did not already run is `/slashforge-rele
 deploy, health-check and rollback commands you recorded under `## Release` in `architecture.md`,
 verbatim, and only after an explicit `yes` to each. It never starts on its own and never runs a
 command that is not recorded.
-
-One exception worth naming, because it is the only thing that reaches outside
-your repo: whenever a command writes an HTML document — an investigation report
-or a PR review — it asks your OS to open it in your
-default browser. `open` on macOS, `xdg-open` on Linux, `wslview` on WSL, `start`
-on Windows. Your agent asks before running that command, unless you have already
-allowed it, so nothing launches without your say-so.
-
-It is best-effort and deliberately timid. Over SSH, or on a headless Linux box
-with no `$DISPLAY`, it skips the step silently and just tells you the path. A
-failure to open never fails the run — the document is written first, and opening
-it is the last thing that happens.
 
 ## Text from outside
 
@@ -114,11 +106,8 @@ pull request. Those paths are baked into SlashForge's own
 [skills](/slashforge/guides/skills), so nothing writes specs anywhere else in
 your repo.
 
-The one directory worth considering for `.gitignore` is `docs/slashforge/investigations/`, if
-you would rather keep findings reports local. It sits under `docs/` rather
-than inside your agent's folder so the reports are visible in Finder and open in a
-browser without a code editor — the trade-off is that it shows up in `git
-status`. SlashForge will not edit your `.gitignore`; adding that line is yours.
+Add `.slashforge/` to your `.gitignore`: it holds run state for this machine only. SlashForge will not
+edit that file for you. See [Folder structure](/slashforge/guides/folder-structure).
 
 :::note
 `npx slashforge uninstall` removes only what it put in `~/.claude/` and `~/.agents/`.

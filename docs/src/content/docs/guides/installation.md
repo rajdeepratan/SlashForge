@@ -49,7 +49,7 @@ The commands install to `~/.agents/skills/`, which Codex reads, and are invoked 
 `$slashforge-test`, `$slashforge-refactor`, `$slashforge-release`.
 :::
 
-Two things worth knowing before you start:
+Worth knowing before you start:
 
 - Commands have the same name on every agent. Pick your agent in the header and
   the docs show the form it takes.

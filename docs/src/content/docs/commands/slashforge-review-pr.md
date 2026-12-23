@@ -95,8 +95,8 @@ what it did and did not cover.
 
 ## The gate
 
-Nothing reaches GitHub before you see it. You get the verdict and findings in chat, the full
-review opens in your browser, and then the **exact text that will be posted** — verbatim, not a
+Nothing reaches GitHub before you see it. You get the verdict and findings in chat, then the
+**exact text that will be posted** — verbatim, not a
 paraphrase, because it is public and attributed to you.
 
 Then one question:

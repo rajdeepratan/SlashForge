@@ -50,8 +50,8 @@ shows with a cut-down description.
 
 Codex caps the skill list it starts each session with at roughly 2% of the model's
 context, or 8,000 characters when it cannot tell. Past that it shortens descriptions
-first, then leaves skills out and shows a warning. SlashForge adds 13 skills — about
-3,000 characters of names and descriptions, plus each skill's file path — so on a machine
+first, then leaves skills out and shows a warning. SlashForge adds 18 skills — about
+4,300 characters of names and descriptions, plus each skill's file path — so on a machine
 with many other skills installed one of them can fall off the list.
 
 :::steps
@@ -80,6 +80,17 @@ npx slashforge            # now resolves the current release
 Keep the global install instead if you prefer — `npm install -g
 slashforge@latest` updates it in place. Either way `npx slashforge status` will
 tell you whether the copy you just ran is current.
+
+## It asked you to type the command
+
+That is intended. On Claude Code the agent cannot start `/slashforge-fix`, `-refactor`, `-review-pr`
+or `-release` by itself, and on Cursor and Codex it cannot start any of the nine. Type the command.
+
+## Release says there is no deploy command
+
+`/slashforge-release` runs only the commands recorded under `## Release` in
+`docs/slashforge/architecture.md`. Run `/slashforge-setup` again or add the section yourself; see
+[`/slashforge-release`](/slashforge/commands/slashforge-release#where-the-commands-come-from).
 
 ## A phase is being skipped
 

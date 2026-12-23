@@ -310,6 +310,20 @@ const committee = [
     <section class="section">
       <div class="band">
         <div class="section__head">
+          <h2>How it works</h2>
+          <a class="replay__link" href={`${base}/guides/how-it-works`}>See the diagrams →</a>
+        </div>
+        <div class="cells cells--triple">
+          <div class="cell"><code>npx slashforge</code><p>Once per machine. Installs the commands and the guides they read.</p></div>
+          <div class="cell"><code><span data-cmd="setup">/slashforge-setup</span></code><p>Once per repo. Writes your agent's configuration and the spec home.</p></div>
+          <div class="cell"><code><span data-cmd="code">/slashforge-code</span></code><p>Every change. Plans, builds, verifies and opens the PR, stopping for your decisions.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="band">
+        <div class="section__head">
           <h2>Nine commands</h2>
           <span class="label">Each command triggers one distinct workflow</span>
         </div>

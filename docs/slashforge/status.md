@@ -4,6 +4,7 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
+- **docs-how-it-works**: "How it works" and "Folder structure" pages, plus fixes for stale docs (in PR #129). See `active/docs-how-it-works/`.
 - **command-self-start**: the model cannot start fix, refactor, review-pr or release on Claude Code (#105; merged into PR #129). See `active/command-self-start/`.
 - **adlc-gap-closure**: design record, release, maintain loop, run metrics and the untrusted-input rule (PR #129). See `active/adlc-gap-closure/`.
 

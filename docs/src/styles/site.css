@@ -1597,3 +1597,27 @@ td:first-child { font-family: var(--mono); font-size: 14px; overflow-wrap: anywh
   .band { padding-inline: 16px; }
   .foot { --bar-pad: 14px; }
 }
+
+/* Flow diagrams: ordered lists, so they read in order without CSS. */
+.main ol.flow { list-style: none; margin: 0 0 32px; padding: 0; }
+.main ol.flow li {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px;
+  position: relative; margin: 0 0 26px; padding: 14px 18px;
+  border: 1px solid var(--hairline); background: var(--surface);
+}
+.main ol.flow li:last-child { margin-bottom: 0; }
+.main ol.flow li:not(:last-child)::after {
+  content: '↓' / ''; position: absolute; left: 20px; bottom: -24px; color: var(--muted);
+}
+.main ol.flow strong { flex: 0 0 180px; }
+.main ol.flow span { flex: 1 1 260px; min-width: 0; }
+.main ol.flow span span { display: inline; }
+.main ol.flow--phases strong { flex-basis: 140px; }
+.main ol.flow li.flow__gate { border: 2px solid var(--ember); }
+.main ol.flow em {
+  font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--accent-text);
+}
+@media (max-width: 640px) {
+  .main ol.flow strong, .main ol.flow span { flex-basis: 100%; }
+}

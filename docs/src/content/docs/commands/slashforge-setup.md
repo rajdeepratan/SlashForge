@@ -93,6 +93,9 @@ non-negotiables have a single home. See
 [`/slashforge-code`](/slashforge/commands/slashforge-code) for how the lifecycle
 fills `active/` and moves each change to `archive/` on merge.
 
+For everything that appears in your repo, including what builds up as you work, see
+[Folder structure](/slashforge/guides/folder-structure).
+
 ## Safe re-runs
 
 Every generated file carries a `generated_by` marker — YAML frontmatter for

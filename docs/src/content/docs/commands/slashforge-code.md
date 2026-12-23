@@ -23,7 +23,7 @@ The argument is optional. Pass a description, a file, or nothing:
 
 ```
 /slashforge-code
-/slashforge-code investigation-2026-08-02-1432.html
+/slashforge-code fix-command-lists-stop-at-six
 /slashforge-code docs/spec.md
 ```
 
@@ -33,16 +33,12 @@ already answered it. Anything else is treated as a free-form description, and
 no argument at all means it asks.
 
 The main source of those files is
-[`/slashforge-investigate`](/slashforge/commands/slashforge-investigate), which
-ends by printing exactly this command with its report filename filled in.
-Pasting it carries the root cause into a fresh session rather than making you
-restate the bug from memory.
+[`/slashforge-investigate`](/slashforge/commands/slashforge-investigate). Pass its issue name and the
+command reads `docs/slashforge/active/<issue-slug>/investigation.md`, so the root cause carries into
+a fresh session instead of being retyped from memory.
 
-Resolution is deliberately forgiving. A **bare filename** resolves against
-`docs/slashforge/investigations/`, which is the short form the investigate hand-off prints. A
-**full path** works as given, so `docs/spec.md` or any other requirements
-document is equally valid. A leading `@` or `#` is stripped first, so a pasted
-mention still works.
+A **full path** works as given, so `docs/spec.md` or any other requirements document is equally
+valid. A leading `@` or `#` is stripped first, so a pasted mention still works.
 
 :::note
 A requirements document is an input, not an approval. Phase 1 still classifies

@@ -60,6 +60,24 @@ Installs a collection of guide files plus nine commands that cover the full life
 
 ---
 
+## How it works
+
+```text
+npx slashforge          once per machine: commands, skills and guides
+      ↓
+/slashforge-setup       once per repo: agent config and docs/slashforge/
+      ↓
+/slashforge-code        every change: plan ✋ → branch ✋ → build → verify → review → PR ✋ → cleanup ✋
+      ↓
+/slashforge-release     your own deploy commands ✋
+      ↓
+/slashforge-investigate → /slashforge-fix     when something breaks
+```
+
+✋ means it stops and waits for you. More: [how it works](https://www.rajdeepratan.com/slashforge/guides/how-it-works) and [folder structure](https://www.rajdeepratan.com/slashforge/guides/folder-structure).
+
+---
+
 ## Is SlashForge right for you?
 
 **It is deliberately heavy.** If you want a prompt turned into a patch as fast as possible, this is the wrong tool: the cost below is the point, not an inefficiency to be tuned away.
@@ -346,7 +364,7 @@ With no argument it searches `review-requested:@me`, since that is what "waiting
 
 Before reading the diff it checks CI status, existing review comments so it does not repeat a point already made, and whether the PR is yours: GitHub refuses to let anyone approve their own, so that option is withdrawn when it applies. Past roughly 1,500 changed lines it says a single pass cannot be thorough and states which files it covered.
 
-**Nothing reaches GitHub without your explicit yes.** You get the verdict in chat, the full review opens in your browser, and then the exact text that will be posted: verbatim, because it is public and attributed to you:
+**Nothing reaches GitHub without your explicit yes.** You get the verdict in chat, then the exact text that will be posted: verbatim, because it is public and attributed to you:
 
 ```
 Post this review?  approve · comment · request-changes · edit · cancel
