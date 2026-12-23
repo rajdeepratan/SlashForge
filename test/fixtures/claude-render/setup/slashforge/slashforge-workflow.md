@@ -161,7 +161,7 @@ nothing to document, skip the commit and say why.
 
 ### Push
 
-1. Ask: **"Which branch should I target for this PR?"** and **"Who should I assign as reviewer(s)?"** — do not guess either (or read from a repo config if one exists). In the same question, settle every `not proven` row in `proof.md` and commit the file (`slashforge-workflow-proof.md`).
+1. Ask: **"Which branch should I target for this PR?"** and **"Who should I assign as reviewer(s)?"** — do not guess either (or read from a repo config if one exists). In the same question, settle every `not proven` row in `proof.md` and commit the file, if the run wrote one (`slashforge-workflow-proof.md`).
 2. Invoke the `git` agent to push. If push is rejected because the remote diverged, follow the merge/conflict ladder in **`slashforge-workflow-conflicts.md`** (merge `origin/<base>`, not rebase; a conflict stops with the file list).
 3. Create the PR with this structure:
    - **Title:** short imperative <70 chars
