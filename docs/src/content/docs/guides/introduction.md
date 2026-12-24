@@ -175,10 +175,8 @@ with `/slashforge-test` when coverage is thin.
 
 ### `/slashforge-release`
 
-Releases what is on the base branch using *your* deploy, health-check and rollback commands,
-recorded by setup. Not a deploy tool: it runs them verbatim, each behind an explicit `yes`, and
-asks again before any rollback. A failed release hands off to `/slashforge-investigate` with the
-captured logs.
+Creates the next version and its tag from the base branch, each behind an explicit `yes`. It
+deploys nothing.
 
 ## Why the workflow matters
 
@@ -210,7 +208,7 @@ to a workflow this heavy.
 | `/slashforge-resume` | cheap — reads one checkpoint and continues |
 | `/slashforge-test` | light — discovers the framework, writes and runs tests for the targeted files, then reports |
 | `/slashforge-refactor` | tracks the base workflow, gated by the test suite passing before and after |
-| `/slashforge-release` | light — reads `architecture.md`, runs your tests, then your own deploy and health check. Not yet measured |
+| `/slashforge-release` | light — runs your tests, updates the version and changelog, tags. Not yet measured |
 
 The range is driven by the size of the feature, not by the tooling — a
 single-module change lands near the bottom, a multi-layer feature near the top.

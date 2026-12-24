@@ -106,25 +106,12 @@ What will be tested and how it is proven.
 Flip `- [ ]` to `- [x]` in place as each step completes — `tasks.md` is a live
 document, not a record written once.
 
-### `architecture.md` — two sections the workflow reads and writes
+### `architecture.md` — the section the workflow reads and writes
 
 ```markdown
-## Release
-| Step | Command |
-|---|---|
-| Deploy | `<the repo's own deploy command>` |
-| Health check | `<command that exits 0 when the release is healthy>` |
-| Rollback | `<the repo's own rollback command>` |
-
 ## Design decisions
 - **<change-slug>** (<merge date>) — <decision>. Why: <reason>.
 ```
-
-`## Release` is written by `/slashforge-setup` from what the user confirms and read by
-`/slashforge-release`. A step with no command is written `none`. When merging already deploys, Deploy is
-written `on merge`. Each extra environment gets its own `## Release (<environment>)` section with the
-same three rows. Commands only — **never a secret**.
-SlashForge does not deploy anything itself; it runs these, after the user says yes.
 
 ## The lifecycle
 

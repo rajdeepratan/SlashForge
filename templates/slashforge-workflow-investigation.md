@@ -26,10 +26,9 @@ This file is loaded by `/slashforge-investigate`.
    - A free-form symptom description
    - A bug report or issue link the user pastes
    - **A production signal** — an alert, a log excerpt, or a GitHub issue (see below)
-   - **`release`** → the last release failed; read `.slashforge/latest_release.json` (`release <environment>` → `latest_release.<environment>.json`; written by `/slashforge-release`) and start from its `health_check` / `deploy` output and `version`. If the file is missing or its `outcome` is `healthy`, say so and ask for the symptom instead
    - Nothing → ask: **"What's the symptom you want me to investigate?"**
 
-   **Production signals.** SlashForge runs no monitor and no daemon — the user, or their own alerting tool, supplies the signal. A pasted alert or log excerpt is the evidence: quote the lines that matter into the report, never invent others. For an issue, fetch it with `gh issue view <n> --json title,body,labels,createdAt,comments` (a bare number, a `#n`, or a URL); if `gh` is unavailable, ask the user to paste it. Record where it came from as the `source`: `alert`, `log`, `issue`, `release` or `report`.
+   **Production signals.** SlashForge runs no monitor and no daemon — the user, or their own alerting tool, supplies the signal. A pasted alert or log excerpt is the evidence: quote the lines that matter into the report, never invent others. For an issue, fetch it with `gh issue view <n> --json title,body,labels,createdAt,comments` (a bare number, a `#n`, or a URL); if `gh` is unavailable, ask the user to paste it. Record where it came from as the `source`: `alert`, `log`, `issue` or `report`.
 2. Extract: expected vs. actual behavior, reproduction conditions (environment, inputs, frequency), recent changes that might be related
 3. Ask clarifying questions until the investigation scope is clear
 4. **Pick the `<issue-slug>`** — a short kebab name for the issue (from the issue reference, or a summary of the symptom — **never a timestamp**). It names the `docs/slashforge/active/<issue-slug>/` folder the report is written into, and the folder a later `/slashforge-code` or `/slashforge-fix` on this issue reuses. If `active/<issue-slug>/` or `archive/<issue-slug>/` already exists, append `-2`, `-3`, … See `slashforge-spec-home.md`.
@@ -74,7 +73,7 @@ issue's investigation, plan and tasks live together.
 # Investigation — <short-symptom>
 
 **Summary:** <one-line conclusion — confirmed / not reproducible / intended behaviour / needs more info>
-**Severity:** <critical | high | medium | low | unknown> · **First seen:** <tag or short SHA, or unknown> · **Source:** <alert | log | issue | release | report>
+**Severity:** <critical | high | medium | low | unknown> · **First seen:** <tag or short SHA, or unknown> · **Source:** <alert | log | issue | report>
 
 ## Reproduction
 Exact steps as an ordered list, or a paragraph explaining "unable to reproduce" and what was tried.
@@ -125,10 +124,10 @@ Write exactly this schema — every key is required, even when a value is empty 
     { "filepath": "path/to/file.ts", "line_numbers": [42, 118] }
   ],
   "suggested_approach": "string",
-  "source": "alert | log | issue | release | report",
+  "source": "alert | log | issue | report",
   "severity": "critical | high | medium | low | unknown",
   "first_seen_version": "tag or short SHA, or unknown",
-  "incident_ref": "issue URL, alert id, or release run_id — empty if none"
+  "incident_ref": "issue URL or alert id — empty if none"
 }
 ```
 

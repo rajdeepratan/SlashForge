@@ -86,11 +86,10 @@ tell you whether the copy you just ran is current.
 That is intended. On Claude Code the agent cannot start `/slashforge-fix`, `-refactor`, `-review-pr`
 or `-release` by itself, and on Cursor and Codex it cannot start any of the nine. Type the command.
 
-## Release says there is no deploy command
+## Release stopped after opening a pull request
 
-`/slashforge-release` runs only the commands recorded under `## Release` in
-`docs/slashforge/architecture.md`. Run `/slashforge-setup` again or add the section yourself; see
-[`/slashforge-release`](/slashforge/commands/slashforge-release#where-the-commands-come-from).
+That is expected where the base branch needs one. Merge the pull request, then run
+`/slashforge-release` again: it finds the new version waiting and offers the tag.
 
 ## A phase is being skipped
 

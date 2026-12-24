@@ -166,8 +166,8 @@ A fix is not done until the regression test and the incident point at each other
    `first_seen_version`, and `incident_ref` if any. A fix for a `critical` or `high` incident says so
    in the PR title's body, not only in the report.
 
-After the merge, tell the user the fix is on the base branch and ships with the next
-`/slashforge-release`. SlashForge does not release it for them.
+After the merge, tell the user the fix is on the base branch and goes into the next version from
+`/slashforge-release`. SlashForge does not release or deploy it for them.
 
 ## Phases 7–10 — Base workflow unchanged
 

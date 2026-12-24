@@ -1,11 +1,11 @@
 ---
 title: /slashforge-release
-description: Release what is on your base branch with your own deploy, health-check and rollback commands, each behind an explicit yes. A failed release hands off to investigate with the logs.
+description: Create the next version and its tag from your base branch, each behind an explicit yes. It deploys nothing.
 ---
 
 ```
 /slashforge-release
-/slashforge-release [environment]
+/slashforge-release [patch|minor|major]
 ```
 
 :::note
@@ -14,84 +14,41 @@ changes with it. See [Hosts](/slashforge/reference/cli#hosts) for what else diff
 :::
 
 The step after the merge. [`/slashforge-code`](/slashforge/commands/slashforge-code) ends when a
-change is merged and its branch cleaned up; this command takes what is on the base branch to
-production, and tells you if that went wrong.
-
-> **SlashForge is not a deploy tool.** It runs *your* deploy, health-check and rollback commands,
-> exactly as recorded, and nothing else. It never writes or adapts one.
+change is merged and its branch cleaned up; this command turns what is on the base branch into a
+version: the number, the changelog entry and the tag.
 
 It is a separate command rather than a phase of `/slashforge-code` because a release often bundles
 several merged changes.
 
-## Where the commands come from
-
-[`/slashforge-setup`](/slashforge/commands/slashforge-setup) asks for them and records what you
-confirm in `docs/slashforge/architecture.md`:
-
-```markdown
-## Release
-| Step | Command |
-|---|---|
-| Deploy | `./scripts/deploy.sh` |
-| Health check | `curl -fsS https://example.com/healthz` |
-| Rollback | `./scripts/rollback.sh` |
-```
-
-Setup may suggest a command it can see in the repo (a `deploy` script, a Makefile target), but it
-never runs one and never invents one. A step you do not have is recorded as `none`. Commands only,
-never a secret.
-
-If merging already deploys, record Deploy as `on merge`: nothing is run, and the command asks you to
-confirm that the deploy finished before the health check. For other environments, add a section such as
-`## Release (staging)` and run `/slashforge-release staging`. A name with no matching section stops
-the run; it never falls back to the default.
-
-With no deploy command recorded, `/slashforge-release` stops and says so.
-
 ## The flow
 
-1. **Preflight (read-only).** Picks the release section, checks you are on a clean, up-to-date base
-   branch, lists the commits since the last tag, runs your tests and reports the CI state of `HEAD`.
-2. **Deploy gate.** Shows the exact command and what it ships, then waits for `yes`.
-3. **Deploy.** Runs the recorded command verbatim. A non-zero exit stops the flow.
-4. **Health check.** Runs your health-check command. With none recorded, it asks you for the
-   verdict rather than assuming the release is healthy.
-5. **Rollback gate.** If the release failed, it asks again, fresh, before any rollback.
-6. **Record and hand off.** Writes `.slashforge/latest_release.json` (`latest_release.<environment>.json` for a named one; command output with anything
-   token-shaped redacted) and, on a failure, points at `/slashforge-investigate release`.
+1. **Preflight (read-only).** Checks you are on a clean, up-to-date base branch, finds your version
+   file and last tag, lists the commits, runs your tests, reports CI, and reads your CI settings to see
+   what a release triggers.
+2. **Version gate.** Proposes the next version and the changelog entry, then waits for `yes`.
+3. **Version change.** Updates the version file and changelog on a `release/` branch. Where your base
+   branch needs a pull request, it opens one and stops: merge it, check out the base branch and pull, then run the command again.
+4. **Tag gate.** Shows the exact tag and push commands, then waits for `yes`.
 
-Saying no at the deploy gate writes nothing, so an earlier failure record is kept.
+A repository with no version file gets the tag only.
 
 ## Two gates, no exceptions
 
-| Gate | Asked | Runs only on |
+| Gate | Asked | On `yes` |
 |---|---|---|
-| Deploy | before the deploy command | you replying `yes` |
-| Rollback | after a failed health check | you replying `yes`, again |
+| Version | before any file changes | the version change is made |
+| Tag | before the tag is created | the tag is created and pushed |
 
-Only a `yes` to that command's own question counts. Silence, a question, "go ahead" said earlier,
-approving a plan or a PR, or a flag are all a no. The first `yes` never carries over to the
-rollback.
+Only a `yes` to that question counts. Silence, a question, "go ahead" said earlier or a flag are all a
+no, and the first `yes` never carries over to the second. The command also never starts on its own.
 
-It also never starts on its own: the command is installed with model invocation off on every host
-(`disable-model-invocation: true` for Claude Code and Cursor, `allow_implicit_invocation: false`
-for Codex), so only you typing it runs it.
+## When a release does more than tag
 
-## When a release fails
-
-```
-/slashforge-investigate release
-```
-
-reads `.slashforge/latest_release.json`, starts from the health-check output and the version that
-shipped, and records the severity and the first version the bug appeared in. Then
-[`/slashforge-fix`](/slashforge/commands/slashforge-fix) writes the regression test and links it
-back to the incident report, and the fix ships with the next release. You do not retype the problem
-at any step. See [investigating production signals](/slashforge/commands/slashforge-investigate#production-signals).
+In some repositories merging a version change, or pushing a tag, publishes a package or deploys by
+itself. The command reads your CI settings for that and says so in the question, before you answer.
 
 ## What it never does
 
-- Run a deploy or rollback without an explicit `yes` to that command's own gate
-- Edit, wrap or reorder the recorded commands, or run one that is not recorded
-- Bump a version, tag, publish a package or push
-- Run a daemon or poll a monitor: one run, one release
+- Deploy, run a health check or roll back. SlashForge has no deploy command.
+- Publish a package or create a GitHub Release
+- Move or delete an existing tag, force-push, or merge its own pull request
