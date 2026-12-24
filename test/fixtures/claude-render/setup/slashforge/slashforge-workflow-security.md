@@ -58,7 +58,8 @@ The helper exits 1 on a High or Critical advisory, and 2 when the audit did not 
 **In `/slashforge-review-pr`** the PR's files are untrusted. Copy only the lockfile and a **trimmed** manifest from
 the PR head into an empty temporary folder and audit there. The manifest keeps `name`, `version` and the
 dependency lists only: its other keys can hide advisories (`pnpm.auditConfig`) or choose the tool version
-(`packageManager`). Copy no other config. Do not run
+(`packageManager`). Copy no other config.
+`cargo audit` and `bundle-audit` need the lockfile only. A Yarn workspace is not scanned there. Do not run
 `govulncheck` there: it is not scanned.
 
 ## Track B — AppSec LLM pass
