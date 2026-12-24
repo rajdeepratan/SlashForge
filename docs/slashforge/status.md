@@ -4,6 +4,7 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
+- **release-withdraw**: record a withdrawn release in the changelog (R7). See `active/release-withdraw/`.
 
 ## Recently archived
 
@@ -70,3 +71,9 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 - **sdd-lifecycle** — Spec-Driven Development spec home + propose→apply→archive
   lifecycle folded into `/slashforge-code`. Merged 2026-10-08 (PR #93).
   See `archive/sdd-lifecycle/`.
+
+## To discuss later
+
+- **`/slashforge-security`**: a standalone command that audits the current changes. Discuss together with the
+  deploy command.
+- **`/slashforge-deploy`**: deploy was taken out of `/slashforge-release`; a separate command was put off.

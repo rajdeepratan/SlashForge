@@ -6,6 +6,7 @@ description: Create the next version and its tag from your base branch, each beh
 ```
 /slashforge-release
 /slashforge-release [patch|minor|major]
+/slashforge-release withdraw <version>
 ```
 
 :::note
@@ -25,7 +26,7 @@ several merged changes.
 1. **Preflight (read-only).** Checks you are on a clean, up-to-date base branch, finds your version
    file and last tag, lists the commits, runs your tests, reports CI, and reads your CI settings to see
    what a release triggers.
-2. **Version gate.** Proposes the next version and the changelog entry, then waits for `yes`.
+2. **Version gate.** Proposes the next version and a dated changelog entry, then waits for `yes`.
 3. **Version change.** Updates the version file and changelog on a `release/` branch. Where your base
    branch needs a pull request, it opens one and stops: merge it, check out the base branch and pull, then run the command again.
 4. **Tag gate.** Shows the exact tag and push commands, then waits for `yes`.
@@ -46,6 +47,20 @@ no, and the first `yes` never carries over to the second. The command also never
 
 In some repositories merging a version change, or pushing a tag, publishes a package or deploys by
 itself. The command reads your CI settings for that and says so in the question, before you answer.
+
+## Withdraw a release
+
+If a release turns out broken, `/slashforge-release withdraw 1.4.0` records it under
+that version's changelog entry:
+
+```text
+## [1.4.0] - 2026-12-20
+Withdrawn 2026-12-24: login failed for new users. Rolled back to 1.3.2.
+```
+
+It asks why and what you went back to, shows the line, and waits for `yes`. It only
+records: it does not revert code or roll anything back, and it never moves or
+deletes a tag, so the next release still counts up from the last one.
 
 ## What it never does
 
