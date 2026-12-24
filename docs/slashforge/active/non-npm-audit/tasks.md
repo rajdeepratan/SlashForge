@@ -32,7 +32,7 @@ Consumes: the `Dependencies:` result lines
 - [x] Regenerate the fixture; `npm test` passes; commit
 
 ## Task 3: docs
-- [ ] README, CHANGELOG, docs pages; docs build and the five checks pass; commit
+- [x] README, CHANGELOG, docs pages; docs build and the five checks pass; commit
 
 ## Task 4: verify
 - [ ] Code review and security pass
