@@ -4,10 +4,11 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
-- **non-npm-audit**: every changed dependency file gets an audit result or "not scanned" (R6). See `active/non-npm-audit/`.
 
 ## Recently archived
 
+- **non-npm-audit** — every changed dependency file is passed, blocked or "not scanned". Merged
+  2026-12-23 (PR #145), not yet released. See `archive/non-npm-audit/`.
 - **enforced-gates** — opt-in hook so nothing is pushed, posted or released without a yes. Merged
   2026-12-23 (PR #143), not yet released. See `archive/enforced-gates/`.
 - **release-version** — `/slashforge-release` creates a version and tag; the deploy flow is gone. Merged
