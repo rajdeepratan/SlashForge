@@ -24,7 +24,7 @@ The argument (if any) may be:
 
 - A free-form symptom description
 - A bug report or issue reference
-- A production signal — an alert, a log excerpt or a GitHub issue — pasted or linked; or `release [environment]`, to investigate the last failed `/slashforge-release` from the logs it captured
+- A production signal — an alert, a log excerpt or a GitHub issue — pasted or linked
 - Nothing → ask: **"What's the symptom you want me to investigate?"**
 
 Then begin Phase I1 — the workflow guide handles intake, the read-only investigation, and the

@@ -4,6 +4,7 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
+- **release-version**: `/slashforge-release` creates a version and tag; deploying is dropped for now. See `active/release-version/`.
 
 ## Recently archived
 

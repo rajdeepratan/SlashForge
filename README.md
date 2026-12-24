@@ -52,7 +52,7 @@ Installs a collection of guide files plus nine commands that cover the full life
 - **`/slashforge-review-pr [number]`** · **`$slashforge-review-pr [number]`**: reviews a PR against this repo's entry file, rules and existing conventions (`CLAUDE.md` and `.claude/rules/` on Claude Code, `AGENTS.md` and `.cursor/rules/` on Cursor, `AGENTS.md` and its nested copies on Codex), plus a dual-track security audit (`npm audit` on dependency diffs, a rigid AppSec OWASP pass on source diffs) whose blocking findings get their own `SECURITY FINDINGS` header, then posts line-level comments or an approval. Lists the PRs awaiting your review when there is more than one. Never posts without showing you the exact text and asking. ~15 to 70k tokens per review, set almost entirely by the size of the diff.
 - **`/slashforge-test [file|glob]`** · **`$slashforge-test [file|glob]`**: generates spec-based test coverage for existing files. A light, standalone flow: it discovers your test framework (from `CLAUDE.md`/`AGENTS.md`, falling back to the manifest's `test` script and existing tests), derives each target's intended behaviour, writes the tests, runs them, and reports. A failing test surfaces a bug as a finding and writes the `.slashforge/latest_investigation.json` contract so `/slashforge-fix` can pick it up: it never modifies production code and never opens a PR. Light cost: it writes and runs tests for the targeted files, then stops.
 - **`/slashforge-refactor [file|glob]`** · **`$slashforge-refactor [file|glob]`**: refactors with a zero-functional-change guarantee, gated by the existing test suite passing with identical results before and after. Refuses on a red baseline, auto-runs the `/slashforge-test` flow when coverage over the target is absent, keeps test files untouched during the change, and overrides Phase 7 (the reviewer rejects any functional or API change) and Phase 8 (skips the user-facing changelog entry). Cost tracks the base workflow.
-- **`/slashforge-release [environment]`** · **`$slashforge-release [environment]`**: releases what is on the base branch using **your repo's own** deploy, health-check and rollback commands, which `/slashforge-setup` records under `## Release` in `docs/slashforge/architecture.md` (or `## Release (staging)` and so on for named environments; `on merge` if merging already deploys). SlashForge is not a deploy tool and never writes a deploy command. It stops at two gates: an explicit `yes` before the deploy, and a second explicit `yes` before any rollback after a failed health check. A failed release writes `.slashforge/latest_release.json` and hands off to `/slashforge-investigate release`. It never starts on its own on any host.
+- **`/slashforge-release [patch|minor|major]`** · **`$slashforge-release [patch|minor|major]`**: creates the next version of what is on the base branch. It proposes the number and changelog entry, updates your version file (through a pull request where the repo needs one), then creates and pushes the tag. It stops at two gates, an explicit `yes` before the version change and another before the tag, and says first when a merge or tag publishes or deploys by itself. It deploys nothing and never starts on its own.
 
 **Who can start a command.** On Claude Code, `/slashforge-fix`, `-refactor`, `-review-pr` and `-release` run only when you type them; the other commands can also start from a plain request. On Cursor and Codex all nine run only when typed.
 
@@ -69,7 +69,7 @@ npx slashforge          once per machine: commands, skills and guides
       ↓
 /slashforge-code        every change: plan ✋ → branch ✋ → build → verify → review → PR ✋ → cleanup ✋
       ↓
-/slashforge-release     your own deploy commands ✋
+/slashforge-release     version and tag ✋
       ↓
 /slashforge-investigate → /slashforge-fix     when something breaks
 ```
@@ -95,7 +95,7 @@ Each command is shown as Claude Code and Cursor type it, then as Codex does. The
 | **`/slashforge-review-pr`** · **`$slashforge-review-pr`** | 15 to 70k per review, driven almost entirely by diff size |
 | **`/slashforge-test`** · **`$slashforge-test`** | Light: discovers the framework, writes and runs tests for the targeted files, then reports. No branch, no PR, no production-code changes |
 | **`/slashforge-refactor`** · **`$slashforge-refactor`** | Tracks the base workflow: gated by the test suite passing with identical results before and after, with a test net auto-built first when coverage is thin |
-| **`/slashforge-release`** · **`$slashforge-release`** | Light: reads `architecture.md`, lists the commits, runs your tests and then your own deploy and health-check commands. No code is written. Not yet measured |
+| **`/slashforge-release`** · **`$slashforge-release`** | Light: lists the commits, runs your tests, then changes the version file and changelog and creates a tag. Not yet measured |
 | **`/slashforge-setup`** · **`$slashforge-setup`** | 50 to 120k, **once per repo.** Reads ~20k of its own instructions, then explores and writes your agent's setup |
 | **What you get for it** | Nothing ships that was not planned, gated, verified and reviewed |
 
@@ -381,33 +381,11 @@ Requires `gh` installed and authenticated: checked up front, so it stops with in
 **Releasing, and coming back from production:**
 
 ```
-/slashforge-release 5.4.0
-/slashforge-investigate release        # after a failed release, from the logs it captured
+/slashforge-release minor
 /slashforge-investigate <alert, log excerpt or issue URL>
 ```
 
-`/slashforge-setup` asks for your deploy, health-check and rollback commands and records them in `docs/slashforge/architecture.md`:
-
-```markdown
-## Release
-| Step | Command |
-|---|---|
-| Deploy | `./scripts/deploy.sh` |
-| Health check | `curl -fsS https://example.com/healthz` |
-| Rollback | `./scripts/rollback.sh` |
-```
-
-Record Deploy as `on merge` if merging already deploys, and add a `## Release (staging)` section for each extra environment.
-
-`/slashforge-release` runs exactly those, never anything else. **Nothing deploys without your explicit `yes`**, and a failed health check asks again before any rollback: the first `yes` does not carry over. On all three hosts it never starts on its own.
-
-A failed release (or a pasted alert, log excerpt or GitHub issue) goes to `/slashforge-investigate`, which records the severity and the first version the bug appeared in. `/slashforge-fix` then writes the regression test, links it back to the incident report, and the fix ships with the next release. There is no daemon and no hosted monitor: you or your alerting tool supply the signal.
-
-**Saved proof.** A full run records what proved each success criterion in `proof.md`, archived with the change and copied into the PR. A criterion the agent cannot check is marked `not proven`, and you are asked about it before anything is pushed. `/slashforge-fix` records its regression test the same way; lean and trivial runs have no criteria and write none.
-
-**Design decisions and run metrics.** A full `/slashforge-code` plan carries a **Design** section (options considered, the choice and why, interfaces, data changes) that you approve at the same Phase 3 gate; lean and trivial runs skip it. On merge, the lasting decisions are copied into `architecture.md`. Each run also counts verify retries, review failures and gate rejections in its checkpoint and writes them to `docs/slashforge/archive/<change>/summary.md`. Maintainers can compare two SlashForge versions on the same fixed tasks with the repo's `evals/` set (source repo only, not shipped); see `evals/README.md`.
-
----
+**Nothing is tagged without your explicit `yes`**, and `/slashforge-release` deploys nothing.
 
 ## `/slashforge-setup` vs a built-in starter
 

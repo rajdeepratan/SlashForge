@@ -84,11 +84,8 @@ docs/slashforge/
 └─ reviews/             # from /slashforge-review-pr
 ```
 
-`architecture.md` also holds two sections the workflow maintains: **`## Release`**, the deploy,
-health-check and rollback commands you confirm during setup (read by
-[`/slashforge-release`](/slashforge/commands/slashforge-release)), and **`## Design decisions`**,
-filled from each merged change's plan. Setup proposes release commands it can see in the repo and
-never runs or invents one.
+`architecture.md` also holds a section the workflow maintains, **`## Design decisions`**,
+filled from each merged change's plan.
 
 The generated rules reference `constitution.md` rather than restate it, so the
 non-negotiables have a single home. See

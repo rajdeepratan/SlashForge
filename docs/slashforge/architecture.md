@@ -106,18 +106,10 @@ node scripts/evals.js compare <old.json> <new.json>
 |---|---|
 | `run_<id>.ckpt.json` | Run checkpoint and metrics, read by `/slashforge-resume` |
 | `latest_investigation.json` | Hand-off from investigate (or test) to `/slashforge-fix` |
-| `latest_release.json`, `latest_release.<environment>.json` | Outcome of the last release |
 | `npm-audit.json` | Audit output used by the security review |
 
 **`docs/slashforge/`** is committed. It holds `constitution.md`, this file and `status.md`, plus one folder
 per change: `active/<change-slug>/` while it is being built, moved to `archive/<change-slug>/` on merge.
-
-## Release
-| Step | Command |
-|---|---|
-| Deploy | `on merge` |
-| Health check | `npm view slashforge@$(node -p "require('./package.json').version") version` |
-| Rollback | `none` |
 
 ## Release flow
 

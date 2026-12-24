@@ -77,11 +77,10 @@ nothing to it without an answer.
 
 Run in five phases. **Collect every user decision in Phase 1**, then run the rest without interrupting the user. Do not write any file until Phase 3.
 
-
 *Phase 1 — Decide (explore + gather all consent; write nothing yet):*
 1. Explore the repo — tech stack, folder structure, key abstractions, build/test/lint commands
 2. **Graphify offer — decision only.** Apply the language-fit gate from `{{INSTALL_PATH}}/slashforge-graph.md`: skip silently if under the 70% threshold. Otherwise present the **Offer** half of the matching branch (Branch A if the CLI is not on `PATH`, Branch B if it is but this repo has no `graphify-out/graph.json`) — show the "Why it matters" block and the exact commands, then ask y/n. **Do not run anything yet.** Just capture the decision. Branch C (graph already present) cannot occur in a fresh repo.
-3. Ask the user any remaining clarifying questions — including the release commands (deploy or `on merge`, health check, rollback, per environment) that `{{INSTALL_PATH}}/slashforge-spec-home.md` records under `## Release`. Propose any you can see in the repo (a `deploy` script, a Makefile target, a CI workflow); never run one, never invent one, never record a secret
+3. Ask the user any remaining clarifying questions
 
 <!--target:claude-->
 *Phase 2 — Provision (run approved installs; touches nothing in `.claude/` or `CLAUDE.md`):*
@@ -128,8 +127,6 @@ and `docs/slashforge/status.md` from the Phase 1 exploration — confirm the
 constitution's non-negotiables with the user before writing them — and create
 empty `docs/slashforge/active/` and `docs/slashforge/archive/` directories.
 
-Record the confirmed release commands in `architecture.md` under `## Release`; a command the user says does not exist is written as `none`.
-
 <!--target:claude-->
 *Phase 4 — Graphify hook-in (the only Graphify step that appends to `CLAUDE.md` / `settings.json`; must run last):*
 10. If Graphify was provisioned in Phase 2, run its **Hook-in** half from `{{INSTALL_PATH}}/slashforge-graph.md` — `graphify claude install` + SUMMARY.html synthesis. Running it after step 9 keeps the kit's `CLAUDE.md` write before Graphify's append, so Graphify's section survives and is treated as user-owned.
@@ -156,11 +153,10 @@ Record the confirmed release commands in `architecture.md` under `## Release`; a
 
 Same five-phase shape as single-app — all decisions in Phase 1, Graphify offered **once at the root** (not per-app).
 
-
 *Phase 1 — Decide (write nothing yet):*
 1. Explore the repo — understand all apps, shared code, and root structure
 2. **Graphify offer — decision only, once at the root.** Apply the language-fit gate to the full repo's non-trivial source. Present the **Offer** half of the matching branch from `{{INSTALL_PATH}}/slashforge-graph.md` (branching on whether the CLI is on `PATH` and whether `graphify-out/graph.json` exists at the repo root) and capture y/n. Do not run anything yet.
-3. Ask the user any remaining clarifying questions (including which apps need setup) — including the release commands (deploy or `on merge`, health check, rollback, per environment) that `{{INSTALL_PATH}}/slashforge-spec-home.md` records under `## Release`. Propose any you can see in the repo (a `deploy` script, a Makefile target, a CI workflow); never run one, never invent one, never record a secret
+3. Ask the user any remaining clarifying questions (including which apps need setup)
 
 *Phase 2 — Provision:*
 <!--target:claude-->
@@ -199,8 +195,6 @@ and `docs/slashforge/status.md` from the Phase 1 exploration — confirm the
 constitution's non-negotiables with the user first — and create empty
 `docs/slashforge/active/` and `docs/slashforge/archive/` directories.
 
-Record the confirmed release commands in `architecture.md` under `## Release`; a command the user says does not exist is written as `none`.
-
 <!--target:claude-->
 *Phase 4 — Graphify hook-in:*
 8. If Graphify was provisioned, run its **Hook-in** half once at the root — `graphify claude install` + SUMMARY.html — AFTER all root and per-app `CLAUDE.md` files are written.
@@ -226,7 +220,6 @@ Record the confirmed release commands in `architecture.md` under `## Release`; a
 **Update Existing Setup:**
 
 Same five-phase shape — decisions first, file writes in the middle, Graphify's hook-in (if any) last.
-
 
 *Phase 1 — Decide (read + explore + gather consent; change nothing yet):*
 <!--target:claude-->
@@ -261,7 +254,7 @@ Same five-phase shape — decisions first, file writes in the middle, Graphify's
 4. Identify gaps — missing subagents, outdated rules, incomplete `AGENTS.md` sections
 <!--/target-->
 5. **Graphify offer / freshness — decision only.** Follow `{{INSTALL_PATH}}/slashforge-graph.md`: skip silently if under the 70% language-fit threshold. Otherwise the guide branches automatically — **Branch A** (CLI not on `PATH`) offers full install; **Branch B** (CLI on `PATH`, no graph in this repo) offers index-only; **Branch C** (CLI on `PATH`, graph exists) runs the freshness check and offers a re-index if stale. Present only the **Offer** half here and capture y/n. Branches A and B re-fire on every Update run for users who declined previously.
-6. Ask the user any remaining clarifying questions before making changes — including the release commands (deploy or `on merge`, health check, rollback, per environment) that `{{INSTALL_PATH}}/slashforge-spec-home.md` records under `## Release`. Propose any you can see in the repo (a `deploy` script, a Makefile target, a CI workflow); never run one, never invent one, never record a secret
+6. Ask the user any remaining clarifying questions before making changes
 
 *Phase 2 — Provision:*
 <!--target:claude-->
@@ -290,7 +283,7 @@ Same five-phase shape — decisions first, file writes in the middle, Graphify's
 *Phase 3 (all hosts) — spec home:* If `docs/slashforge/` does not yet exist,
 scaffold it per `{{INSTALL_PATH}}/slashforge-spec-home.md` (constitution,
 architecture, status, and empty `active/` and `archive/`). If it exists, refresh
-`architecture.md` (keeping its `## Release` and `## Release (<environment>)` commands and `## Design decisions` — add a missing `## Release` after asking) and `status.md` from the current exploration, leave a
+`architecture.md` (keeping its `## Design decisions`) and `status.md` from the current exploration, leave a
 user-authored `constitution.md` untouched, and never discard `active/` or
 `archive/` contents.
 

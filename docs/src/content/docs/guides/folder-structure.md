@@ -115,10 +115,9 @@ your-repo/
 ├─ .slashforge/                  # gitignore: this machine only
 │  ├─ run_<id>.ckpt.json         # checkpoint for /slashforge-resume
 │  ├─ latest_investigation.json  # hand-off to /slashforge-fix
-│  ├─ latest_release.json        # outcome of the last release
 │  └─ npm-audit.json             # dependency audit during review
 └─ graphify-out/                 # if you use Graphify
 ```
 
-A named environment adds `latest_release.<environment>.json`. SlashForge does not edit your
+SlashForge does not edit your
 `.gitignore`, so add `.slashforge/` yourself.

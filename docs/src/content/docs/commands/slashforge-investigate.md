@@ -56,14 +56,10 @@ report. The file is the report; the transcript gets the gist.
 ## Production signals
 
 It also starts from something that already happened in production. Give it an **alert**, a
-**log excerpt** or a **GitHub issue** (a number or URL, fetched with `gh`), or type
-`/slashforge-investigate release` after a failed [`/slashforge-release`](/slashforge/commands/slashforge-release)
-and it starts from the logs that release captured in `.slashforge/latest_release.json`. For a named environment, add its name:
-`/slashforge-investigate release staging`.
+**log excerpt** or a **GitHub issue** (a number or URL, fetched with `gh`).
 
 ```
 /slashforge-investigate #214
-/slashforge-investigate release
 ```
 
 The report and the hand-off contract then also record:
