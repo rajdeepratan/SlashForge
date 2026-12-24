@@ -4,10 +4,11 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
-- **release-version**: `/slashforge-release` creates a version and tag; deploying is dropped for now. See `active/release-version/`.
 
 ## Recently archived
 
+- **release-version** — `/slashforge-release` creates a version and tag; the deploy flow is gone. Merged
+  2026-12-23 (PR #141), not yet released. See `archive/release-version/`.
 - **saved-proof** — each archived change records what proved every success criterion (R3). Merged
   2026-12-23 (PR #139), not yet released. See `archive/saved-proof/`.
 - **risky-changes-full-path** — risky changes always take the full path (R5). Merged 2026-12-23 (PR #137),
