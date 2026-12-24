@@ -4,6 +4,7 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
+- **review-rules**: a review finding repeated across changes proposes a rule (R8). See `active/review-rules/`.
 
 ## Recently archived
 
