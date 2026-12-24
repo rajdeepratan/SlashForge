@@ -29,8 +29,8 @@ proposes "Set a timeout and handle errors on every network call."
   existing rules.
 
 ## Success criteria
-- [ ] The guides record findings during a run and list them in `summary.md`.
-- [ ] A kind seen in two changes produces a proposal; nothing is written without a `yes`.
-- [ ] A declined rule is recorded and not proposed again.
-- [ ] A live run in a practice project proposes a rule from a repeated finding.
-- [ ] The docs site, README and CHANGELOG describe it.
+- [x] The guides record findings during a run and list them in `summary.md`.
+- [x] A kind seen in two changes produces a proposal; nothing is written without a `yes`.
+- [x] A declined rule is recorded and not proposed again.
+- [x] A live run in a practice project proposes a rule from a repeated finding.
+- [x] The docs site, README and CHANGELOG describe it.

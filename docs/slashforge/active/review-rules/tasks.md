@@ -26,6 +26,6 @@ test('a review finding repeated across changes proposes a rule behind a yes', ()
 - [x] Docs page, README, CHANGELOG; docs build and the five checks pass; commit
 
 ## Task 3: verify
-- [ ] Code review and security pass
-- [ ] Live run proposes a rule from a repeated finding
-- [ ] Save `proof.md`
+- [x] Code review and security pass
+- [x] Live run proposes a rule from a repeated finding
+- [x] Save `proof.md`
