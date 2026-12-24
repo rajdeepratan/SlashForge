@@ -35,6 +35,6 @@ Consumes: the `Dependencies:` result lines
 - [x] README, CHANGELOG, docs pages; docs build and the five checks pass; commit
 
 ## Task 4: verify
-- [ ] Code review and security pass
-- [ ] Live run: a `requirements.txt` change with `pip-audit` absent reports "not scanned"
-- [ ] Save `proof.md`
+- [x] Code review and security pass
+- [x] Live run: a `requirements.txt` change with `pip-audit` absent reports "not scanned"
+- [x] Save `proof.md`

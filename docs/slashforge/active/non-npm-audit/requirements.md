@@ -37,9 +37,9 @@ Example, a Python change to `requirements.txt` with no `pip-audit` installed:
 - No version bump or release.
 
 ## Success criteria
-- [ ] The security guide lists the covered files and commands, and sends every other dependency file to "not scanned".
-- [ ] A `pnpm-lock.yaml` change triggers the JavaScript audit.
-- [ ] The guide says never to install a tool, and that a failed run is not a pass.
-- [ ] "Not scanned" and accepted findings reach the PR body and the PR review.
-- [ ] A live run that changes `requirements.txt` with `pip-audit` absent reports "not scanned".
-- [ ] The docs site, README and CHANGELOG describe it.
+- [x] The security guide lists the covered files and commands, and sends every other dependency file to "not scanned".
+- [x] A `pnpm-lock.yaml` change triggers the JavaScript audit.
+- [x] The guide says never to install a tool, and that a failed run is not a pass.
+- [x] "Not scanned" and accepted findings reach the PR body and the PR review.
+- [x] A live run that changes `requirements.txt` with `pip-audit` absent reports "not scanned".
+- [x] The docs site, README and CHANGELOG describe it.
