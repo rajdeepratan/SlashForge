@@ -6,8 +6,7 @@ description: The persistent Markdown spec home every repo gets — constitution,
 # The SlashForge Spec Home
 
 Every repo SlashForge manages keeps its living specs as Markdown under
-`docs/slashforge/`. This is the source of truth the workflow reads and writes —
-not the dated HTML reports, which are point-in-time artefacts. Specs are
+`docs/slashforge/`. This is the source of truth the workflow reads and writes. Specs are
 Markdown on purpose: they must diff cleanly, grep, and review in a pull request.
 
 ```
@@ -20,9 +19,11 @@ docs/slashforge/
 │     ├─ requirements.md     # WHAT & WHY (product scope)
 │     ├─ plan.md             # HOW (files changed, schemas, approach)
 │     ├─ tasks.md            # sequential checklist, - [ ] / - [x]
-│     └─ proof.md            # what proved each success criterion, and the PR
-└─ archive/                 # completed changes, moved here unchanged on merge
-   └─ <change-slug>/
+│     ├─ proof.md            # what proved each success criterion, and the PR
+│     └─ investigation.md    # from /slashforge-investigate
+├─ archive/                 # completed changes, moved here on merge
+│  └─ <change-slug>/         # the same files, plus summary.md
+└─ reviews/                 # from /slashforge-review-pr
 ```
 
 The change slug is a short kebab name chosen at intake (e.g. `oauth-login`). If
@@ -113,6 +114,16 @@ document, not a record written once.
 - **<change-slug>** (<merge date>) — <decision>. Why: <reason>.
 ```
 
+### `status.md` — the index
+
+```markdown
+## Active
+- **<change-slug>**: one line on what it does.
+
+## Recently archived
+- **<change-slug>**: one line. Merged <date> (PR #<n>). See `archive/<change-slug>/`.
+```
+
 ## The lifecycle
 
 The phases of `/slashforge-code` are the lifecycle; there are no separate
@@ -121,12 +132,12 @@ commands.
 | Stage | Phase | What happens |
 |---|---|---|
 | Propose  | 1 (brainstorm) | write `active/<change>/requirements.md` |
-| Plan     | 2 (plan)       | write `active/<change>/plan.md` + `tasks.md` |
+| Plan     | 2 (plan)       | write `active/<change>/plan.md` + `tasks.md`; list the change under Active in `status.md` |
+| Design   | 2–3 (plan + gate) | the plan's `## Design` is approved with the plan (full runs only) |
 | Apply    | 5 (implement)  | work `tasks.md`, flipping `- [ ]` to `- [x]` |
 | Converge | 6 (verify)     | check every success criterion in `requirements.md`; all task boxes ticked; write `proof.md` |
 | Review   | 7 (review)     | change matches `requirements.md` and honours `constitution.md` |
-| Design   | 2–3 (plan + gate) | the plan's `## Design` is approved with the plan (full runs only) |
-| Archive  | 10 (post-merge)| copy the Design's lasting decisions into `architecture.md`; write `summary.md`; move `active/<change>/` → `archive/<change>/`; update `status.md` |
+| Archive  | 10 (post-merge)| copy the Design's lasting decisions into `architecture.md`; write `summary.md` (and ask about a repeated review finding); move `active/<change>/` → `archive/<change>/`; update `status.md` |
 
 **Archiving decisions.** Before the move, copy each *lasting* decision from the plan's `## Design`
 into `architecture.md` under `## Design decisions`, one entry per decision:

@@ -404,3 +404,10 @@ test('PR comments are captured at Phase 9 and on resume', () => {
   const resume = fs.readFileSync(path.join(TEMPLATES, 'slashforge-workflow-resume.md'), 'utf8');
   assert.match(resume.slice(resume.indexOf('## Feedback re-entry')), /review_findings/);
 });
+
+test('the spec home describes status.md and no retired HTML reports', () => {
+  const home = fs.readFileSync(path.join(TEMPLATES, 'slashforge-spec-home.md'), 'utf8');
+  assert.doesNotMatch(home, /HTML reports/);
+  assert.match(home, /## Active[\s\S]*## Recently archived/);
+  assert.match(home, /list the change under Active in `status\.md`/);
+});
