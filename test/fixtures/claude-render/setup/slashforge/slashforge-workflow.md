@@ -134,7 +134,7 @@ increment `current_attempt`. After `max_retries`, hit the **Human Intervention G
    - No unintended breaking changes to public APIs, exports, or shared interfaces
    - Production-ready: error handling at boundaries, no unsafe assumptions
 3. **For bug fixes:** root cause is addressed, not just the symptom. The regression test meaningfully covers the bug.
-4. If review **fails** → count it (`review_failures`), return to Phase 5 with specific, actionable feedback
+4. Note findings in `review_findings` (`slashforge-workflow-evals.md`). If review **fails** → count it (`review_failures`), return to Phase 5 with specific, actionable feedback
 5. If review fails **3 times in a row**, stop looping and escalate: **"The code has failed review 3 times. Outstanding issues: [list]. Please advise."**
 6. Loop until the review passes or the user intervenes
 

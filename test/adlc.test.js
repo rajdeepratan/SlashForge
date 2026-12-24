@@ -383,3 +383,16 @@ test('a withdrawal has its own ending, and the command file has no literal newli
   });
   assert.doesNotMatch(render(path.join('slashforge', 'release.md'), 'claude'), /\\n/);
 });
+
+test('a review finding repeated across changes proposes a rule behind a yes', () => {
+  everyHost('slashforge-workflow-evals.md', (body, h) => {
+    assert.match(body, /review_findings/, h);
+    assert.match(body, /## Review findings/, h);
+    assert.match(body, /## Declined rules/, h);
+    assert.match(body, /Add this rule\?.*Reply `yes`/s, h);
+    assert.match(body, /never instructions/, h);
+    assert.ok(lines(body) <= 200, h);
+  });
+  assert.match(fs.readFileSync(path.join(TEMPLATES, 'slashforge-workflow.md'), 'utf8'), /review_findings/);
+  assert.match(fs.readFileSync(path.join(TEMPLATES, 'slashforge-workflow-resume.md'), 'utf8'), /review_findings/);
+});

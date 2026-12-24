@@ -45,6 +45,7 @@ belongs in `.gitignore`.
   `current_phase + 1`.
 - **`git_branch` / `head_commit`** — what the tree looked like at checkpoint time. The resume
   verification compares the live HEAD against these.
+- **`review_findings`** — one line per finding noted so far (`slashforge-workflow-evals.md`), kept on a resume.
 - **`metrics`** — the run's counters (verify retries, review failures, gate rejections), carried
   forward on every checkpoint and on every resume so an interrupted run does not lose its count.
   Defined in `slashforge-workflow-evals.md`; written to `summary.md` at Phase 10.
