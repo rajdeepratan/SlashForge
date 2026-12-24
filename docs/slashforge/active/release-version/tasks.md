@@ -6,5 +6,5 @@
 - [x] Regenerate the pinned Claude render.
 - [x] README, docs site, CHANGELOG.
 - [x] Verify
-- [ ] Review
-- [ ] Live test
+- [x] Review
+- [x] Live test
