@@ -4,7 +4,7 @@
 Files: modify `templates/slashforge-workflow-security.md`, `test/spec-features.test.js`
 Produces: the `Dependencies:` result lines named in the plan's Design
 
-- [ ] Add this test and see it fail:
+- [x] Add this test and see it fail:
 
 ```js
 test('every changed dependency file gets a result or "not scanned"', () => {
@@ -21,15 +21,15 @@ test('every changed dependency file gets a result or "not scanned"', () => {
 });
 ```
 
-- [ ] Rewrite Track A with the plan's table and rules; add acceptance to the gate
-- [ ] `npm test` passes; commit
+- [x] Rewrite Track A with the plan's table and rules; add acceptance to the gate
+- [x] `npm test` passes; commit
 
 ## Task 2: point the flows at it
 Files: the workflow, review-pr, request-review and review-pr command files; the fixture
 Consumes: the `Dependencies:` result lines
 
-- [ ] Replace the npm-only wording; `grep -rn "npm audit" templates` shows it only in the security guide
-- [ ] Regenerate the fixture; `npm test` passes; commit
+- [x] Replace the npm-only wording; `grep -rn "npm audit" templates` shows it only in the security guide
+- [x] Regenerate the fixture; `npm test` passes; commit
 
 ## Task 3: docs
 - [ ] README, CHANGELOG, docs pages; docs build and the five checks pass; commit

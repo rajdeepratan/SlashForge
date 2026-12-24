@@ -187,7 +187,7 @@ increment `current_attempt`. After `max_retries`, hit the **Human Intervention G
 ### Security audit (dual-track, blocking)
 
 Before Phase 7 can pass, run the dual-track security audit in **`slashforge-workflow-security.md`** —
-Track A (`npm audit --json` on a dependency-file diff; High/Critical blocks) and Track B (a rigid
+Track A (audit each changed dependency file, or report it "not scanned") and Track B (a rigid
 AppSec OWASP pass on source diffs). **Any `category: security`, `severity: blocking` finding halts
 Phase 7 so Phase 8 does not run** — fix it in Phase 5 and re-run the audit; never deferred to a follow-up.
 

@@ -66,7 +66,7 @@ only writes are to GitHub, and only after the user approves the exact text at th
 <!--target:neutral-->
 - **R3 — Review against *this* repo:** the entry file, the repo's rule files, surrounding conventions, then the Phase 7 checklist from `slashforge-workflow.md`
 <!--/target-->
-- **R3b — Security audit (dual-track):** `npm audit --json` on a dependency-file diff (High/Critical = blocking) + a rigid AppSec OWASP pass on source diffs. Blocking security findings get their own `SECURITY FINDINGS` header
+- **R3b — Security audit (dual-track):** each changed dependency file is audited on a copy, or reported "not scanned" + a rigid AppSec OWASP pass on source diffs. Blocking security findings get their own `SECURITY FINDINGS` header
 - **R4 — Write the review document:** `docs/slashforge/reviews/pr-<N>-<title-slug>.md`, plain Markdown — blocking security findings go under a `SECURITY FINDINGS` header
 - **R5 — The gate:** show the exact GitHub text, then ask `approve` · `comment` · `request-changes` · `edit` · `cancel`
 - **R6 — Post it:** one review through the reviews API, prose never touching JSON syntax

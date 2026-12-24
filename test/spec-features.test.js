@@ -338,3 +338,16 @@ test('every new workflow companion is registered in GUIDE_FILES', () => {
     assert.ok(fs.existsSync(path.join(TEMPLATES_DIR, g)), `${g} template must exist`);
   }
 });
+
+test('every changed dependency file gets a result or "not scanned"', () => {
+  const body = read('slashforge-workflow-security.md');
+  for (const f of ['pnpm-lock.yaml', 'npm-shrinkwrap.json', 'requirements', 'Cargo.lock', 'go.mod', 'Gemfile.lock']) {
+    assert.ok(body.includes(f), f);
+  }
+  assert.match(body, /Any other dependency file.*not scanned/s);
+  assert.match(body, /Never install/);
+  assert.match(body, /failed run is never a pass/);
+  assert.match(body, /pip-audit --no-deps --disable-pip/);
+  assert.match(body, /empty temporary folder/);
+  assert.match(body, /PR body/);
+});
