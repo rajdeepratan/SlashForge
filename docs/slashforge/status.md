@@ -4,10 +4,12 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
-- **review-rules**: a review finding repeated across changes proposes a rule (R8). See `active/review-rules/`.
+- none
 
 ## Recently archived
 
+- **review-rules** — a repeated review finding proposes a project rule (R8). Merged
+  2026-12-23 (PR #149), not yet released. See `archive/review-rules/`.
 - **release-withdraw** — `/slashforge-release withdraw <version>` records a pulled release. Merged
   2026-12-23 (PR #147), not yet released. See `archive/release-withdraw/`.
 - **non-npm-audit** — every changed dependency file is passed, blocked or "not scanned". Merged
