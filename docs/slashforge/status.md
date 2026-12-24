@@ -9,25 +9,25 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 ## Recently archived
 
 - **review-rules** — a repeated review finding proposes a project rule (R8). Merged
-  2026-12-23 (PR #149), not yet released. See `archive/review-rules/`.
+  2026-12-23 (PR #149), released in 5.4.0. See `archive/review-rules/`.
 - **release-withdraw** — `/slashforge-release withdraw <version>` records a pulled release. Merged
-  2026-12-23 (PR #147), not yet released. See `archive/release-withdraw/`.
+  2026-12-23 (PR #147), released in 5.4.0. See `archive/release-withdraw/`.
 - **non-npm-audit** — every changed dependency file is passed, blocked or "not scanned". Merged
-  2026-12-23 (PR #145), not yet released. See `archive/non-npm-audit/`.
+  2026-12-23 (PR #145), released in 5.4.0. See `archive/non-npm-audit/`.
 - **enforced-gates** — opt-in hook so nothing is pushed, posted or released without a yes. Merged
-  2026-12-23 (PR #143), not yet released. See `archive/enforced-gates/`.
+  2026-12-23 (PR #143), released in 5.4.0. See `archive/enforced-gates/`.
 - **release-version** — `/slashforge-release` creates a version and tag; the deploy flow is gone. Merged
-  2026-12-23 (PR #141), not yet released. See `archive/release-version/`.
+  2026-12-23 (PR #141), released in 5.4.0. See `archive/release-version/`.
 - **saved-proof** — each archived change records what proved every success criterion (R3). Merged
-  2026-12-23 (PR #139), not yet released. See `archive/saved-proof/`.
+  2026-12-23 (PR #139), released in 5.4.0. See `archive/saved-proof/`.
 - **risky-changes-full-path** — risky changes always take the full path (R5). Merged 2026-12-23 (PR #137),
-  not yet released. See `archive/risky-changes-full-path/`.
+  released in 5.4.0. See `archive/risky-changes-full-path/`.
 - **adlc-gap-closure** — design record, `/slashforge-release`, maintain loop, run metrics and the
-  untrusted-input rule. Merged 2026-12-23 (PR #129), not yet released. See `archive/adlc-gap-closure/`.
+  untrusted-input rule. Merged 2026-12-23 (PR #129), released in 5.4.0. See `archive/adlc-gap-closure/`.
 - **command-self-start** — the model cannot start fix, refactor, review-pr or release on Claude Code
-  (#105). Merged 2026-12-23 (PR #129), not yet released. See `archive/command-self-start/`.
+  (#105). Merged 2026-12-23 (PR #129), released in 5.4.0. See `archive/command-self-start/`.
 - **docs-how-it-works** — "How it works" and "Folder structure" pages and stale-docs fixes. Merged
-  2026-12-23 (PR #129). See `archive/docs-how-it-works/`.
+  2026-12-23 (PR #129), released in 5.4.0. See `archive/docs-how-it-works/`.
 - **docs-ux-polish** — closed the actionable findings from the 2026-10-13 docs-site
   UX audit: removed em-/en-dashes from the home page title, meta description, and
   marketing copy (token-cost ranges now read "N to M"); raised the mobile header
