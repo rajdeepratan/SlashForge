@@ -51,6 +51,8 @@ And, whichever agent you use, these are the same:
 | `<repo>/.slashforge/latest_investigation.json` | On `/slashforge-investigate` and a failing `/slashforge-test`: the hand-off to `/slashforge-fix` |
 | `<repo>/.slashforge/npm-audit.json` | During review, when a dependency file changed |
 | `<repo>/graphify-out/` | Only if you accept Graphify |
+| `<repo>/` your agent's hooks folder | Only if you turn on the gate hook in setup: `slashforge-gate.cjs` and its hook config |
+| `<repo>/` your agent's rule files | When a review mistake repeats and you answer `yes` to the proposed rule |
 
 Nothing is written outside those paths. Every generated file carries a
 `generated_by` marker; remove or edit it and that file is treated as yours
@@ -63,6 +65,9 @@ Inside the workflow it runs **your own project commands** — lint, tests, build
 and git operations for the branch and PR phases. It uses the tooling already
 configured in your repo. It does not install a test runner, a linter, or a
 formatter of its own.
+
+During review it also runs your ecosystem's own audit tool on changed dependency files, such as
+`npm audit` or `cargo audit`. A tool you do not have is reported as not scanned, never installed.
 
 No SlashForge command deploys. `/slashforge-release` changes your version file and changelog and
 creates a tag, each only after an explicit `yes`. In some repositories that push publishes or deploys

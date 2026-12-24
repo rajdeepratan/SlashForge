@@ -68,7 +68,7 @@ without your answer:
 | 4 | **Branch** | You choose the branch strategy |
 | 5 | Implement | TDD, systematic debugging, or subagent-driven as appropriate |
 | 6 | Verify | Lint, tests, build, and convergence against the spec |
-| 7 | Review | `code-reviewer` agent pass |
+| 7 | Review | `code-reviewer` agent pass and [dependency audit](#dependency-audit) |
 | 8 | **Push + PR** | You confirm target and reviewers; a diverged base is integrated with a merge (not rebase), stopping on conflict |
 | 9 | PR feedback | Handles reviewer comments — re-enterable later via `/slashforge-resume`, which ingests PR request-changes |
 | 10 | **Cleanup** | You approve branch deletion; the change is archived |
@@ -86,7 +86,7 @@ throwaway report:
 | 3 Confirm | you approve the plan **and its Design**; no Phase 4 without it |
 | 5 Implement | ticks each `- [ ]` in `tasks.md` as it lands |
 | 6 Verify | converges — every success criterion met, every box ticked; writes `active/<change>/proof.md` |
-| 10 Cleanup | copies the Design's lasting decisions into `architecture.md`, writes `summary.md` (run metrics), then moves `active/<change>/` to `archive/<change>/` on merge |
+| 10 Cleanup | copies the Design's lasting decisions into `architecture.md`, writes `summary.md` (run metrics and review findings), asks about a [repeated finding](#rules-learned-from-reviews), then moves `active/<change>/` to `archive/<change>/` on merge |
 
 ### The Design section
 

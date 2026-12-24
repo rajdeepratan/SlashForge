@@ -56,6 +56,7 @@ your-repo/
 │  ├─ skills/          # how to do repo-specific tasks
 │  ├─ agents/          # specialist agents
 │  ├─ commands/        # repo-specific commands
+│  ├─ hooks/           # gate hook, if you turn it on
 │  └─ settings.json    # hooks
 └─ docs/slashforge/
    ├─ constitution.md  # rules that never bend

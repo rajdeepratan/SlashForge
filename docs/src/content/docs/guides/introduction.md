@@ -121,7 +121,9 @@ stop and wait for you: plan confirmation, branch decision, PR target, and
 post-merge cleanup. A full plan carries a **Design** section — the options weighed, the choice
 and why — that you approve at the plan gate; on merge the lasting decisions are copied into
 `architecture.md`. Each run also records its verify retries, review failures and gate rejections
-in `archive/<change>/summary.md`.
+in `archive/<change>/summary.md`. It saves the proof for each success criterion, audits changed
+dependency files, and when a review mistake repeats, asks whether to add a rule. A risky change (sign-in,
+payments, secrets and the like) always runs in full.
 
 Pass `-quick` for lean mode on small changes — it skips brainstorming, uses a
 two-section plan, and swaps the agent code review for an inline checklist.
