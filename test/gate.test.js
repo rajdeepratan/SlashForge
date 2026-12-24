@@ -1,5 +1,5 @@
 'use strict';
-// R4: the opt-in hook that asks or blocks before push, PR, review posting, deploy and rollback.
+// R4: the opt-in hook that asks or blocks before push, PR, review posting and GitHub releases.
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -10,16 +10,12 @@ const { spawnSync } = require('node:child_process');
 const SRC = path.join(__dirname, '..', 'templates', 'slashforge-gate.cjs');
 
 // The script runs from a copy inside the repo it guards, in an ESM package, as setup installs it.
-function repo(release) {
+function repo() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sf gate '));
   fs.writeFileSync(path.join(root, 'package.json'), '{"type":"module"}');
   fs.mkdirSync(path.join(root, '.claude', 'hooks'), { recursive: true });
   const script = path.join(root, '.claude', 'hooks', 'slashforge-gate.cjs');
   fs.copyFileSync(SRC, script);
-  if (release) {
-    fs.mkdirSync(path.join(root, 'docs', 'slashforge'), { recursive: true });
-    fs.writeFileSync(path.join(root, 'docs', 'slashforge', 'architecture.md'), release);
-  }
   return { root, script };
 }
 function run(r, host, command, raw) {
@@ -36,6 +32,8 @@ function decision(r, host, command) {
 }
 
 const GUARDED = [
+  'gh release create v1.2.0 --generate-notes', 'gh release new v1', 'gh -R o/r release create v1',
+  'gh api repos/o/r/releases -f tag_name=v1', 'git push origin v1.1.0',
   'git push', 'git push -u origin feat/x', 'cd app && git push', 'git status; git push',
   'git -C ../x push', 'git -c a=b push', 'git --no-pager push', 'FOO=1 git push', '/usr/bin/git push',
   'true\ngit push', 'echo hi | git push', 'echo "$(git push)"', 'echo `git push`', '(git push)',
@@ -51,6 +49,8 @@ const GUARDED = [
   'gh api graphql -F query=@q.graphql',
 ];
 const FREE = [
+  'gh release view v1', 'gh release list', 'gh api repos/o/r/releases/latest', 'git tag -a v1 -m v1',
+  'npm run deploy',
   'git status', 'git stash push', 'git commit -m "fix git push"', 'echo "git push"', "echo 'git push'",
   'grep -r "gh pr create" .', 'git log --grep=push', 'git config push.default simple', 'ls # git push',
   'cat <<EOF > a.md\ngit push\nEOF', 'gh pr view 3', 'gh pr list', 'gh pr diff 3', 'gh pr checks 3',
@@ -75,46 +75,13 @@ test('other commands are left alone', () => {
   }
 });
 
-const RELEASE = `# Arch
-
-## Release
-| Step | Command |
-|---|---|
-| Deploy | \`npm run build && npm run deploy\` |
-| Health check | \`curl -f https://x/health\` |
-| Rollback | none |
-
-## Release (staging)
-| Step | Command |
-|---|---|
-| Deploy | on merge |
-| Rollback | \`./ops/rollback.sh staging\` |
-
-## Design decisions
-| Deploy | \`npm test\` |
-`;
-
-test('deploy and rollback match the whole recorded line in the release sections', () => {
-  const r = repo(RELEASE);
-  for (const c of ['npm run build && npm run deploy', 'cd x && npm run build && npm run deploy -- --force',
-    'bash -c "npm run build && npm run deploy"', './ops/rollback.sh staging', 'FOO=1 ./ops/rollback.sh staging']) {
-    assert.strictEqual(decision(r, 'claude', c), 'ask', c);
-  }
-  for (const c of ['npm run deploy', 'npm run build', 'npm run deploy && npm run build', './ops/rollback.sh prod',
-    'echo "npm run build && npm run deploy"', 'curl -f https://x/health', 'npm test', 'none']) {
-    assert.strictEqual(decision(r, 'claude', c), null, c);
-  }
-});
-
-test('unreadable input, an unknown host or a broken release file blocks', () => {
+test('unreadable input or an unknown host blocks', () => {
   const r = repo();
   for (const [host, raw] of [['claude', 'not json'], ['claude', '{}'], ['cursor', ''], ['nope', '{"command":"ls"}']]) {
     const p = run(r, host, '', raw);
     assert.strictEqual(p.status, 2, `${host} ${raw}`);
     assert.match(p.stderr, /SlashForge/);
   }
-  fs.mkdirSync(path.join(r.root, 'docs', 'slashforge', 'architecture.md'), { recursive: true });
-  assert.strictEqual(run(r, 'claude', 'ls').status, 2);
 });
 
 test('a Monitor watching a socket has no command and is left alone', () => {
@@ -169,34 +136,6 @@ test('less common but plausible forms are caught', () => {
 
 test('a command that never closes a quote is blocked, not waved through', () => {
   assert.strictEqual(run(repo(), 'claude', 'echo "abc && git push').status, 2);
-});
-
-const rec = (cmd) => repo(`## Release\n| Step | Command |\n|---|---|\n| Deploy | ${cmd} |\n| Rollback | N/A |\n`);
-function matches(cell, yes, no) {
-  const r = rec(cell);
-  for (const c of yes) assert.strictEqual(decision(r, 'claude', c), 'ask', `${cell} should guard: ${c}`);
-  for (const c of no) assert.strictEqual(decision(r, 'claude', c), null, `${cell} should not guard: ${c}`);
-}
-
-test('a recorded command is matched as written, without guessing', () => {
-  matches('`npm run deploy`', ['npm run deploy', 'npm run deploy -- --force'], ['npm run deploy:preview', 'npm run build']);
-  matches('`VERSION=$TAG ./ops/deploy.sh $(git rev-parse HEAD)`', ['VERSION=$TAG ./ops/deploy.sh $(git rev-parse HEAD)'],
-    ['git rev-parse HEAD', './ops/deploy.sh']);
-  matches('`make deploy \\| tee log`', ['make deploy | tee log'], ['tee log', 'make deploy']);
-  matches('`npm run deploy` (needs `docker`)', ['npm run deploy'], ['docker ps']);
-  matches('on merge (GitHub Actions)', [], ['on merge']);
-});
-
-test('a release step written in prose never blocks other commands', () => {
-  for (const cell of ["Promote in Vercel's dashboard", 'press the "Promote" button, 6" wide']) {
-    matches(cell, [], ['ls', 'git status']);
-  }
-});
-
-test('a recorded Windows path is matched under PowerShell', () => {
-  const r = rec('`.\\scripts\\deploy.ps1 -Env prod`');
-  const p = run(r, 'claude', '', JSON.stringify({ tool_name: 'PowerShell', tool_input: { command: '.\\scripts\\deploy.ps1 -Env prod' } }));
-  assert.match(p.stdout, /ask/);
 });
 
 test('PowerShell quoting and shell comments do not cause false blocks', () => {

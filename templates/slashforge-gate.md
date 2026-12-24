@@ -1,19 +1,19 @@
 ---
 name: SlashForge — Gate Hook
-description: The opt-in hook that asks or blocks before push, PR creation, review posting, deploy and rollback — what it guards and how /slashforge-setup wires it into a repo.
+description: The opt-in hook that asks or blocks before push, PR creation, review posting and GitHub releases — what it guards and how /slashforge-setup wires it into a repo.
 ---
 
 # The SlashForge Gate
 
 The workflow's gates are instructions. This hook is the lock behind them: it checks each shell command
-before it runs, so a skipped step, or text claiming the user agreed, cannot push or deploy on its own.
+before it runs, so a skipped step, or text claiming the user agreed, cannot push or publish on its own.
 
 | Guarded | Matched as |
 |---|---|
 | Push | `git push` |
 | PR creation | `gh pr create` |
 | Review posting | `gh pr review`, `gh pr comment`, a write through `gh api` to a pull request |
-| Deploy and rollback | the commands in the `## Release` sections of `docs/slashforge/architecture.md` |
+| GitHub release | `gh release create` |
 
 <!--target:claude-->
 The user gets a yes/no prompt, in auto mode too.
@@ -23,13 +23,12 @@ This host's hooks cannot reliably ask, so a guarded command is **blocked** and t
 Say this before they opt in.
 <!--/target-->
 
-Deploy and rollback are matched on the **whole recorded line**, as written: put one command in backticks per
-cell. A part of it run by hand is not caught, so record the deploy command by itself when that matters. It reads command text. It does not catch a push hidden in a script, an alias or another tool such as a
+It reads command text. It does not catch a push hidden in a script, an alias or another tool such as a
 connector, and it does not guard merging. Say so when you offer it.
 
 ## Offer it
 
-Ask once, in Phase 1: **"Add the SlashForge gate, so nothing is pushed, posted or deployed without your
+Ask once, in Phase 1: **"Add the SlashForge gate, so nothing is pushed, posted or released without your
 yes?"** Off unless they say yes. On no, change no hook config.
 
 ## Wire it (on yes)

@@ -42,7 +42,7 @@ This is what `/slashforge-code` does. At the four steps marked **You decide** it
 <ol class="flow">
 <li><strong>Start</strong><span><code><span data-cmd="setup">/slashforge-setup</span></code>, once per repo.</span></li>
 <li><strong>Change</strong><span><code><span data-cmd="code">/slashforge-code</span></code> takes an idea to a merged PR.</span></li>
-<li><strong>Release</strong><span><code><span data-cmd="release">/slashforge-release</span></code> runs your own deploy commands.</span></li>
+<li><strong>Release</strong><span><code><span data-cmd="release">/slashforge-release</span></code> creates the version and tag.</span></li>
 <li><strong>Something broke</strong><span><code><span data-cmd="investigate">/slashforge-investigate</span></code> finds the cause without changing code.</span></li>
 <li><strong>Fix it</strong><span><code><span data-cmd="fix">/slashforge-fix</span></code> writes a failing test, then the fix. Then release again.</span></li>
 </ol>
@@ -59,4 +59,4 @@ This is what `/slashforge-code` does. At the four steps marked **You decide** it
 | Review a pull request | [`/slashforge-review-pr`](/slashforge/commands/slashforge-review-pr) |
 | Add tests to existing code | [`/slashforge-test`](/slashforge/commands/slashforge-test) |
 | Restructure code without changing behaviour | [`/slashforge-refactor`](/slashforge/commands/slashforge-refactor) |
-| Release what is on your base branch | [`/slashforge-release`](/slashforge/commands/slashforge-release) |
+| Create a version and tag | [`/slashforge-release`](/slashforge/commands/slashforge-release) |

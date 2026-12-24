@@ -45,7 +45,6 @@ And, whichever agent you use, these are the same:
 | `~/.agents/setup/slashforge/meta.json` | On install — the record of what was installed, which `status`, the update prompt and `uninstall` read |
 | `<repo>/` your agent's own dir | Only with `npx slashforge --project` — the same files as above, vendored into the repo so teammates get them from git |
 | `<repo>/docs/slashforge/active/<issue-slug>/` | On `/slashforge-investigate` — the findings report |
-| `<repo>/.slashforge/latest_release.json` (and `latest_release.<environment>.json`) | On `/slashforge-release` — the outcome of the last release and the tail of its command output (token-shaped strings redacted). Machine-local; gitignore it |
 | `<repo>/docs/slashforge/` | On `/slashforge-setup` and `/slashforge-code` — the Markdown spec home: `constitution.md`, `architecture.md`, `status.md`, and `active/<change>/` (`requirements.md`, `plan.md`, `tasks.md`), moved to `archive/` on merge |
 | `<repo>/docs/slashforge/reviews/` | On `/slashforge-review-pr`: the review document |
 | `<repo>/.slashforge/run_<id>.ckpt.json` | After each phase of a run, so `/slashforge-resume` can continue it |
@@ -65,10 +64,9 @@ and git operations for the branch and PR phases. It uses the tooling already
 configured in your repo. It does not install a test runner, a linter, or a
 formatter of its own.
 
-The one command that runs something you did not already run is `/slashforge-release`: it runs the
-deploy, health-check and rollback commands you recorded under `## Release` in `architecture.md`,
-verbatim, and only after an explicit `yes` to each. It never starts on its own and never runs a
-command that is not recorded.
+No SlashForge command deploys. `/slashforge-release` changes your version file and changelog and
+creates a tag, each only after an explicit `yes`. In some repositories that push publishes or deploys
+by itself; the command says so before you answer.
 
 ## Text from outside
 
@@ -80,7 +78,7 @@ model, not a technical block, so read what your agent proposes to run.
 ## A lock on the gates
 
 The workflow's gates are instructions. If you want push, PR creation, review
-posting, deploy and rollback enforced, turn on the
+posting and GitHub releases enforced, turn on the
 [gate hook](/slashforge/commands/slashforge-setup#the-gate-hook) in setup. It is
 opt-in, and it has limits listed there.
 
@@ -93,7 +91,7 @@ opt-in, and it has limits listed there.
 | **Auto-install** | [Graphify](/slashforge/guides/graphify) is a one-time offer during setup. You see the exact shell command before anything runs |
 | **Force-push** | Not at any phase |
 | **Merge for you** | Phase 8 opens the PR. Merging is yours |
-| **Deploy or roll back unasked** | `/slashforge-release` runs only your own recorded commands, each behind its own explicit `yes`. A `yes` to the deploy is not a `yes` to the rollback |
+| **Deploy** | No command deploys. `/slashforge-release` tags only after its own explicit `yes` |
 | **Post a review unasked** | `/slashforge-review-pr` shows the exact text first and never picks approve vs request-changes for you |
 | **Delete a branch silently** | Phase 10 asks before cleanup |
 | **Touch code in `investigate`** | No branch, no commits, no edits — the constraint is the feature |

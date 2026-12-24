@@ -335,7 +335,7 @@ Keep hook scripts in `.codex/hooks/` and reference them from the git root (`$(gi
 
 ## Setting Up Hooks in a Repo
 
-To stop a push, PR, review, deploy or rollback without a yes, use the ready-made gate: `slashforge-gate.md`.
+To stop a push, PR, review or GitHub release without a yes, use the ready-made gate: `slashforge-gate.md`.
 
 1. Ask the team what should happen *automatically* vs what should be agent-guided behavior
 <!--target:claude-->

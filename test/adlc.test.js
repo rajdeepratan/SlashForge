@@ -57,21 +57,39 @@ test('/slashforge-release is a registered command, and its guide is registered',
   assert.ok(GUIDE_FILES.includes('slashforge-workflow-evals.md'));
 });
 
-test('the release flow gates both deploy and rollback behind an explicit yes, on every host', () => {
+test('release creates a version and tag behind two explicit yeses, on every host', () => {
   everyHost('slashforge-workflow-release.md', (body, h) => {
-    assert.match(body, /Release `<label>`.*by running `<deploy command>`\?\s*Reply `yes`/s, `${h}: deploy gate`);
-    assert.match(body, /Roll back by running\s+`<rollback command>`\? Reply `yes`/, `${h}: rollback gate`);
-    assert.match(body, /gates \*\*again\*\*/, `${h}: a failed health check gates again`);
-    assert.match(body, /never a deploy tool|not a deploy tool/i, `${h}: not a deploy tool`);
-    assert.match(body, /verbatim/, `${h}: runs recorded commands verbatim`);
+    const section = (n) => body.slice(body.indexOf(`## R${n} —`), body.indexOf(`## R${n + 1} —`));
+    assert.match(section(2), /Release `<tag>`.*Reply `yes`.*what that `yes` pushes.*Not yes → stop/s, `${h}: version gate`);
+    assert.match(section(5), /Reply `yes` to run them.*Not yes → stop/s, `${h}: tag gate`);
+    const r1 = section(1);
+    assert.ok(r1.indexOf('What happens by itself') < r1.indexOf('go to R4'), `${h}: resume must not skip the warning`);
+    assert.match(r1, /never the nearest tag of any kind/, `${h}: monorepo tags`);
+    assert.match(r1, /A release is still open.*A version but no tags/s, `${h}: re-run states`);
+    assert.match(section(4), /version \*\*field\*\* became.*Never search for the number as text/s, `${h}: tags the release commit`);
+    assert.doesNotMatch(section(4), /-S'/, `${h}: a text search also matches a dependency's version`);
+    assert.match(r1, /higher than the one on the base branch/, `${h}: a squash-merged leftover branch must not block`);
+    assert.match(body, /git tag -a <tag> <sha>.*git push origin <tag>.*Reply `yes`/s, `${h}: tag gate shows the commands`);
+    assert.match(body, /## R5 — Tag gate/, `${h}: tag gate section`);
+    assert.match(body, /pull request/i, `${h}: version change through a PR`);
+    assert.match(body, /run `\/slashforge-release` again/, `${h}: resumes after the merge`);
+    assert.match(body, /publishes or deploys/, `${h}: warns about automation`);
+    assert.match(body, /no version file.*tag only/is, `${h}: tag-only repos`);
     assert.ok(lines(body) <= 200, `${h}: release guide is ${lines(body)} lines`);
   });
   for (const h of HOSTS) {
     const cmd = render(path.join('slashforge', 'release.md'), h);
-    assert.match(cmd, /\*\*R2\*\*/);
-    assert.match(cmd, /\*\*R5\*\*/);
-    assert.match(cmd, /no\s+`--yes`/, `${h}: no flag answers a gate`);
+    assert.match(cmd, /creates? (the next |a )?version/i, `${h}: command says what it does`);
   }
+});
+
+test('release deploys nothing', () => {
+  for (const f of ['slashforge-workflow-release.md', path.join('slashforge', 'release.md')]) {
+    everyHost(f, (body, h) => {
+      assert.doesNotMatch(body, /## Release \(|latest_release|Rollback gate|Health check/, `${h}: ${f}`);
+    });
+  }
+  everyHost('slashforge-workflow-release.md', (body, h) => assert.match(body, /Deploys nothing and publishes nothing/, h));
 });
 
 test('the release command never auto-starts: model invocation is off on every host', () => {
@@ -87,13 +105,14 @@ test('the release command never auto-starts: model invocation is off on every ho
   assert.match(fs.readFileSync(path.join(a.skillsDir, 'slashforge-release', 'agents', 'openai.yaml'), 'utf8'), /allow_implicit_invocation: false/);
 });
 
-test('setup records deploy, health check and rollback in architecture.md', () => {
+test('setup asks for no deploy commands and investigate reads no release record', () => {
   everyHost(path.join('slashforge', 'setup.md'), (body, h) => {
-    assert.match(body, /## Release/, `${h}: setup must name the Release section`);
-    assert.match(body, /never run one, never invent one, never record a secret/, `${h}: propose, never run`);
+    assert.doesNotMatch(body, /## Release|release commands|rollback, per environment/, h);
   });
-  const spec = render('slashforge-spec-home.md', 'claude');
-  for (const row of ['Deploy', 'Health check', 'Rollback']) assert.ok(spec.includes(`| ${row} |`), row);
+  everyHost('slashforge-spec-home.md', (body, h) => assert.doesNotMatch(body, /## Release|\| Rollback \|/, h));
+  for (const f of ['slashforge-workflow-investigation.md', path.join('slashforge', 'investigate.md')]) {
+    everyHost(f, (body, h) => assert.doesNotMatch(body, /latest_release|investigate release|release \[environment\]/, `${h}: ${f}`));
+  }
 });
 
 // --- Phase 3: Maintain loop --------------------------------------------------
@@ -106,14 +125,6 @@ test('investigate takes an alert, log excerpt or GitHub issue and records severi
     assert.match(body, /no monitor and no daemon/, `${h}: no hosted monitor`);
     assert.ok(lines(body) <= 200, `${h}: ${lines(body)} lines`);
   });
-});
-
-test('a failed release hands off to investigate with the logs, and investigate reads them', () => {
-  everyHost('slashforge-workflow-release.md', (body, h) => {
-    assert.match(body, /latest_release\.json/, h);
-    assert.match(body, /\/slashforge-investigate release/, h);
-  });
-  everyHost('slashforge-workflow-investigation.md', (body, h) => assert.match(body, /latest_release\.json/, h));
 });
 
 test('fix links its regression test back to the incident report, and old contracts still validate', () => {
@@ -143,19 +154,6 @@ test('metrics reach archive/<change>/summary.md at cleanup because .slashforge/ 
     assert.match(body, /## Run metrics/, h);
   });
   everyHost('slashforge-workflow.md', (body, h) => assert.match(body, /summary\.md/, h));
-});
-
-test('release handles on merge, named environments and a declined gate safely', () => {
-  everyHost('slashforge-workflow-release.md', (body, h) => {
-    assert.match(body, /\*\*not a command\*\*: never execute it/, `${h}: on merge is never run`);
-    assert.match(body, /\*\*Never fall back to `## Release`\*\*/, `${h}: unknown environment stops`);
-    assert.match(body, /to `<environment>` \(N commits/, `${h}: deploy gate names the environment`);
-    assert.match(body, /to `<environment>` failed/, `${h}: rollback gate names the environment`);
-    assert.match(body, /write no record/, `${h}: declined keeps the earlier record`);
-    assert.doesNotMatch(body, /declined"/, h);
-    assert.match(body, /latest_release\.<environment>\.json/, `${h}: record per environment`);
-  });
-  everyHost('slashforge-workflow-investigation.md', (body, h) => assert.match(body, /latest_release\.<environment>\.json/, h));
 });
 
 // --- Untrusted input ---------------------------------------------------------
@@ -345,5 +343,20 @@ test('unproven rows are asked about before anything is pushed', () => {
     assert.match(every, /goes back to `not proven`/, `${h}: stale rows must be reset`);
     assert.match(every, /PR description/, `${h}: the PR table must be updated`);
     assert.match(body, /what the user reports.*secret/is, `${h}: user reports are committed too`);
+  });
+});
+
+test('setup records the repo\'s branching strategy, GitHub Flow when there is none', () => {
+  everyHost('slashforge-rules.md', (body, h) => {
+    assert.match(body, /follow the one the repo already uses.*No clear pattern → \*\*GitHub Flow\*\*/s, h);
+    assert.ok(lines(body) <= 200, h);
+  });
+});
+
+test('release deletes its branch only after the tag, and never forces it', () => {
+  everyHost('slashforge-workflow-release.md', (body, h) => {
+    const r5 = body.slice(body.indexOf('## R5 —'), body.indexOf('## R6 —'));
+    assert.match(r5, /Once the tag is pushed.*`git branch -d`\. If git refuses/s, h);
+    assert.doesNotMatch(body, /git branch -D/, h);
   });
 });

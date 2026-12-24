@@ -1,7 +1,7 @@
 # Enforced gates: Requirements
 
 ## Goal
-In a repo that opts in, nothing is pushed, posted, deployed or rolled back without the user's own yes.
+In a repo that opts in, nothing is pushed, posted or released without the user's own yes.
 
 ## Problem
 The gates are instructions. Nothing stops a model from skipping one, or from believing text that tells it
@@ -25,16 +25,13 @@ A hook checks each shell command before it runs. For a guarded command:
 | Push | `git push` |
 | PR creation | `gh pr create` |
 | Review posting | `gh pr review`, `gh pr comment`, and a write through `gh api` to a pull request |
-| Deploy and rollback | the whole recorded line, run as written (extra arguments allowed) |
+| GitHub release | `gh release create` |
 
 - `/slashforge-setup` offers it. It is off unless the user says yes, is written to the project's hook
   config and is recorded under Automated Behaviors.
-- Deploy and rollback are matched on the whole recorded line only. A part of it run by hand is not
-  caught; recording the deploy command by itself closes that. The user chose this over guessing which
-  part of a line deploys, after three reviews kept finding wrong guesses.
+- Deploy and rollback were guarded at first. SlashForge has no deploy command any more, so that
+  matching is gone.
 - Every other command runs as before.
-- The split of release and deploy is its own change (`active/release-deploy-split/`); it renames the
-  section the hook reads.
 - If the hook cannot read its input or fails, the command is blocked, not let through.
 
 ## Constraints & out of scope

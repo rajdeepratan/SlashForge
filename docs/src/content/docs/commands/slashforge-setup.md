@@ -64,6 +64,13 @@ the header. See the CLI reference for
 | Hooks | Automated behaviours | `.codex/hooks.json` |
 :::
 
+## Branching
+
+The git rule records the strategy your repo already uses. With no clear one, setup
+writes **GitHub Flow**: `main` is always releasable, each change is a short-lived
+branch off it merged through a pull request, and releases are tags on `main`.
+You can change it.
+
 ## The spec home
 
 Setup also scaffolds the **spec home** — the Markdown source of truth the
@@ -84,11 +91,8 @@ docs/slashforge/
 └─ reviews/             # from /slashforge-review-pr
 ```
 
-`architecture.md` also holds two sections the workflow maintains: **`## Release`**, the deploy,
-health-check and rollback commands you confirm during setup (read by
-[`/slashforge-release`](/slashforge/commands/slashforge-release)), and **`## Design decisions`**,
-filled from each merged change's plan. Setup proposes release commands it can see in the repo and
-never runs or invents one.
+`architecture.md` also holds a section the workflow maintains, **`## Design decisions`**,
+filled from each merged change's plan.
 
 The generated rules reference `constitution.md` rather than restate it, so the
 non-negotiables have a single home. See
@@ -108,15 +112,13 @@ it, a script in the repo checks each shell command before it runs:
 | Push | `git push` |
 | PR creation | `gh pr create` |
 | Review posting | `gh pr review`, `gh pr comment`, a write through `gh api` to a pull request |
-| Deploy and rollback | the whole line recorded in your `## Release` sections |
+| GitHub release | `gh release create` |
 
 On Claude Code you get a yes/no prompt, in auto mode too. On Cursor and Codex the
 command is **blocked** and you run it yourself. The script is copied into the
 repo and committed, so your team gets it too; it applies from the next session. On Codex the gate is not active until each person trusts the repo and approves the hook in `/hooks`.
 
-**What it does not catch.** A part of a recorded deploy line run on its own:
-with `npm run build && npm run deploy` recorded, `npm run deploy` alone is not
-guarded, so record the deploy command by itself when that matters. It reads the command's text, so it stops a skipped
+**What it does not catch.** It reads the command's text, so it stops a skipped
 step, not a disguise: a push inside a script or an alias gets through, as does
 one made by another tool such as a connector. Merging is not guarded. A hook that
 times out may not block, and it can be removed from the hook config by anyone who

@@ -60,6 +60,10 @@ Always create a `git.mdc` rule file (with `alwaysApply: true`) containing:
 Always cover git conventions in the root `AGENTS.md` — they apply repo-wide, so they do not belong in a nested file. Include:
 <!--/target-->
 
+- Branching strategy — follow the one the repo already uses (its docs, CI and existing branches, such as a
+  long-lived `develop`). No clear pattern → **GitHub Flow**: `main` is always releasable, every change is a
+  short-lived branch off it, merged back through a pull request, and releases are tags on `main`. Say which
+  you recorded and let the user change it.
 - Branch naming pattern — ask the user for the project's preferred format (e.g. `feat/<short-description>`, `fix/<short-description>`)
 - Always ask which branch to create the new branch from before starting any work
 - After the user names the base branch, fetch the latest remote state and check if that branch is behind — if it is, warn the user and ask if they want to pull before branching

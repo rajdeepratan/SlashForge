@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 // SlashForge gate: a PreToolUse (Claude Code, Codex) or beforeShellExecution (Cursor) hook that
-// asks or blocks before push, PR creation, review posting, deploy and rollback.
+// asks or blocks before push, PR creation, review posting and GitHub release creation.
 // Usage: node slashforge-gate.cjs <claude|codex|cursor>   (the hook's JSON arrives on stdin)
 // It reads command text, so it stops a skipped step, not a deliberate disguise.
 const fs = require('node:fs');
-const path = require('node:path');
 
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh']);
 const WRAPPERS = new Set(['sudo', 'env', 'command', 'exec', 'nohup', 'time', 'timeout', 'nice', 'xargs', 'stdbuf', 'setsid', 'find']);
@@ -218,7 +217,7 @@ function ghApiAction(args) {
     return writes ? 'gh api graphql' : null;
   }
   const write = (method || (fields ? 'POST' : 'GET')).toUpperCase() !== 'GET';
-  return write && /(^|\/)(pulls(\/|\?|$)|issues\/(\d+|comments)(\/|\?|$))/.test(endpoint) ? 'gh api (pull request write)' : null;
+  return write && /(^|\/)(pulls(\/|\?|$)|releases(\/|\?|$)|issues\/(\d+|comments)(\/|\?|$))/.test(endpoint) ? 'gh api (pull request or release write)' : null;
 }
 
 function ghAction(all) {
@@ -228,65 +227,21 @@ function ghAction(all) {
     else if (!/^(-R.|--repo=|--hostname=)/.test(all[i])) args.push(all[i]);
   }
   if (args[0] === 'api') return ghApiAction(args.slice(1));
+  if (args[0] === 'release' && ['create', 'new'].includes(args[1])) return 'gh release create';
   if (args[0] === 'pr' && ['create', 'new', 'review', 'comment'].includes(args[1])) {
     return `gh pr ${args[1] === 'new' ? 'create' : args[1]}`;
   }
   return null;
 }
 
-// Deploy and Rollback commands from every "## Release" section. A backticked command is taken from
-// its cell; "none", "N/A", "manual" and "on merge" name no command.
-function releaseCommands(markdown) {
-  const out = [];
-  let inRelease = false;
-  for (const line of markdown.split(/\r?\n/)) {
-    if (line.startsWith('## ')) inRelease = /^## Release( \(.+\))?\s*$/.test(line);
-    const m = inRelease && /^\|\s*(Deploy|Rollback)\s*\|\s*(.*?)\s*\|\s*$/.exec(line);
-    if (!m) continue;
-    const quoted = /`+([^`]+)`+/.exec(m[2]);
-    const cmd = (quoted ? quoted[1] : m[2]).replace(/\\\|/g, '|').trim();
-    if (cmd && !/^(none|n\/a|manual|on merge)(?![\w./-])/i.test(cmd)) out.push(cmd);
-  }
-  return out;
-}
-
-// Leading NAME=value words do not change which command runs.
-const bare = (words) => words.slice(words.findIndex((w) => !/^[A-Za-z_]\w*=/.test(w)));
-
-// A release cell may hold prose ("Vercel's dashboard"): it must never block unrelated commands.
-function recordedSegments(command) {
-  try {
-    return segments(command).map(bare);
-  } catch {
-    return [command.split(/\s+/)];
-  }
-}
-
-// The whole recorded line, in order, extra arguments allowed. Nothing is guessed about which part of it
-// deploys, so a part run by hand is not matched.
-function runsRecorded(ran, recorded) {
-  return ran.some((_, at) => recorded.every((part, i) => part.every((word, j) => ran[at + i] && ran[at + i][j] === word)));
-}
-
 // The guarded action a command line would perform, or null.
-function guarded(line, release = []) {
-  const ran = commands(line);
-  for (const words of ran) {
+function guarded(line) {
+  for (const words of commands(line)) {
     const name = base(words[0]);
     const action = name === 'git' ? gitAction(words.slice(1)) : name === 'gh' ? ghAction(words.slice(1)) : null;
     if (action) return action;
   }
-  return release.find((command) => runsRecorded(ran, recordedSegments(command))) || null;
-}
-
-// The script lives at <repo>/.<host>/hooks/, so the release file is found from there, not from cwd.
-function readRelease() {
-  try {
-    return releaseCommands(fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'slashforge', 'architecture.md'), 'utf8'));
-  } catch (err) {
-    if (err.code === 'ENOENT') return [];
-    throw err;
-  }
+  return null;
 }
 
 function fromPowerShell(command) {
@@ -294,7 +249,7 @@ function fromPowerShell(command) {
 }
 
 // What the hook prints. Never "allow" on Claude Code or Codex: it could skip their own prompts.
-function respond(host, input, release) {
+function respond(host, input) {
   if (!['claude', 'codex', 'cursor'].includes(host)) throw new Error(`unknown host "${host}"`);
   let command = host === 'cursor' ? input.command : input.tool_input && input.tool_input.command;
   if (Array.isArray(command)) command = command.join(' ');
@@ -302,12 +257,8 @@ function respond(host, input, release) {
     if (input.tool_name === 'Monitor' && input.tool_input) return null;
     throw new Error('no command in the hook input');
   }
-  let recorded = release;
-  if (input.tool_name === 'PowerShell') {
-    command = fromPowerShell(command);
-    recorded = release.map(fromPowerShell);
-  }
-  const action = guarded(command, recorded);
+  if (input.tool_name === 'PowerShell') command = fromPowerShell(command);
+  const action = guarded(command);
   if (!action) return host === 'cursor' ? { permission: 'allow' } : null;
   if (host === 'claude') {
     return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask',
@@ -321,7 +272,7 @@ function respond(host, input, release) {
 
 if (require.main === module) {
   try {
-    const out = respond(process.argv[2], JSON.parse(fs.readFileSync(0, 'utf8')), readRelease());
+    const out = respond(process.argv[2], JSON.parse(fs.readFileSync(0, 'utf8')));
     if (out) process.stdout.write(JSON.stringify(out));
   } catch (err) {
     process.stderr.write(`SlashForge gate could not check this command, so it is blocked: ${err.message}\n`);
@@ -329,4 +280,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { guarded, releaseCommands, respond };
+module.exports = { guarded, respond };

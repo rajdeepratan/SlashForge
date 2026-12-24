@@ -17,7 +17,7 @@ spec-driven workflow slash commands (`setup`, `code`, `investigate`, `fix`,
 | "add test coverage for an existing file", "cover this file", "write tests for X" | `/slashforge-test` |
 | "refactor safely", "clean up without changing behaviour", "restructure X" | `/slashforge-refactor` |
 | "cut a release", "publish", "bump the version" | `/cut-release` |
-| "deploy", "release to production", "roll back" (in a repo that uses SlashForge, not this one) | `/slashforge-release` |
+| "cut a version", "tag a release" (in a repo that uses SlashForge, not this one) | `/slashforge-release` |
 | "installer", "templates", "target blocks" (mid-task) | `cli-developer` agent |
 | "write tests for the change being built" (mid-task) | `test-writer` agent |
 | "docs site", "Astro page" (mid-task) | `docs-developer` agent (see `docs/CLAUDE.md`) |
