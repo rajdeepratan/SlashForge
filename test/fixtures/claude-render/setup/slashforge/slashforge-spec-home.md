@@ -107,9 +107,23 @@ What will be tested and how it is proven.
 Flip `- [ ]` to `- [x]` in place as each step completes — `tasks.md` is a live
 document, not a record written once.
 
-### `architecture.md` — the section the workflow reads and writes
+### `constitution.md` — one section per non-negotiable
 
 ```markdown
+# <Project> — Constitution
+
+## 1. <Rule>
+What must always or never happen, and what enforces it (a test, CI, review).
+```
+
+### `architecture.md`
+
+```markdown
+# <Project> — Architecture
+
+## Tech stack
+## Commands
+## Structure and patterns
 ## Design decisions
 - **<change-slug>** (<merge date>) — <decision>. Why: <reason>.
 ```

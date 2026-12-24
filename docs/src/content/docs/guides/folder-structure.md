@@ -60,7 +60,7 @@ your-repo/
 │  └─ settings.json    # hooks
 └─ docs/slashforge/
    ├─ constitution.md  # rules that never bend
-   ├─ architecture.md  # stack, decisions, release
+   ├─ architecture.md  # stack, commands, decisions
    └─ status.md        # in progress and done
 ```
 :::
@@ -78,7 +78,7 @@ your-repo/
 │  └─ hooks.json       # hooks
 └─ docs/slashforge/
    ├─ constitution.md  # rules that never bend
-   ├─ architecture.md  # stack, decisions, release
+   ├─ architecture.md  # stack, commands, decisions
    └─ status.md        # in progress and done
 ```
 :::
@@ -94,7 +94,7 @@ your-repo/
 │  └─ hooks.json       # hooks
 └─ docs/slashforge/
    ├─ constitution.md  # rules that never bend
-   ├─ architecture.md  # stack, decisions, release
+   ├─ architecture.md  # stack, commands, decisions
    └─ status.md        # in progress and done
 ```
 :::

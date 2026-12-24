@@ -79,20 +79,21 @@ development workflow reads and writes:
 ```
 docs/slashforge/
 ├─ constitution.md      # the project's non-negotiables
-├─ architecture.md      # tech stack, standards, design patterns
+├─ architecture.md      # tech stack, commands, patterns
 ├─ status.md            # what's being built now, and recently shipped
 ├─ active/              # in-flight changes, one folder each
 │  └─ <change>/
 │     ├─ requirements.md   # WHAT & WHY
 │     ├─ plan.md           # HOW
 │     ├─ tasks.md          # the checklist
+│     ├─ proof.md          # what proved each success criterion
 │     └─ investigation.md  # from /slashforge-investigate
 ├─ archive/             # completed changes, moved here on merge, plus summary.md
 └─ reviews/             # from /slashforge-review-pr
 ```
 
 `architecture.md` also holds a section the workflow maintains, **`## Design decisions`**,
-filled from each merged change's plan.
+filled from each merged change's plan. Running setup again corrects stale facts and keeps what you added.
 
 The generated rules reference `constitution.md` rather than restate it, so the
 non-negotiables have a single home. See

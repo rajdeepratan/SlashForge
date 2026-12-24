@@ -123,10 +123,10 @@ Same five-phase shape — decisions first, file writes in the middle, Graphify's
 
 *Phase 3 (all hosts) — spec home:* If `docs/slashforge/` does not yet exist,
 scaffold it per `/HOME/.claude/setup/slashforge/slashforge-spec-home.md` (constitution,
-architecture, status, and empty `active/` and `archive/`). If it exists, refresh
-`architecture.md` (keeping its `## Design decisions`) and `status.md` from the current exploration, leave a
-user-authored `constitution.md` untouched, and never discard `active/` or
-`archive/` contents.
+architecture, status, and empty `active/` and `archive/`). If it exists, correct only
+the stale facts in `architecture.md` and rebuild the `status.md` index from `active/` and `archive/`, keeping
+`## Design decisions` and every section or note setup did not write. Leave a user-authored
+`constitution.md` untouched, and never discard `active/` or `archive/` contents.
 
 *Phase 4 — Graphify hook-in:*
 11. If a **first-time** install was provisioned in Phase 2 (Branch A or B), run its **Hook-in** half last — `graphify claude install` + SUMMARY.html — after the `CLAUDE.md` edits in step 10. Branch C re-index needs no hook-in (the section already exists); just re-synthesise SUMMARY.html per the guide.

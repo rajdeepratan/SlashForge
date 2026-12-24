@@ -411,3 +411,12 @@ test('the spec home describes status.md and no retired HTML reports', () => {
   assert.match(home, /## Active[\s\S]*## Recently archived/);
   assert.match(home, /list the change under Active in `status\.md`/);
 });
+
+test('setup has a shape for each spec file, keeps user sections, and plans are listed', () => {
+  const read = (f) => fs.readFileSync(path.join(TEMPLATES, f), 'utf8');
+  const home = read('slashforge-spec-home.md');
+  assert.match(home, /# <Project> — Constitution/);
+  assert.match(home, /# <Project> — Architecture[\s\S]*## Design decisions/);
+  assert.match(read('slashforge/setup.md'), /every section or note setup did not write/);
+  assert.match(read('slashforge/plan.md'), /List the change under Active/);
+});

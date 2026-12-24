@@ -34,6 +34,8 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
   "opens in a new tab" aria-labels to the Steering Committee LinkedIn links.
   Merged 2026-11-13 (PR #125), docs-only (no release).
   See `archive/docs-ux-polish/`.
+- **plan-mode-lede-excludes-cursor** — the plan-mode guide's title, lede and address now fit Cursor.
+  Merged 2026-11-10 (PR #119), docs-only (no release). See `archive/plan-mode-lede-excludes-cursor/`.
 - **steering-committee-section** — added a "Steering Committee" section to the
   docs home page (after "What it costs") listing two external reviewers (Madhur
   Ahuja, Stephane Pareilleux), each linking to their LinkedIn profile, plus a
@@ -46,8 +48,6 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
   `test/docs-serving.test.js`. Investigated and fixed via `/slashforge-investigate`
   → `/slashforge-fix`. Merged 2026-10-13 (PR #116), docs-only (no release).
   See `archive/slashless-url-404-on-vercel/`.
-- **plan-mode-lede-excludes-cursor** — the plan-mode guide's title, lede and address now fit Cursor.
-  Merged 2026-11-10 (PR #119), docs-only (no release). See `archive/plan-mode-lede-excludes-cursor/`.
 - **fix-command-lists-stop-at-six** — fixed the hand-maintained command
   enumerations that still stopped at six/four (install closing message, the
   `install.js` "four commands" comment, the landing-page cost tiles), guarded by
