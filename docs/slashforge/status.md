@@ -46,6 +46,8 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
   `test/docs-serving.test.js`. Investigated and fixed via `/slashforge-investigate`
   → `/slashforge-fix`. Merged 2026-10-13 (PR #116), docs-only (no release).
   See `archive/slashless-url-404-on-vercel/`.
+- **plan-mode-lede-excludes-cursor** — the plan-mode guide's title, lede and address now fit Cursor.
+  Merged 2026-11-10 (PR #119), docs-only (no release). See `archive/plan-mode-lede-excludes-cursor/`.
 - **fix-command-lists-stop-at-six** — fixed the hand-maintained command
   enumerations that still stopped at six/four (install closing message, the
   `install.js` "four commands" comment, the landing-page cost tiles), guarded by
@@ -79,3 +81,5 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 - **`/slashforge-security`**: a standalone command that audits the current changes. Discuss together with the
   deploy command.
 - **`/slashforge-deploy`**: deploy was taken out of `/slashforge-release`; a separate command was put off.
+- **Area specs (R9)**: `specs/<area>.md` describing present behaviour. Deferred: largest change, least proven need.
+- **Eval baselines (R10)**: a committed baseline per version with a cost figure and more tasks. Not started.

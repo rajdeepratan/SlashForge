@@ -7,7 +7,7 @@ one of these is a deliberate, reviewed decision — not a routine edit.
 ## 1. Zero runtime dependencies
 
 The installer (`bin/install.js`) uses only Node built-ins (`fs`, `path`, `os`,
-`readline`). The published package ships only `bin/` and `templates/`, and the root
+`readline`, and `http`/`https` for the update check). The published package ships only `bin/` and `templates/`, and the root
 `package.json` has **no `dependencies` block**. Tests assert this. Never add a
 runtime dependency to the CLI — if a feature seems to need one, it almost certainly
 doesn't.
