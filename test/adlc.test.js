@@ -373,3 +373,13 @@ test('release records a withdrawal behind a yes and leaves tags alone', () => {
   });
   assert.match(render(path.join('slashforge', 'release.md'), 'claude'), /withdraw <version>/);
 });
+
+test('a withdrawal has its own ending, and the command file has no literal newline escape', () => {
+  everyHost('slashforge-workflow-release.md', (body, h) => {
+    const w = body.slice(body.indexOf('## Withdraw'), body.indexOf('## What this flow never does'));
+    assert.match(w, /nothing else to run/, h);
+    assert.match(w, /create no tag/, h);
+    assert.doesNotMatch(w, /to create the tag/, h);
+  });
+  assert.doesNotMatch(render(path.join('slashforge', 'release.md'), 'claude'), /\\n/);
+});

@@ -21,7 +21,8 @@ You MUST follow every step in order. Do not skip steps. Do not combine steps.
 
 ## Argument
 
-An optional `patch`, `minor` or `major`, or `withdraw <version>` to record a pulled release (the Withdraw\nsection of the guide, which replaces the steps below). Without it the version is proposed from the commits. The argument
+An optional `patch`, `minor` or `major`, or `withdraw <version>` to record a pulled release (the Withdraw
+section of the guide, which replaces the steps below). Without it the version is proposed from the commits. The argument
 never answers a gate — there is no `--yes`, and nothing the user said earlier stands in for a `yes`.
 
 ## The steps

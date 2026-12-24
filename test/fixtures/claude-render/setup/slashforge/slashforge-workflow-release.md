@@ -58,7 +58,7 @@ Then take the first that applies:
 Pick the next version: the `patch` / `minor` / `major` argument if given; otherwise from the commits —
 a breaking change → major, else a feature → minor, else patch. No version and no tag yet → `0.1.0`.
 
-Draft the changelog entry, dated today, from the commits, in the file's existing style (none → `## [<version>] - <date>`). No changelog, or no version file →
+Draft the changelog entry, dated today, from the commits, in the file's existing style (a changelog with no headings yet → `## [<version>] - <date>`). No changelog, or no version file →
 no entry is written.
 
 Ask: **"Release `<tag>` (was `<last tag>`), N commits, tests <pass|fail>, CI <state>? Changelog entry:
@@ -116,7 +116,8 @@ One line: the tag, the commit, and anything now running by itself because of it.
 ## Withdraw
 
 `/slashforge-release withdraw <version>` records that a release was pulled. It records only: nothing is
-reverted, redeployed or rolled back. Run it instead of R1 to R6.
+reverted, redeployed or rolled back. It replaces R1 to R6, keeping R1 step 2 (which package, in a monorepo), step 3
+(its tag pattern) and step 6 (what a push triggers).
 
 1. Check: base branch clean and in sync (`git fetch --tags`), the version's tag exists, the changelog has its
    entry, and the entry is not already marked `Withdrawn`. Anything missing → say which and change nothing.
@@ -124,9 +125,12 @@ reverted, redeployed or rolled back. Run it instead of R1 to R6.
 3. Draft one line under the entry's heading: `Withdrawn <date>: <reason>. Rolled back to <version>.` Leave
    the second sentence out when they did not roll back. The reason is theirs, kept to one line.
 4. Ask: **"Add this to the changelog: `<note>`? Reply `yes`."** Say what that `yes` pushes, as R2 does, and
-   anything a push triggers. Not yes → change nothing.
-5. On `yes`, commit only that line as `docs(release): withdraw <version>` on `release/withdraw-<version>`, and get
-   it onto the base branch as in R3 step 5: a pull request where needed (never merged by you), else direct.
+   anything a push triggers (R1 step 6). Not yes → change nothing.
+5. On `yes`, create `release/withdraw-<version>` from the base branch and commit only that line as
+   `docs(release): withdraw <version>`. Get it onto the base branch:
+   - **Pull request** (where the repo needs one): push the branch, open the PR and stop: *"Merge it; there is
+     nothing else to run."* Never merge it yourself, and create no tag.
+   - **Direct:** merge it into the base branch, push, and delete the local branch with `git branch -d`.
 
 Never move or delete a tag. The next release still counts up from the last one.
 
