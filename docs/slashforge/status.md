@@ -4,6 +4,7 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
+- **non-npm-audit**: every changed dependency file gets an audit result or "not scanned" (R6). See `active/non-npm-audit/`.
 
 ## Recently archived
 

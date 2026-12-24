@@ -55,7 +55,7 @@ only writes are to GitHub, and only after the user approves the exact text at th
 - **R1 — Find the PRs:** run the query the argument selected; list with author and size, ask which
 - **R2 — Gather context:** `gh pr view` / `checks` / `diff`; own-PR check, prior reviews, CI state, size check
 - **R3 — Review against *this* repo:** `CLAUDE.md`, `.claude/rules/`, surrounding conventions, then the Phase 7 checklist from `slashforge-workflow.md`
-- **R3b — Security audit (dual-track):** `npm audit --json` on a dependency-file diff (High/Critical = blocking) + a rigid AppSec OWASP pass on source diffs. Blocking security findings get their own `SECURITY FINDINGS` header
+- **R3b — Security audit (dual-track):** each changed dependency file is audited on a copy, or reported "not scanned" + a rigid AppSec OWASP pass on source diffs. Blocking security findings get their own `SECURITY FINDINGS` header
 - **R4 — Write the review document:** `docs/slashforge/reviews/pr-<N>-<title-slug>.md`, plain Markdown — blocking security findings go under a `SECURITY FINDINGS` header
 - **R5 — The gate:** show the exact GitHub text, then ask `approve` · `comment` · `request-changes` · `edit` · `cancel`
 - **R6 — Post it:** one review through the reviews API, prose never touching JSON syntax

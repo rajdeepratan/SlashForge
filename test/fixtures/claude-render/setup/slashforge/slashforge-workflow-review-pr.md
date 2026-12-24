@@ -137,8 +137,7 @@ style nits. Sort by severity and say which are blocking.
 ### Security audit (dual-track)
 
 Run the dual-track security audit in **`slashforge-workflow-security.md`** against the PR diff: Track
-A (`npm audit --json` parsed through `slashforge-audit.js` on a dependency-file diff; High/Critical
-blocks) and Track B (the rigid AppSec OWASP pass on source diffs). Every finding from either track is
+A (each changed dependency file: passed, blocked or not scanned, audited on a copy) and Track B (the rigid AppSec OWASP pass on source diffs). Every finding from either track is
 `category: security`, `severity: blocking`. In this read-only command they are reported **separately**
 from the ordinary findings (Phase R4 renders them under their own `SECURITY FINDINGS` header) and
 make `request-changes` the obvious recommendation at the gate — but the user still chooses.
@@ -177,6 +176,7 @@ In your own words, from reading the diff — not a restatement of the descriptio
 
 ## Checks
 - **CI:** ...
+- **Dependencies:** ...
 - **Tests cover the change:** ...
 - **Repo conventions:** ...
 - **Coverage of this review:** which files were read, and any not reviewed
@@ -188,7 +188,7 @@ In your own words, from reading the diff — not a restatement of the descriptio
 
 **Nothing is posted to GitHub before this point, and nothing is posted without an explicit yes.**
 
-Summarise in chat: the verdict, the blocking findings, the counts by severity, and the file path.
+Summarise in chat: the verdict, the blocking findings, the counts by severity, the `Dependencies:` lines and the file path.
 Do not print the HTML. **If the dual-track audit produced any blocking security findings, list them
 first, under a `SECURITY FINDINGS` heading, before every other finding** — they are the headline of
 the review, and they make `request-changes` the obvious recommendation (which you say, while the

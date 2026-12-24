@@ -82,6 +82,10 @@ repo says about itself:
 - Conformance to your rules and existing style — `CLAUDE.md` and `.claude/rules/` on Claude Code,
   `AGENTS.md` and `.cursor/rules/` on Cursor, `AGENTS.md` and its nested copies on Codex
 
+Changed dependency files are [audited](/slashforge/commands/slashforge-code#dependency-audit)
+on a copy of the lockfile and a trimmed manifest in an empty folder, so the pull
+request's own audit settings are not used. Go is reported as not scanned here.
+
 Findings are sorted by severity. Three that would break production matter more than twenty style
 nits, and the review says which are blocking.
 

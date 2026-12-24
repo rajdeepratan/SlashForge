@@ -219,6 +219,32 @@ There is no override. With `-quick`, or a `quick` reply, the workflow says why
 and runs in full anyway. The check runs again before verification, so a change
 that turns out to be risky goes back to planning.
 
+## Dependency audit
+
+During review, every changed dependency file gets a result: **passed**, **blocked**
+or **not scanned** with the reason. The result also goes in the pull request.
+
+| File | Audit |
+| --- | --- |
+| `package-lock.json`, `npm-shrinkwrap.json` | `npm audit` |
+| `yarn.lock` | `yarn audit` or `yarn npm audit` |
+| `pnpm-lock.yaml` | `pnpm audit` |
+| `requirements*.txt` with every line pinned | `pip-audit` |
+| `Cargo.lock` | `cargo audit` |
+| `go.mod`, `go.sum` | `govulncheck` |
+| `Gemfile.lock` | `bundle-audit` |
+
+High and critical vulnerabilities block, as does one with no severity given
+(`pip-audit` and `govulncheck` findings always block). You can accept a finding
+that has no severity by naming it, and the pull request records that. A high or
+critical one cannot be accepted. An out-of-date lockfile counts as not scanned,
+and `pip-audit` checks only the packages your file lists.
+
+Anything else, such as `pyproject.toml`, unpinned requirements or `pom.xml`, is
+**not scanned**, which does not block. SlashForge never installs an audit tool, and
+a failed audit is never a pass. The agent reads each tool's output; only the npm
+result is checked by code.
+
 ## Auto-coverage check
 
 On non-trivial features, the workflow checks whether the change introduces a new

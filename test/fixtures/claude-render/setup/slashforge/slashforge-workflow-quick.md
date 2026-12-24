@@ -69,6 +69,7 @@ Before handing off to Phase 8, check every item against the staged diff:
 - [ ] **No hardcoded secrets or environment values** — URLs, tokens, paths, account IDs all come from config/env
 - [ ] **Repo conventions** — naming, file placement, and imports follow `.claude/rules/`
 - [ ] **No unintended public-API change** — for a lean-mode task there should be none; if there is, stop and re-run in full mode
+- [ ] **Dependency audit** — a dependency file changed: run `slashforge-workflow-security.md`, Track A, and state each `Dependencies:` line. A blocked one fails this checklist
 
 If **any** item fails → return to Phase 5 and fix. If **2 or more** items fail on
 the same task → stop and tell the user: *"This change isn't as small as lean mode

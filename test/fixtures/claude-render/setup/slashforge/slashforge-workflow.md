@@ -141,7 +141,7 @@ increment `current_attempt`. After `max_retries`, hit the **Human Intervention G
 ### Security audit (dual-track, blocking)
 
 Before Phase 7 can pass, run the dual-track security audit in **`slashforge-workflow-security.md`** —
-Track A (`npm audit --json` on a dependency-file diff; High/Critical blocks) and Track B (a rigid
+Track A (audit each changed dependency file, or report it "not scanned") and Track B (a rigid
 AppSec OWASP pass on source diffs). **Any `category: security`, `severity: blocking` finding halts
 Phase 7 so Phase 8 does not run** — fix it in Phase 5 and re-run the audit; never deferred to a follow-up.
 
@@ -165,7 +165,7 @@ nothing to document, skip the commit and say why.
 2. Invoke the `git` agent to push. If push is rejected because the remote diverged, follow the merge/conflict ladder in **`slashforge-workflow-conflicts.md`** (merge `origin/<base>`, not rebase; a conflict stops with the file list).
 3. Create the PR with this structure:
    - **Title:** short imperative <70 chars
-   - **What / How / Testing / Proof** (the `proof.md` table, if the run wrote one): what changed and why, brief approach (bugs: include **Root cause**), unit/integration/manual coverage
+   - **What / How / Testing / Proof** (the `proof.md` table, if the run wrote one): what changed and why, brief approach (bugs: include **Root cause**), unit/integration/manual coverage, the `Dependencies:` lines
    - **New env vars** (list with purpose, must also be in `.env.example`), **Breaking changes** (explicit call-out of API/export/interface changes), **Checklist** (lint ✓, tests ✓, build ✓, no console logs, no hardcoded values)
 
 ---
