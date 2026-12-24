@@ -4,10 +4,11 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
-- **release-withdraw**: record a withdrawn release in the changelog (R7). See `active/release-withdraw/`.
 
 ## Recently archived
 
+- **release-withdraw** — `/slashforge-release withdraw <version>` records a pulled release. Merged
+  2026-12-23 (PR #147), not yet released. See `archive/release-withdraw/`.
 - **non-npm-audit** — every changed dependency file is passed, blocked or "not scanned". Merged
   2026-12-23 (PR #145), not yet released. See `archive/non-npm-audit/`.
 - **enforced-gates** — opt-in hook so nothing is pushed, posted or released without a yes. Merged
