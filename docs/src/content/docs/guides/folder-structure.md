@@ -74,6 +74,7 @@ your-repo/
 │  ├─ skills/          # how to do repo-specific tasks
 │  ├─ agents/          # specialist agents
 │  ├─ commands/        # repo-specific commands
+│  ├─ hooks/           # gate hook, if you turn it on
 │  └─ hooks.json       # hooks
 └─ docs/slashforge/
    ├─ constitution.md  # rules that never bend
@@ -89,6 +90,7 @@ your-repo/
 ├─ .agents/skills/     # how to do repo-specific tasks
 ├─ .codex/
 │  ├─ agents/*.toml    # specialist agents
+│  ├─ hooks/           # gate hook, if you turn it on
 │  └─ hooks.json       # hooks
 └─ docs/slashforge/
    ├─ constitution.md  # rules that never bend
