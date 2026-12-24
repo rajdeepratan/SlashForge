@@ -27,6 +27,6 @@ test('release records a withdrawal behind a yes and leaves tags alone', () => {
 - [x] Release docs page, README, CHANGELOG; docs build and the five checks pass; commit
 
 ## Task 3: verify
-- [ ] Code review and security pass
-- [ ] Live run records a withdrawal and leaves the tags as they were
-- [ ] Save `proof.md`
+- [x] Code review and security pass
+- [x] Live run records a withdrawal and leaves the tags as they were
+- [x] Save `proof.md`

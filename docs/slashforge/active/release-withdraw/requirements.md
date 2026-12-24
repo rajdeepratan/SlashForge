@@ -29,8 +29,8 @@ Example:
 - No new file format. No version bump or release of SlashForge.
 
 ## Success criteria
-- [ ] The release guide describes `withdraw`, its gate and the note's format, and never touches a tag.
-- [ ] Without a `yes`, nothing changes.
-- [ ] A new release's changelog entry carries the date.
-- [ ] A live run in a practice project records a withdrawal and leaves the tags as they were.
-- [ ] The docs site, README and CHANGELOG describe it.
+- [x] The release guide describes `withdraw`, its gate and the note's format, and never touches a tag.
+- [x] Without a `yes`, nothing changes.
+- [x] A new release's changelog entry carries the date.
+- [x] A live run in a practice project records a withdrawal and leaves the tags as they were.
+- [x] The docs site, README and CHANGELOG describe it.
