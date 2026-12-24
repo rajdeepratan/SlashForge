@@ -130,7 +130,8 @@ reverted, redeployed or rolled back. It replaces R1 to R6, keeping R1 step 2 (wh
    `docs(release): withdraw <version>`. Get it onto the base branch:
    - **Pull request** (where the repo needs one): push the branch, open the PR and stop: *"Merge it; there is
      nothing else to run."* Never merge it yourself, and create no tag.
-   - **Direct:** merge it into the base branch, push, and delete the local branch with `git branch -d`.
+   - **Direct:** merge it into the base branch and push (a rejected push → as in R3 step 5), then delete the local
+     branch with `git branch -d`.
 
 Never move or delete a tag. The next release still counts up from the last one.
 
