@@ -3,7 +3,7 @@
 ## Task 1: the guides
 Files: modify the run-metrics, workflow and resume guides, `test/adlc.test.js`, the fixture
 
-- [ ] Add this test and see it fail:
+- [x] Add this test and see it fail:
 
 ```js
 test('a review finding repeated across changes proposes a rule behind a yes', () => {
@@ -20,10 +20,10 @@ test('a review finding repeated across changes proposes a rule behind a yes', ()
 });
 ```
 
-- [ ] Write the section and pointers; regenerate the fixture; `npm test` passes; commit
+- [x] Write the section and pointers; regenerate the fixture; `npm test` passes; commit
 
 ## Task 2: docs
-- [ ] Docs page, README, CHANGELOG; docs build and the five checks pass; commit
+- [x] Docs page, README, CHANGELOG; docs build and the five checks pass; commit
 
 ## Task 3: verify
 - [ ] Code review and security pass

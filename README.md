@@ -315,6 +315,8 @@ The gates are the product. Everything between them runs without interruption.
 
 Phase 1 **auto-classifies** the task as trivial or full based on an explicit checklist (≤ 2 files, no new abstraction / dependency / public API, no force-full keywords like `refactor` or `migrate`). The agent announces the decision (*"Treating this as trivial: single-file string change. Say 'full flow' to override."*) and proceeds: trivial tasks skip brainstorming and use a lean plan (Changes + Test strategy only), full tasks run the whole flow. You can override with `full flow` or `quick` in your reply. Phases 3 to 10 run normally in both paths, so every gate and the Phase 6 verification stay in place.
 
+**Rules learned from reviews.** When the same kind of review finding shows up in a second change, the workflow proposes a project rule and adds it only if you say `yes`.
+
 **Dependency audit.** During review each changed dependency file is reported as passed, blocked or not scanned. JavaScript (npm, Yarn, pnpm), pinned Python requirements, Rust, Go and Ruby lockfiles are audited with that ecosystem's own tool, which SlashForge never installs.
 
 **Risky changes always run in full.** A change to authentication, permissions, payments, personal data, secrets, database migrations, CI, or release and deploy files is never trivial, and `-quick` cannot force it lean. The agent says which area it found. `/slashforge-fix` hands such a fix to `/slashforge-code`, keeping the investigation and the regression test.

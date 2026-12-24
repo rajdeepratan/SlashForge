@@ -245,6 +245,21 @@ Anything else, such as `pyproject.toml`, unpinned requirements or `pom.xml`, is
 a failed audit is never a pass. The agent reads each tool's output; only the npm
 result is checked by code.
 
+## Rules learned from reviews
+
+Each serious review finding, and each pull request comment you had fixed, is
+noted and saved with the finished change. When the same kind of mistake shows up
+in a second change, you are asked whether to add a rule:
+
+```text
+Add this rule? "Set a timeout and handle errors on every network call."
+(seen in payments and export). Reply yes.
+```
+
+Only `yes` adds it to your project rules. A rule you turn down is not proposed
+again, and existing rules are never edited. Telling two findings apart is the
+agent's judgement, so read the rule before you answer.
+
 ## Auto-coverage check
 
 On non-trivial features, the workflow checks whether the change introduces a new
