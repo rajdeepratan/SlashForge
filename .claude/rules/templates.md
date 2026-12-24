@@ -46,7 +46,7 @@ Host-specific wording is fenced with balanced tokens. Valid target names: `claud
 
 ## Asset files (no frontmatter)
 
-`slashforge-review-payload.js` and `slashforge-audit.js` (`ASSET_FILES`) are copied
+`slashforge-review-payload.js`, `slashforge-audit.js` and `slashforge-gate.cjs` (`ASSET_FILES`) are copied
 verbatim — do not add frontmatter and do not expect rendering. They ship as files so
 a host permission rule can allow each by path. A retired asset goes into
 `REMOVED_ASSET_FILES`, so an upgrade clears it.

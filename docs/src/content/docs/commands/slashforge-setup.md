@@ -102,6 +102,30 @@ fills `active/` and moves each change to `archive/` on merge.
 For everything that appears in your repo, including what builds up as you work, see
 [Folder structure](/slashforge/guides/folder-structure).
 
+## The gate hook
+
+Setup asks whether to add the SlashForge gate. It is off unless you say yes. With
+it, a script in the repo checks each shell command before it runs:
+
+| Guarded | Matched as |
+| --- | --- |
+| Push | `git push` |
+| PR creation | `gh pr create` |
+| Review posting | `gh pr review`, `gh pr comment`, a write through `gh api` to a pull request |
+| GitHub release | `gh release create`, a write through `gh api` to releases |
+
+On Claude Code you get a yes/no prompt. In a live test on Claude Code 2.1.357 the
+prompt still appeared with an always-allow rule for `git push`, in auto mode, in
+bypass mode and for a push by a subagent, and an unattended `-p` run was blocked. On Cursor and Codex the
+command is **blocked** and you run it yourself. The script is copied into the
+repo and committed, so your team gets it too; it applies from the next session. On Codex the gate is not active until each person trusts the repo and approves the hook in `/hooks`.
+
+**What it does not catch.** It reads the command's text, so it stops a skipped
+step, not a disguise: a push inside a script or an alias gets through, as does
+one made by another tool such as a connector. Merging is not guarded. A hook that
+times out may not block, and it can be removed from the hook config by anyone who
+can edit the repo.
+
 ## Safe re-runs
 
 Every generated file carries a `generated_by` marker — YAML frontmatter for

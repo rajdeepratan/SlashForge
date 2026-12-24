@@ -38,6 +38,7 @@ const GUIDE_FILES = [
   'slashforge-agents-codex.md',
   'slashforge-commands.md',
   'slashforge-hooks.md',
+  'slashforge-gate.md',
   'slashforge-claude-md.md',
   'slashforge-agents-md.md',
   'slashforge-memory.md',
@@ -50,6 +51,8 @@ const ASSET_FILES = [
   // allow each one by its path; a `node -e` rule would allow any script at all.
   'slashforge-review-payload.js',
   'slashforge-audit.js',
+  // The opt-in gate hook. .cjs, so a repo copy still runs under "type": "module".
+  'slashforge-gate.cjs',
 ];
 
 // The kit's own files in a guides dir are named `slashforge-*` since 5.0, and were

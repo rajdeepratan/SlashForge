@@ -25,6 +25,9 @@ Also read `/HOME/.claude/setup/slashforge/meta.json` — it contains the kit's `
 
 Do not skip steps. Do not write any file before finishing the clarifying questions step.
 
+**The SlashForge gate (all flows):** in Phase 1, also offer the hook that stops a push, PR, review or GitHub
+release without the user's yes. Follow `/HOME/.claude/setup/slashforge/slashforge-gate.md`.
+
 **Before anything else — detect the current state:**
 Check whether `.claude/` and `CLAUDE.md` already exist in the repo.
 
