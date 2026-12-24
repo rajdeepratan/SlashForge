@@ -34,6 +34,8 @@ records:
   (including whether the Design was approved), and a short summary of progress.
 - **`metrics`** — verify retries, review failures and gate rejections, carried forward so an
   interrupted run does not lose its count.
+- **`review_findings`**: the review findings noted so far, used to
+  [propose rules](/slashforge/commands/slashforge-code#rules-learned-from-reviews).
 
 `.slashforge/` holds machine-local run state — gitignore it.
 

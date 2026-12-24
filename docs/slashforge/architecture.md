@@ -42,14 +42,20 @@ A single CommonJS file, no build step. Responsibilities:
 | Guides | `slashforge-*.md` (`GUIDE_FILES`) | Reference docs agents read at runtime |
 | Commands | `slashforge/{setup,code,investigate,fix,resume,review-pr,test,refactor,release}.md` (`COMMAND_FILES`) | User-typed entry points; drive `meta.json` + `status` |
 | Disciplines | `slashforge/{brainstorm,plan,debug,tdd,verify,request-review,review-feedback,worktree,parallel}.md` (`SKILL_FILES`) | Workflow disciplines invoked on the user's behalf |
-| Agents | `agents/*.md` | Agent dispatch templates |
-| Assets | `slashforge-*.js` (`ASSET_FILES`) | Copied verbatim, no frontmatter |
+| Setup dispatch | `agents/setup.md` | The Cursor and Codex `setup` skill, which hands over to the setup flow in the host's guide folder |
+| Assets | `slashforge-*.js` and `slashforge-gate.cjs` (`ASSET_FILES`) | Copied verbatim, no frontmatter |
 
 ### Target blocks
 
 Host-specific wording lives inline, fenced by `<!--target:x-->…<!--/target-->`.
 Valid names: `claude`, `agents`, `cursor`, `codex`, `neutral`. Every open token has
 a matching close; this is the single most-tested surface in the repo.
+
+### The gate hook
+
+`slashforge-gate.cjs` is installed with the guides and does nothing until `/slashforge-setup` copies it into a
+repo, on request. It matches the text of a shell command and asks (Claude Code) or blocks (Cursor, Codex)
+before a push, pull request, review post or GitHub release. `slashforge-gate.md` holds the host wiring.
 
 ### The pinned render
 
@@ -60,8 +66,8 @@ regenerates it when a change to Claude output is intended.
 ## Tests (`test/`)
 
 `node:test` files cover frontmatter parsing, target-block integrity, line limits,
-atomicity, version comparison, upgrade/uninstall, the pinned render, and the
-shipped command set. Docs-only tests (needing `unist-util-visit`) run from the
+atomicity, version comparison, upgrade/uninstall, the pinned render, the
+shipped command set, the workflow's wording per host, the gate hook and the evals scorer. Docs-only tests (needing `unist-util-visit`) run from the
 `docs/` workspace in CI.
 
 ## Docs site (`docs/`)
@@ -110,13 +116,16 @@ node scripts/evals.js compare <old.json> <new.json>
 
 **`docs/slashforge/`** is committed. It holds `constitution.md`, this file and `status.md`, plus one folder
 per change: `active/<change-slug>/` while it is being built, moved to `archive/<change-slug>/` on merge.
+A change holds `requirements.md`, `plan.md`, `tasks.md` and `proof.md` (or `investigation.md`), and gains
+`summary.md` when archived. Pull request reviews are saved in `reviews/`.
 
 ## Release flow
 
 1. Bump `package.json` on a `release/<version>` branch; finalize `CHANGELOG.md`.
 2. Merge to `main`.
-3. `auto-release.yml` (push to `main` touching `package.json`) creates the GitHub release tag.
-4. `publish.yml` (on release published) runs tests and publishes to npm via OIDC trusted publishing — no token.
+3. `auto-release.yml` (push to `main` touching `package.json`) creates the GitHub release if the version is new,
+   then starts `publish.yml`.
+4. `publish.yml` (also runs on a release published by hand) runs tests and publishes to npm via OIDC trusted publishing — no token.
 
 See `/cut-release` for the guided sequence.
 

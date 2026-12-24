@@ -68,7 +68,7 @@ without your answer:
 | 4 | **Branch** | You choose the branch strategy |
 | 5 | Implement | TDD, systematic debugging, or subagent-driven as appropriate |
 | 6 | Verify | Lint, tests, build, and convergence against the spec |
-| 7 | Review | `code-reviewer` agent pass |
+| 7 | Review | `code-reviewer` agent pass and [dependency audit](#dependency-audit) |
 | 8 | **Push + PR** | You confirm target and reviewers; a diverged base is integrated with a merge (not rebase), stopping on conflict |
 | 9 | PR feedback | Handles reviewer comments — re-enterable later via `/slashforge-resume`, which ingests PR request-changes |
 | 10 | **Cleanup** | You approve branch deletion; the change is archived |
@@ -86,7 +86,7 @@ throwaway report:
 | 3 Confirm | you approve the plan **and its Design**; no Phase 4 without it |
 | 5 Implement | ticks each `- [ ]` in `tasks.md` as it lands |
 | 6 Verify | converges — every success criterion met, every box ticked; writes `active/<change>/proof.md` |
-| 10 Cleanup | copies the Design's lasting decisions into `architecture.md`, writes `summary.md` (run metrics), then moves `active/<change>/` to `archive/<change>/` on merge |
+| 10 Cleanup | copies the Design's lasting decisions into `architecture.md`, writes `summary.md` (run metrics and review findings), asks about a [repeated finding](#rules-learned-from-reviews), then moves `active/<change>/` to `archive/<change>/` on merge |
 
 ### The Design section
 
@@ -244,6 +244,21 @@ Anything else, such as `pyproject.toml`, unpinned requirements or `pom.xml`, is
 **not scanned**, which does not block. SlashForge never installs an audit tool, and
 a failed audit is never a pass. The agent reads each tool's output; only the npm
 result is checked by code.
+
+## Rules learned from reviews
+
+Each serious review finding, and each pull request comment you had fixed, is
+noted and saved when the finished change is archived. When the same kind of mistake shows up
+in a second change, you are asked whether to add a rule:
+
+```text
+Add this rule? "Set a timeout and handle errors on every network call."
+(seen in payments and export). Reply yes.
+```
+
+Only `yes` adds it to your project rules. A rule you turn down is not proposed
+again, and existing rules are never edited. Telling two findings apart is the
+agent's judgement, so read the rule before you answer.
 
 ## Auto-coverage check
 

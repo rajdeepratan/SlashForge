@@ -178,13 +178,13 @@ Cursor and Codex share the same skill folders; only their guides are separate.
 The guide files cover:
 - **Instructions**: golden rules, creation order, file structure, verification
 - **Graph**: optional Graphify integration: setup-time install offer, runtime freshness check, and the SUMMARY.html synthesis prompt (two files)
-- **Workflow**: the ten-phase development loop used by `/slashforge-code`, `/slashforge-code -quick` and `/slashforge-fix` (plan → confirm → branch → implement → verify → review → push → PR → PR feedback → post-merge cleanup), split across focused files: base phases, `-quick` overrides, `/slashforge-fix` overrides, the Phase 6 verify-retry loop, the Phase 7 security audit, the Phase 8 documentation sweep, the Phase 8/10 merge/conflict ladder, resume/checkpointing (with PR request-changes re-entry), the investigation flow, the PR-review flow, and agent selection
+- **Workflow**: the ten-phase development loop used by `/slashforge-code`, `/slashforge-code -quick` and `/slashforge-fix` (plan → confirm → branch → implement → verify → review → push → PR → PR feedback → post-merge cleanup), split across focused files: base phases, `-quick` overrides, `/slashforge-fix` overrides, the Phase 6 verify-retry loop, the Phase 7 security audit, the Phase 8 documentation sweep, the Phase 8/10 merge/conflict ladder, resume/checkpointing (with PR request-changes re-entry), run metrics and learned rules, the release flow, the investigation flow, the PR-review flow, and agent selection
 - **Coverage**: the auto-coverage check that spots new domains your setup doesn't cover yet
 - **Rules**: how to create rule files for a repo (including path-scoped rules)
 - **Skills**: how to create skills using Anthropic's `SKILL.md` directory format
 - **Agents**: how to create agent files, per-agent skill mappings, monorepo structure (Codex gets its own TOML version)
 - **Commands**: how to create slash commands (and the commands ↔ skills merger)
-- **Hooks**: how to configure automated behaviors (`.claude/settings.json`, `.cursor/hooks.json` or `.codex/hooks.json`: events, scopes, common patterns)
+- **Hooks**: how to configure automated behaviors (`.claude/settings.json`, `.cursor/hooks.json` or `.codex/hooks.json`: events, scopes, common patterns), and the opt-in gate hook
 - **Entry file**: `CLAUDE.md` or `AGENTS.md`, `@path` imports, interop between the two
 - **Memory** (Claude Code only): when and how to use its persistent memory system
 
@@ -296,7 +296,7 @@ Detects whether the repo is fresh or already has a setup, and acts accordingly.
 ```
 /slashforge-code
 ```
-Freeform workflow. Starts with *"What do you want to build, fix, or change?"* and walks through ten phases, pausing at four gates where it stops and waits for you.
+Freeform workflow. Starts with *"What do you want to build, fix, or change?"* and walks through ten phases, pausing at four gates where it stops and waits for you (plus a question at the end if a review mistake has repeated).
 
 | # | Phase | What happens |
 | --- | --- | --- |
@@ -314,6 +314,8 @@ Freeform workflow. Starts with *"What do you want to build, fix, or change?"* an
 The gates are the product. Everything between them runs without interruption.
 
 Phase 1 **auto-classifies** the task as trivial or full based on an explicit checklist (≤ 2 files, no new abstraction / dependency / public API, no force-full keywords like `refactor` or `migrate`). The agent announces the decision (*"Treating this as trivial: single-file string change. Say 'full flow' to override."*) and proceeds: trivial tasks skip brainstorming and use a lean plan (Changes + Test strategy only), full tasks run the whole flow. You can override with `full flow` or `quick` in your reply. Phases 3 to 10 run normally in both paths, so every gate and the Phase 6 verification stay in place.
+
+**Rules learned from reviews.** When the same kind of review finding shows up in a second change, the workflow proposes a project rule and adds it only if you say `yes`.
 
 **Dependency audit.** During review each changed dependency file is reported as passed, blocked or not scanned. JavaScript (npm, Yarn, pnpm), pinned Python requirements, Rust, Go and Ruby lockfiles are audited with that ecosystem's own tool, which SlashForge never installs.
 

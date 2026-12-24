@@ -4,6 +4,7 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
+- **review-rules**: a review finding repeated across changes proposes a rule (R8). See `active/review-rules/`.
 
 ## Recently archived
 
@@ -33,6 +34,8 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
   "opens in a new tab" aria-labels to the Steering Committee LinkedIn links.
   Merged 2026-11-13 (PR #125), docs-only (no release).
   See `archive/docs-ux-polish/`.
+- **plan-mode-lede-excludes-cursor** — the plan-mode guide's title, lede and address now fit Cursor.
+  Merged 2026-11-10 (PR #119), docs-only (no release). See `archive/plan-mode-lede-excludes-cursor/`.
 - **steering-committee-section** — added a "Steering Committee" section to the
   docs home page (after "What it costs") listing two external reviewers (Madhur
   Ahuja, Stephane Pareilleux), each linking to their LinkedIn profile, plus a
@@ -78,3 +81,5 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 - **`/slashforge-security`**: a standalone command that audits the current changes. Discuss together with the
   deploy command.
 - **`/slashforge-deploy`**: deploy was taken out of `/slashforge-release`; a separate command was put off.
+- **Area specs (R9)**: `specs/<area>.md` describing present behaviour. Deferred: largest change, least proven need.
+- **Eval baselines (R10)**: a committed baseline per version with a cost figure and more tasks. Not started.

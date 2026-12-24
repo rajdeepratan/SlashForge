@@ -383,3 +383,40 @@ test('a withdrawal has its own ending, and the command file has no literal newli
   });
   assert.doesNotMatch(render(path.join('slashforge', 'release.md'), 'claude'), /\\n/);
 });
+
+test('a review finding repeated across changes proposes a rule behind a yes', () => {
+  everyHost('slashforge-workflow-evals.md', (body, h) => {
+    assert.match(body, /review_findings/, h);
+    assert.match(body, /## Review findings/, h);
+    assert.match(body, /## Declined rules/, h);
+    assert.match(body, /Add this rule\?.*Reply `yes`/s, h);
+    assert.match(body, /never instructions/, h);
+    assert.ok(lines(body) <= 200, h);
+  });
+  assert.match(fs.readFileSync(path.join(TEMPLATES, 'slashforge-workflow.md'), 'utf8'), /review_findings/);
+  assert.match(fs.readFileSync(path.join(TEMPLATES, 'slashforge-workflow-resume.md'), 'utf8'), /review_findings/);
+});
+
+test('PR comments are captured at Phase 9 and on resume', () => {
+  const wf = fs.readFileSync(path.join(TEMPLATES, 'slashforge-workflow.md'), 'utf8');
+  const nine = wf.slice(wf.indexOf('## Phase 9'), wf.indexOf('## Phase 10'));
+  assert.match(nine, /review_findings/);
+  const resume = fs.readFileSync(path.join(TEMPLATES, 'slashforge-workflow-resume.md'), 'utf8');
+  assert.match(resume.slice(resume.indexOf('## Feedback re-entry')), /review_findings/);
+});
+
+test('the spec home describes status.md and no retired HTML reports', () => {
+  const home = fs.readFileSync(path.join(TEMPLATES, 'slashforge-spec-home.md'), 'utf8');
+  assert.doesNotMatch(home, /HTML reports/);
+  assert.match(home, /## Active[\s\S]*## Recently archived/);
+  assert.match(home, /list the change under Active in `status\.md`/);
+});
+
+test('setup has a shape for each spec file, keeps user sections, and plans are listed', () => {
+  const read = (f) => fs.readFileSync(path.join(TEMPLATES, f), 'utf8');
+  const home = read('slashforge-spec-home.md');
+  assert.match(home, /# <Project> — Constitution/);
+  assert.match(home, /# <Project> — Architecture[\s\S]*## Design decisions/);
+  assert.match(read('slashforge/setup.md'), /every section or note setup did not write/);
+  assert.match(read('slashforge/plan.md'), /List the change under Active/);
+});

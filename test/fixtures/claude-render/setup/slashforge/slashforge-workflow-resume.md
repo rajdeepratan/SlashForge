@@ -36,6 +36,7 @@ belongs in `.gitignore`.
     "gates_answered": { "plan_confirmed": true, "design_approved": true, "branch_decision": "new: feat/oauth-login from main" },
     "notes": "Any phase-specific state the next phase needs."
   },
+  "review_findings": ["no timeout on the network call"],
   "metrics": { "verify_retries": 1, "review_failures": 0, "gate_rejections": { "plan": 0, "branch": 0, "pr": 0, "cleanup": 0 } },
   "updated_at": "<ISO-8601 timestamp>"
 }
@@ -45,6 +46,7 @@ belongs in `.gitignore`.
   `current_phase + 1`.
 - **`git_branch` / `head_commit`** — what the tree looked like at checkpoint time. The resume
   verification compares the live HEAD against these.
+- **`review_findings`** — one line per finding noted so far (`slashforge-workflow-evals.md`), kept on a resume.
 - **`metrics`** — the run's counters (verify retries, review failures, gate rejections), carried
   forward on every checkpoint and on every resume so an interrupted run does not lose its count.
   Defined in `slashforge-workflow-evals.md`; written to `summary.md` at Phase 10.
@@ -104,6 +106,8 @@ invalid JSON; use a tool that serialises it.
 Reviewer feedback arrives asynchronously — usually in a fresh session after the Phase 8 checkpoint
 was written. That checkpoint has `current_phase: 8` and carries `pr_number`/`pr_url`, so a normal
 resume would already re-enter at Phase 9. Before doing so, establish the PR's actual review state:
+
+Note each comment you fix in `review_findings` (`slashforge-workflow-evals.md`).
 
 ```bash
 gh pr view <pr_number> --json reviewDecision,reviews,comments,headRefName,baseRefName

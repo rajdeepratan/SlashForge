@@ -56,10 +56,11 @@ your-repo/
 │  ├─ skills/          # how to do repo-specific tasks
 │  ├─ agents/          # specialist agents
 │  ├─ commands/        # repo-specific commands
+│  ├─ hooks/           # gate hook, if you turn it on
 │  └─ settings.json    # hooks
 └─ docs/slashforge/
    ├─ constitution.md  # rules that never bend
-   ├─ architecture.md  # stack, decisions, release
+   ├─ architecture.md  # stack, commands, decisions
    └─ status.md        # in progress and done
 ```
 :::
@@ -73,10 +74,11 @@ your-repo/
 │  ├─ skills/          # how to do repo-specific tasks
 │  ├─ agents/          # specialist agents
 │  ├─ commands/        # repo-specific commands
+│  ├─ hooks/           # gate hook, if you turn it on
 │  └─ hooks.json       # hooks
 └─ docs/slashforge/
    ├─ constitution.md  # rules that never bend
-   ├─ architecture.md  # stack, decisions, release
+   ├─ architecture.md  # stack, commands, decisions
    └─ status.md        # in progress and done
 ```
 :::
@@ -88,10 +90,11 @@ your-repo/
 ├─ .agents/skills/     # how to do repo-specific tasks
 ├─ .codex/
 │  ├─ agents/*.toml    # specialist agents
+│  ├─ hooks/           # gate hook, if you turn it on
 │  └─ hooks.json       # hooks
 └─ docs/slashforge/
    ├─ constitution.md  # rules that never bend
-   ├─ architecture.md  # stack, decisions, release
+   ├─ architecture.md  # stack, commands, decisions
    └─ status.md        # in progress and done
 ```
 :::

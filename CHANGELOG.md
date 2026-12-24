@@ -7,6 +7,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **Rules learned from reviews.** A review finding of the same kind in a second change proposes a project rule, added only on a `yes`.
 - **`/slashforge-release withdraw <version>`** records a pulled release in the changelog, behind a yes, without touching tags. New release entries are dated.
 - **An opt-in gate hook ([#85](https://github.com/rajdeepratan/SlashForge/issues/85)).** `/slashforge-setup` can add a hook that guards push, PR creation, review posting and GitHub release creation: Claude Code asks you, Cursor and Codex block the command. It reads command text, so it does not catch a push hidden in a script or alias. On Codex the gate is not active until each person trusts the repo and approves the hook in `/hooks`.
 - **`/slashforge-release` — creates a version and its tag, the ninth command.** Proposes the next version and changelog entry, updates the version file (through a pull request where the repo needs one), then creates and pushes the tag. An explicit `yes` before the version change and another before the tag; it says first when a merge or tag publishes or deploys by itself. It deploys nothing, and is installed with model invocation off on every host. New guides: `slashforge-workflow-release.md`, `slashforge-workflow-evals.md`.
@@ -15,6 +16,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`evals/` — a fixed task set to compare SlashForge versions** (`quick-change`, `full-feature`, `fix-bug`, `add-tests`) with `scripts/evals.js prepare | score | compare`. The agent run is manual; the fixtures and scoring are deterministic. Source repo only: not in the published package, no new dependency.
 
 ### Changed
+- **The spec home is described in full.** `/slashforge-setup` now has a shape for `constitution.md`, `architecture.md` and `status.md`, and a re-run keeps the sections you added. A change is listed under Active in `status.md` when it is planned.
 - **The dependency audit covers more than npm.** Every changed dependency file is passed, blocked or "not scanned": npm, Yarn, pnpm, pinned Python requirements, Rust, Go and Ruby lockfiles. A vulnerability with no severity blocks unless you accept it.
 - **GitHub Flow is the default branching strategy.** Setup records the strategy a repo already uses, and GitHub Flow when there is no clear one.
 - **The proof for every success criterion is saved.** A full run (and `/slashforge-fix`) writes `proof.md`, which is archived with the change and copied into the PR. A criterion that cannot be checked is marked `not proven` and you are asked about it before the push.

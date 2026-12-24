@@ -104,7 +104,8 @@ brainstorming and go straight to a short plan.)"**
 ## Inline self-review checklist (replaces the full Phase 7 pass)
 <!--/target-->
 
-Before handing off to Phase 8, check every item against the staged diff:
+Before handing off to Phase 8, check every item against the staged diff. Note each failed item in
+`review_findings` (`slashforge-workflow-evals.md`):
 
 - [ ] **Plan match** — every change listed in the Phase 2 plan is implemented; nothing extra has been added
 - [ ] **No debug leftovers** — no `console.log` / `print` / commented-out blocks / `TODO` markers added in this change

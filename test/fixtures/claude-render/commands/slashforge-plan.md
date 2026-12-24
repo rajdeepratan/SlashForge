@@ -38,6 +38,8 @@ questions. Everything they need is in the plan or it does not reach them.
 when the plan is written on the lean/trivial path). See `/HOME/.claude/setup/slashforge/slashforge-spec-home.md`
 for the layout. Do not write plans anywhere else in the repo.
 
+List the change under Active in `docs/slashforge/status.md` if it is not there yet.
+
 They are **Markdown** — living specs that must diff, grep and review in a pull request. Write
 them with a plain file write; there is no splice or shell step (those stay with the
 investigation report).

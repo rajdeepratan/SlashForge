@@ -28,10 +28,10 @@ This is what `/slashforge-code` does. At the four steps marked **You decide** it
 <li class="flow__gate"><strong>4. Branch</strong><em>You decide</em><span>Current branch or a new one.</span></li>
 <li><strong>5. Implement</strong><span>Write the code, tests first.</span></li>
 <li><strong>6. Verify</strong><span>Lint, tests and build must pass, and each success criterion's proof is saved.</span></li>
-<li><strong>7. Review</strong><span>A reviewer agent checks the diff.</span></li>
+<li><strong>7. Review</strong><span>A reviewer agent checks the diff, and changed dependency files are audited.</span></li>
 <li class="flow__gate"><strong>8. Push and PR</strong><em>You decide</em><span>Target branch and reviewers.</span></li>
 <li><strong>9. PR feedback</strong><span>Work through review comments.</span></li>
-<li class="flow__gate"><strong>10. Cleanup</strong><em>You decide</em><span>Delete the branch, archive the specs.</span></li>
+<li class="flow__gate"><strong>10. Cleanup</strong><em>You decide</em><span>Delete the branch, archive the specs. A repeated review mistake becomes a rule if you say yes.</span></li>
 </ol>
 
 `-quick` keeps all four stops and shortens the steps between them. See
