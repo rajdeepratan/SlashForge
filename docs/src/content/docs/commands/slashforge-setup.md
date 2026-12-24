@@ -114,7 +114,9 @@ it, a script in the repo checks each shell command before it runs:
 | Review posting | `gh pr review`, `gh pr comment`, a write through `gh api` to a pull request |
 | GitHub release | `gh release create`, a write through `gh api` to releases |
 
-On Claude Code you get a yes/no prompt, in auto mode too. On Cursor and Codex the
+On Claude Code you get a yes/no prompt. In a live test on Claude Code 2.1.357 the
+prompt still appeared with an always-allow rule for `git push`, in auto mode, in
+bypass mode and for a push by a subagent, and an unattended `-p` run was blocked. On Cursor and Codex the
 command is **blocked** and you run it yourself. The script is copied into the
 repo and committed, so your team gets it too; it applies from the next session. On Codex the gate is not active until each person trusts the repo and approves the hook in `/hooks`.
 

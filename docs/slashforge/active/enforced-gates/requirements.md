@@ -41,9 +41,9 @@ A hook checks each shell command before it runs. For a guarded command:
 - Out of scope: merging a PR, pushes made by other tools such as connectors, a version bump or a SlashForge package release.
 
 ## Success criteria
-- [ ] The hook script asks or denies for every guarded command, per host, and ignores other commands, checked by tests.
-- [ ] It blocks on unreadable input or its own error, checked by a test.
-- [ ] A live Claude Code run shows the prompt in auto mode, and the push does not run when answered no.
-- [ ] Bypass mode and an unattended `-p` run are tried live, and the docs state what happened.
-- [ ] Setup offers it and leaves hooks untouched when declined.
-- [ ] The docs site, README and CHANGELOG describe it, including what it does not catch.
+- [x] The hook script asks or denies for every guarded command, per host, and ignores other commands, checked by tests.
+- [x] It blocks on unreadable input or its own error, checked by a test.
+- [x] A live Claude Code run shows the prompt in auto mode, and the push does not run when answered no.
+- [x] Bypass mode and an unattended `-p` run are tried live, and the docs state what happened.
+- [x] Setup offers it and leaves hooks untouched when declined.
+- [x] The docs site, README and CHANGELOG describe it, including what it does not catch.

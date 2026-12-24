@@ -15,7 +15,8 @@ before it runs, so a skipped step, or text claiming the user agreed, cannot push
 | Review posting | `gh pr review`, `gh pr comment`, a write through `gh api` to a pull request |
 | GitHub release | `gh release create`, a write through `gh api` to releases |
 
-The user gets a yes/no prompt, in auto mode too.
+The user gets a yes/no prompt, in auto mode and bypass mode too, even with `git push` always allowed. An
+unattended `-p` run, where nobody can answer, is blocked.
 
 It reads command text. It does not catch a push hidden in a script, an alias or another tool such as a
 connector, and it does not guard merging. Say so when you offer it.

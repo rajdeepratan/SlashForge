@@ -16,7 +16,8 @@ before it runs, so a skipped step, or text claiming the user agreed, cannot push
 | GitHub release | `gh release create`, a write through `gh api` to releases |
 
 <!--target:claude-->
-The user gets a yes/no prompt, in auto mode too.
+The user gets a yes/no prompt, in auto mode and bypass mode too, even with `git push` always allowed. An
+unattended `-p` run, where nobody can answer, is blocked.
 <!--/target-->
 <!--target:agents-->
 This host's hooks cannot reliably ask, so a guarded command is **blocked** and the user runs it themselves.

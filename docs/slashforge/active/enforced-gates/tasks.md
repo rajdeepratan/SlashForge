@@ -8,5 +8,5 @@
 - [x] Docs site, README, CHANGELOG, including what it does not catch.
 - [x] Verify
 - [x] Remove the deploy matching and guard `gh release create`
-- [ ] Review and security pass (three rounds failed; a fourth follows)
-- [ ] Live test
+- [x] Review and security pass (three rounds failed; the fourth passed)
+- [x] Live test
