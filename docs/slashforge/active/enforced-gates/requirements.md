@@ -25,7 +25,7 @@ A hook checks each shell command before it runs. For a guarded command:
 | Push | `git push` |
 | PR creation | `gh pr create` |
 | Review posting | `gh pr review`, `gh pr comment`, and a write through `gh api` to a pull request |
-| GitHub release | `gh release create` |
+| GitHub release | `gh release create`, a write through `gh api` to releases |
 
 - `/slashforge-setup` offers it. It is off unless the user says yes, is written to the project's hook
   config and is recorded under Automated Behaviors.
@@ -38,7 +38,7 @@ A hook checks each shell command before it runs. For a guarded command:
 - No runtime dependency. No change to the ten phases or four gates, which still ask in chat.
 - It matches command text, so it stops a skipped step, not a deliberate disguise (a wrapper script, an
   alias). The docs say so.
-- Out of scope: merging a PR, pushes made by other tools such as connectors, a version bump or release.
+- Out of scope: merging a PR, pushes made by other tools such as connectors, a version bump or a SlashForge package release.
 
 ## Success criteria
 - [ ] The hook script asks or denies for every guarded command, per host, and ignores other commands, checked by tests.

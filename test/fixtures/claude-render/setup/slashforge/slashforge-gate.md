@@ -6,14 +6,14 @@ description: The opt-in hook that asks or blocks before push, PR creation, revie
 # The SlashForge Gate
 
 The workflow's gates are instructions. This hook is the lock behind them: it checks each shell command
-before it runs, so a skipped step, or text claiming the user agreed, cannot push or publish on its own.
+before it runs, so a skipped step, or text claiming the user agreed, cannot push or create a GitHub release on its own.
 
 | Guarded | Matched as |
 |---|---|
 | Push | `git push` |
 | PR creation | `gh pr create` |
 | Review posting | `gh pr review`, `gh pr comment`, a write through `gh api` to a pull request |
-| GitHub release | `gh release create` |
+| GitHub release | `gh release create`, a write through `gh api` to releases |
 
 The user gets a yes/no prompt, in auto mode too.
 

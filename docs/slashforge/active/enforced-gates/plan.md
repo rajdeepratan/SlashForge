@@ -1,7 +1,7 @@
 # Enforced gates: Plan
 
 ## Design
-- One script, `slashforge-gate.js` (Node built-ins only), for all three hosts: ask, deny or nothing.
+- One script, `slashforge-gate.cjs` (Node built-ins only), for all three hosts: ask, deny or nothing.
 - Setup copies it into the repo (such as `.claude/hooks/`) and commits it; a path into one person's
   install would be missing for teammates, and the command would run unguarded.
 - Deploy matching was removed with the deploy command.

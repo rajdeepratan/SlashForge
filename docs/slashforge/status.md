@@ -4,7 +4,7 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
-- **enforced-gates**: an opt-in hook so nothing is pushed, posted or deployed without a yes (R4). See `active/enforced-gates/`.
+- **enforced-gates**: an opt-in hook so nothing is pushed, posted or released without a yes (R4). See `active/enforced-gates/`.
 
 ## Recently archived
 

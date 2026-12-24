@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh']);
 const WRAPPERS = new Set(['sudo', 'env', 'command', 'exec', 'nohup', 'time', 'timeout', 'nice', 'xargs', 'stdbuf', 'setsid', 'find']);
 const KEYWORDS = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until', '!', '{']);
-const base = (w) => w.slice(w.lastIndexOf('/') + 1);
+const base = (w) => w.slice(w.lastIndexOf('/') + 1).replace(/\.exe$/i, '');
 
 // A heredoc opener at s[i], or null. The tag starts with a letter, so "1<<2" is not one.
 function heredocAt(s, i) {
@@ -216,6 +216,7 @@ function ghApiAction(args) {
     const writes = args.some((a) => /\bmutation\b/.test(a) || /^query=(@|\s*\$(\(\)|\{?\w+\}?)\s*$)/.test(a) || a.startsWith('--input'));
     return writes ? 'gh api graphql' : null;
   }
+  if (/\/releases\/generate-notes$/.test(endpoint)) return null; // only returns text
   const write = (method || (fields ? 'POST' : 'GET')).toUpperCase() !== 'GET';
   return write && /(^|\/)(pulls(\/|\?|$)|releases(\/|\?|$)|issues\/(\d+|comments)(\/|\?|$))/.test(endpoint) ? 'gh api (pull request or release write)' : null;
 }
@@ -245,7 +246,8 @@ function guarded(line) {
 }
 
 function fromPowerShell(command) {
-  return command.replace(/@'[\s\S]*?\n'@|@"[\s\S]*?\n"@/g, "''").replace(/`\r?\n/g, ' ').replace(/`/g, '').replace(/\\/g, '/');
+  // "$url = gh pr create" captures the output of a command that still runs.
+  return command.replace(/(^|[;\n|({])\s*\$[\w:]+\s*=\s*/g, '$1').replace(/@'[\s\S]*?\n'@|@"[\s\S]*?\n"@/g, "''").replace(/`\r?\n/g, ' ').replace(/`/g, '').replace(/\\/g, '/');
 }
 
 // What the hook prints. Never "allow" on Claude Code or Codex: it could skip their own prompts.

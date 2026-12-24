@@ -112,7 +112,7 @@ it, a script in the repo checks each shell command before it runs:
 | Push | `git push` |
 | PR creation | `gh pr create` |
 | Review posting | `gh pr review`, `gh pr comment`, a write through `gh api` to a pull request |
-| GitHub release | `gh release create` |
+| GitHub release | `gh release create`, a write through `gh api` to releases |
 
 On Claude Code you get a yes/no prompt, in auto mode too. On Cursor and Codex the
 command is **blocked** and you run it yourself. The script is copied into the

@@ -148,3 +148,12 @@ test('PowerShell quoting and shell comments do not cause false blocks', () => {
   assert.strictEqual(decision(r, 'claude', "x=$(\n # 1) the user's step\n ls\n)"), null);
   assert.strictEqual(decision(r, 'claude', "cat <<'EOF'\n  EOF\ndon't\nEOF\ngit push"), 'ask');
 });
+
+test('PowerShell captures and .exe names are still caught', () => {
+  const r = repo();
+  const ps = (command) => run(r, 'claude', '', JSON.stringify({ tool_name: 'PowerShell', tool_input: { command } }));
+  for (const c of ['$url = gh pr create --fill', '$out = git push', 'cd x; $o=git push', 'git.exe push', '& "C:\\Git\\bin\\git.exe" push']) {
+    assert.match(ps(c).stdout, /ask/, c);
+  }
+  assert.strictEqual(decision(r, 'claude', 'gh api repos/o/r/releases/generate-notes -f tag_name=v1'), null);
+});
