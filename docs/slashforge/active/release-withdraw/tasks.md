@@ -3,7 +3,7 @@
 ## Task 1: the withdraw flow
 Files: modify the release guide and command file, `test/adlc.test.js`, the fixture
 
-- [ ] Add this test and see it fail:
+- [x] Add this test and see it fail:
 
 ```js
 test('release records a withdrawal behind a yes and leaves tags alone', () => {
@@ -20,11 +20,11 @@ test('release records a withdrawal behind a yes and leaves tags alone', () => {
 });
 ```
 
-- [ ] Write the Withdraw section, the dated entry and the argument
-- [ ] Regenerate the fixture; `npm test` passes; commit
+- [x] Write the Withdraw section, the dated entry and the argument
+- [x] Regenerate the fixture; `npm test` passes; commit
 
 ## Task 2: docs
-- [ ] Release docs page, README, CHANGELOG; docs build and the five checks pass; commit
+- [x] Release docs page, README, CHANGELOG; docs build and the five checks pass; commit
 
 ## Task 3: verify
 - [ ] Code review and security pass
