@@ -33,7 +33,8 @@ Do every step before deciding where to go.
    `Cargo.toml`, `VERSION`, …). More than one package → ask which one, and use only its file, path and tags.
    No version file → this run makes a tag only.
 3. Find the last tag **of that pattern** (`git tag --list '<pattern>' --sort=-v:refname`, such as `v*` or
-   `<package>@*`), never the nearest tag of any kind. No tags yet → the pattern is `v<version>`.
+   `<package>@*`), never the nearest tag of any kind. No tags yet → `v<version>`, or `<package>@<version>` for one package of several.
+   Compare versions as versions: a pre-release such as `1.2.0-rc.1` comes before `1.2.0`.
 4. List the commits since that tag (none → the last 20), limited to the package's path in a monorepo.
 5. Run the repo's test command and, if `gh` is authenticated, read the CI state of `HEAD`. A red or
    pending result is shown at both gates, never hidden — but it is the user's call, not yours.
@@ -44,8 +45,9 @@ Then take the first that applies:
 
 - **A release is waiting for its tag:** the version file holds a version with no tag, and either it is higher
   than the last tag or the history has its `chore(release): <version>` commit → go to R4.
-- **A release is still open:** a `release/<version>` branch or pull request is not merged yet → say which,
-  and stop.
+- **A release is still open:** a `release/<version>` pull request still open, or such a branch with no pull
+  request, whose version is **higher than the one on the base branch** → say which, and stop. A leftover
+  branch of an older or merged release is ignored: a squash merge leaves it looking unmerged.
 - **A version but no tags at all:** ask whether to tag that version as it is (R4) or pick a new one (R2).
 - **No commits since the last tag** → say there is nothing to release, and stop.
 - Otherwise → R2.
@@ -61,7 +63,7 @@ no entry is written.
 Ask: **"Release `<tag>` (was `<last tag>`), N commits, tests <pass|fail>, CI <state>? Changelog entry:
 <entry>. Reply `yes` to make the version change."** Say in the same question what that `yes` pushes: a
 `release/<version>` branch and a pull request, or, where the repo commits to the base directly, a push onto
-`<base>`.
+`<base>`. With no version file it pushes nothing: say that.
 
 Not yes → stop and change nothing. A different version from the user → show the question again with it.
 
@@ -79,12 +81,15 @@ With no version file, skip to R4.
    - **Pull request** (protected base branch, or the repo's rules say so): push the branch, open the PR, and
      stop: *"Merge it, check out `<base>` and pull, then run `/slashforge-release` again to create the tag."*
      Never merge it yourself.
-   - **Direct:** merge it into the base branch and push.
+   - **Direct:** merge it into the base branch and push. A rejected push → report it, say the base branch is
+     ahead of the remote and how to undo that, and stop.
 
 ## R4 — What will be tagged
 
-The base-branch commit that **introduced** the version, which also holds after a squash merge:
-`git log --first-parent -1 --format=%H -S'<version>' <base> -- <version file>`. No version file → `HEAD`.
+The base-branch commit where the version **field** became `<version>`, which also holds after a squash merge.
+List `git log --first-parent --format=%H <base> -- <version file>` (newest first), read the version field in
+each with `git show <sha>:<version file>`, and take the oldest of the unbroken run that reads `<version>`.
+Never search for the number as text: a dependency can carry the same one. No version file → `HEAD`.
 Later commits are not part of this release: say how many there are. Confirm the version file at that commit
 reads `<version>` and that no `<tag>` exists locally or on the remote. If the tag exists, stop: never move or
 reuse a tag.

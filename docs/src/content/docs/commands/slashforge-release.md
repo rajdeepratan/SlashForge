@@ -27,7 +27,7 @@ several merged changes.
    what a release triggers.
 2. **Version gate.** Proposes the next version and the changelog entry, then waits for `yes`.
 3. **Version change.** Updates the version file and changelog on a `release/` branch. Where your base
-   branch needs a pull request, it opens one and stops: merge it, then run the command again.
+   branch needs a pull request, it opens one and stops: merge it, check out the base branch and pull, then run the command again.
 4. **Tag gate.** Shows the exact tag and push commands, then waits for `yes`.
 
 A repository with no version file gets the tag only.

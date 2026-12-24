@@ -22,7 +22,7 @@
   <strong><a href="https://www.rajdeepratan.com/slashforge/">📖 Documentation</a></strong>
 </p>
 
-One command (`npx slashforge`) installs nine spec-driven workflow commands into **Claude Code**, **Cursor** and **Codex**: setup, code, investigate, fix, resume, review-pr, test, refactor, release. They cover the full lifecycle from repo bootstrap through a recorded design decision, investigation-driven bug fixes, security-audited PRs, spec-based test coverage, zero-functional-change refactors, crash-safe resumable runs, and version tagging that waits for your yes, and a path from production signals back to a fix.
+One command (`npx slashforge`) installs nine spec-driven workflow commands into **Claude Code**, **Cursor** and **Codex**: setup, code, investigate, fix, resume, review-pr, test, refactor, release. They cover the full lifecycle from repo bootstrap through a recorded design decision, investigation-driven bug fixes, security-audited PRs, spec-based test coverage, zero-functional-change refactors, crash-safe resumable runs, and version tagging that waits for your yes, plus a path from production signals back to a fix.
 
 The commands have the same name everywhere: `/slashforge-code` in Claude Code and Cursor,
 `$slashforge-code` in Codex, which invokes every skill with `$`.

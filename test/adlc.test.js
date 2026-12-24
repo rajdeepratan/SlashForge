@@ -66,7 +66,9 @@ test('release creates a version and tag behind two explicit yeses, on every host
     assert.ok(r1.indexOf('What happens by itself') < r1.indexOf('go to R4'), `${h}: resume must not skip the warning`);
     assert.match(r1, /never the nearest tag of any kind/, `${h}: monorepo tags`);
     assert.match(r1, /A release is still open.*A version but no tags/s, `${h}: re-run states`);
-    assert.match(section(4), /\*\*introduced\*\* the version/, `${h}: tags the release commit, not HEAD`);
+    assert.match(section(4), /version \*\*field\*\* became.*Never search for the number as text/s, `${h}: tags the release commit`);
+    assert.doesNotMatch(section(4), /-S'/, `${h}: a text search also matches a dependency's version`);
+    assert.match(r1, /higher than the one on the base branch/, `${h}: a squash-merged leftover branch must not block`);
     assert.match(body, /git tag -a <tag> <sha>.*git push origin <tag>.*Reply `yes`/s, `${h}: tag gate shows the commands`);
     assert.match(body, /## R5 — Tag gate/, `${h}: tag gate section`);
     assert.match(body, /pull request/i, `${h}: version change through a PR`);
