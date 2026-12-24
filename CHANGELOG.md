@@ -13,6 +13,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`evals/` — a fixed task set to compare SlashForge versions** (`quick-change`, `full-feature`, `fix-bug`, `add-tests`) with `scripts/evals.js prepare | score | compare`. The agent run is manual; the fixtures and scoring are deterministic. Source repo only: not in the published package, no new dependency.
 
 ### Changed
+- **GitHub Flow is the default branching strategy.** Setup records the strategy a repo already uses, and GitHub Flow when there is no clear one.
 - **The proof for every success criterion is saved.** A full run (and `/slashforge-fix`) writes `proof.md`, which is archived with the change and copied into the PR. A criterion that cannot be checked is marked `not proven` and you are asked about it before the push.
 - **Risky changes always take the full path.** A change to authentication, permissions, payments, personal data, secrets, database migrations, CI, or release and deploy files is never trivial and cannot be run with `-quick`. `/slashforge-fix` hands it to `/slashforge-code`. The check runs at intake and again before verification.
 - **Docs show the whole picture.** New "How it works" and "Folder structure" pages with diagrams and a command chooser, and fixes for stale report paths and formats, the list of files written, and Codex's layout.

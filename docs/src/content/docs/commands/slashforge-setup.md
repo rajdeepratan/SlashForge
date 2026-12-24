@@ -64,6 +64,13 @@ the header. See the CLI reference for
 | Hooks | Automated behaviours | `.codex/hooks.json` |
 :::
 
+## Branching
+
+The git rule records the strategy your repo already uses. With no clear one, setup
+writes **GitHub Flow**: `main` is always releasable, each change is a short-lived
+branch off it merged through a pull request, and releases are tags on `main`.
+You can change it.
+
 ## The spec home
 
 Setup also scaffolds the **spec home** — the Markdown source of truth the

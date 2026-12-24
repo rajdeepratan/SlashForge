@@ -22,6 +22,8 @@ It is not on npm yet, so it can change without breaking anyone.
 SlashForge has no deploy command for now. Setup no longer asks about deploy commands, and
 `/slashforge-investigate` no longer reads a release record.
 
+Setup records the repo's own branching strategy, and GitHub Flow when there is no clear one.
+
 ## Constraints & out of scope
 - Runs only when the user types it.
 - Out of scope: deploying, a `/slashforge-deploy` command, a GitHub Release, publishing a package, this

@@ -345,3 +345,10 @@ test('unproven rows are asked about before anything is pushed', () => {
     assert.match(body, /what the user reports.*secret/is, `${h}: user reports are committed too`);
   });
 });
+
+test('setup records the repo\'s branching strategy, GitHub Flow when there is none', () => {
+  everyHost('slashforge-rules.md', (body, h) => {
+    assert.match(body, /follow the one the repo already uses.*No clear pattern → \*\*GitHub Flow\*\*/s, h);
+    assert.ok(lines(body) <= 200, h);
+  });
+});
