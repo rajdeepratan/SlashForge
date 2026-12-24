@@ -94,11 +94,14 @@ const RELEASE = `# Arch
 | Deploy | \`npm test\` |
 `;
 
-test('deploy and rollback commands come from the release sections', () => {
+test('deploy and rollback match the whole recorded line in the release sections', () => {
   const r = repo(RELEASE);
-  for (const c of ['npm run deploy', 'npm run build && npm run deploy', 'cd x && npm run deploy -- --force',
-    './ops/rollback.sh staging']) assert.strictEqual(decision(r, 'claude', c), 'ask', c);
-  for (const c of ['npm run deploy:preview', 'curl -f https://x/health', 'npm test', 'none', './ops/rollback.sh prod']) {
+  for (const c of ['npm run build && npm run deploy', 'cd x && npm run build && npm run deploy -- --force',
+    'bash -c "npm run build && npm run deploy"', './ops/rollback.sh staging', 'FOO=1 ./ops/rollback.sh staging']) {
+    assert.strictEqual(decision(r, 'claude', c), 'ask', c);
+  }
+  for (const c of ['npm run deploy', 'npm run build', 'npm run deploy && npm run build', './ops/rollback.sh prod',
+    'echo "npm run build && npm run deploy"', 'curl -f https://x/health', 'npm test', 'none']) {
     assert.strictEqual(decision(r, 'claude', c), null, c);
   }
 });
@@ -175,20 +178,12 @@ function matches(cell, yes, no) {
   for (const c of no) assert.strictEqual(decision(r, 'claude', c), null, `${cell} should not guard: ${c}`);
 }
 
-test('preparation steps of a recorded deploy stay free', () => {
-  matches('`npm run build && npm run deploy`', ['npm run deploy'], ['npm run build']);
-  matches('`npm ci && make ship`', ['make ship'], ['npm ci']);
-  matches('`test -f dist && make deploy \\| tee log`', ['make deploy'], ['test -f dist', 'tee log']);
-  matches('`npm run build`', ['npm run build'], []);
-});
-
-test('the usual ways of running a recorded command are recognised', () => {
-  matches('`./ops/deploy.sh`', ['bash ops/deploy.sh', 'sh ./ops/deploy.sh', 'ops/deploy.sh', 'cd ops && ./deploy.sh'],
-    ['cat ops/deploy.sh']);
-  matches('`fly deploy --app <app>`', ['fly deploy --app foo', 'fly deploy'], ['fly status']);
-  matches('`VERSION=$TAG ./rollback.sh $PREV`', ['./rollback.sh v1', './rollback.sh'], []);
-  matches('`npm run deploy` (prod)', ['npm run deploy'], []);
-  matches('`vercel --prod`', ['vercel --yes --prod'], ['vercel', 'vercel logs']);
+test('a recorded command is matched as written, without guessing', () => {
+  matches('`npm run deploy`', ['npm run deploy', 'npm run deploy -- --force'], ['npm run deploy:preview', 'npm run build']);
+  matches('`VERSION=$TAG ./ops/deploy.sh $(git rev-parse HEAD)`', ['VERSION=$TAG ./ops/deploy.sh $(git rev-parse HEAD)'],
+    ['git rev-parse HEAD', './ops/deploy.sh']);
+  matches('`make deploy \\| tee log`', ['make deploy | tee log'], ['tee log', 'make deploy']);
+  matches('`npm run deploy` (needs `docker`)', ['npm run deploy'], ['docker ps']);
   matches('on merge (GitHub Actions)', [], ['on merge']);
 });
 
@@ -198,24 +193,10 @@ test('a release step written in prose never blocks other commands', () => {
   }
 });
 
-test('common build, test and install steps of a recorded deploy stay free', () => {
-  matches('`pip install -r r.txt && pytest && ./deploy.sh`', ['./deploy.sh'], ['pytest', 'pip install -r r.txt']);
-  matches('`go test ./... && goreleaser release`', ['goreleaser release'], ['go test ./...']);
-  matches('`cargo build --release && fly deploy`', ['fly deploy'], ['cargo build --release']);
-  matches('`docker build -t app . && docker push app`', ['docker push app'], ['docker build -t app .']);
-  matches('`rm -rf dist && vite build && wrangler pages deploy dist`', ['wrangler pages deploy dist'],
-    ['rm -rf dist', 'vite build']);
-  matches('`npm run build:prod && firebase deploy`', ['firebase deploy'], ['npm run build:prod']);
-});
-
-test('a placeholder keeps the text around it, and flags after a subcommand are optional', () => {
-  matches('`make deploy-$ENV`', ['make deploy-prod'], ['make test', 'make lint']);
-  matches('`npm run deploy:$ENV`', ['npm run deploy:prod'], ['npm run dev']);
-  matches('`./deploy-<env>.sh`', ['./deploy-prod.sh', 'bash deploy-prod.sh'], ['./build.sh']);
-  matches('`fly deploy --remote-only`', ['fly deploy'], ['fly logs']);
-  matches('`./ops/deploy.sh`', ['bash -x ops/deploy.sh', 'source ops/deploy.sh', '. ./ops/deploy.sh'], []);
-  matches('`make api` then `make web`', ['make api', 'make web'], ['make test']);
-  matches('manual-deploy.sh', ['./manual-deploy.sh'], []);
+test('a recorded Windows path is matched under PowerShell', () => {
+  const r = rec('`.\\scripts\\deploy.ps1 -Env prod`');
+  const p = run(r, 'claude', '', JSON.stringify({ tool_name: 'PowerShell', tool_input: { command: '.\\scripts\\deploy.ps1 -Env prod' } }));
+  assert.match(p.stdout, /ask/);
 });
 
 test('PowerShell quoting and shell comments do not cause false blocks', () => {

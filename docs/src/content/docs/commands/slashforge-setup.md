@@ -108,13 +108,15 @@ it, a script in the repo checks each shell command before it runs:
 | Push | `git push` |
 | PR creation | `gh pr create` |
 | Review posting | `gh pr review`, `gh pr comment`, a write through `gh api` to a pull request |
-| Deploy and rollback | the commands in your `## Release` sections |
+| Deploy and rollback | the whole line recorded in your `## Release` sections |
 
 On Claude Code you get a yes/no prompt, in auto mode too. On Cursor and Codex the
 command is **blocked** and you run it yourself. The script is copied into the
 repo and committed, so your team gets it too; it applies from the next session. On Codex the gate is not active until each person trusts the repo and approves the hook in `/hooks`.
 
-**What it does not catch.** It reads the command's text, so it stops a skipped
+**What it does not catch.** A part of a recorded deploy line run on its own:
+with `npm run build && npm run deploy` recorded, `npm run deploy` alone is not
+guarded, so record the deploy command by itself when that matters. It reads the command's text, so it stops a skipped
 step, not a disguise: a push inside a script or an alias gets through, as does
 one made by another tool such as a connector. Merging is not guarded. A hook that
 times out may not block, and it can be removed from the hook config by anyone who

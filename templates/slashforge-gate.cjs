@@ -243,91 +243,40 @@ function releaseCommands(markdown) {
     if (line.startsWith('## ')) inRelease = /^## Release( \(.+\))?\s*$/.test(line);
     const m = inRelease && /^\|\s*(Deploy|Rollback)\s*\|\s*(.*?)\s*\|\s*$/.exec(line);
     if (!m) continue;
-    const quoted = [...m[2].matchAll(/`+([^`]+)`+/g)].map((q) => q[1]);
-    for (const text of quoted.length ? quoted : [m[2]]) {
-      const cmd = text.replace(/\\\|/g, '|').trim();
-      if (cmd && !/^(none|n\/a|manual|on merge)(?![\w./-])/i.test(cmd)) out.push(cmd);
-    }
+    const quoted = /`+([^`]+)`+/.exec(m[2]);
+    const cmd = (quoted ? quoted[1] : m[2]).replace(/\\\|/g, '|').trim();
+    if (cmd && !/^(none|n\/a|manual|on merge)(?![\w./-])/i.test(cmd)) out.push(cmd);
   }
   return out;
 }
 
-// Parts of a compound deploy command that only prepare or report, and so stay free.
-const PREPARATION = [
-  /^(cd|echo|export|source|\.|true|set|test|\[|tee|cat|grep|head|tail|sleep|date|mkdir|rm|cp|pytest|tsc|eslint)( |$)/,
-  /^(npm|pnpm|yarn|bun)( run)? (ci|install|build|test|lint)(:\S+)?( |$)/,
-  /^(pip3?|poetry|bundle|composer) install( |$)/,
-  /^(go (build|test|vet|mod)|cargo (build|test|check)|docker build|(vite|next|astro) build)( |$)/,
-  /^((make|mvn|gradle|\.\/gradlew) (build|test|clean)|git (pull|fetch|checkout|switch|status))( |$)/,
-];
-
-const PLACEHOLDER = /\$\{?\w*\}?|<[^>]*>/;
-const isPlaceholder = (w) => PLACEHOLDER.test(w);
-const isBlank = (w) => w.replace(new RegExp(PLACEHOLDER, 'g'), '') === '';
-
-// A recorded word with a placeholder still has to match the text around it: "deploy-$ENV".
-function sameWord(word, recorded) {
-  if (!isPlaceholder(recorded)) return word === recorded;
-  const literal = recorded.split(new RegExp(PLACEHOLDER, 'g'));
-  return new RegExp(`^${literal.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(word);
-}
-
-// `bash -x ./ops/x.sh`, `source ops/x.sh`, `ops/x.sh` and `./ops/x.sh` are the same run.
-function runForm(words) {
-  let w = words;
-  if (SHELLS.has(base(w[0])) || w[0] === 'source' || w[0] === '.') {
-    const at = w.findIndex((a, i) => i > 0 && !a.startsWith('-'));
-    if (at > 0) w = w.slice(at);
-  }
-  return [w[0].replace(/^\.\//, ''), ...w.slice(1)];
-}
-
-// The program and its subcommands must lead, in order. Flags narrow the match only when there is no
-// subcommand, as in "vercel --prod".
-function runsRecorded(words, recorded) {
-  const w = runForm(words);
-  const r = runForm(recorded);
-  if (r[0].includes('/') && !w[0].includes('/')) r[0] = base(r[0]);
-  let n = 1;
-  while (n < r.length && !r[n].startsWith('-') && !isBlank(r[n])) n++;
-  if (!r.slice(0, n).every((part, i) => w[i] !== undefined && sameWord(w[i], part))) return false;
-  if (n > 1) return true;
-  // A flag whose value is a placeholder is optional: the deploy runs without it too.
-  return r.slice(n).every((part, i, rest) => isPlaceholder(part)
-    || (part.startsWith('-') && rest[i + 1] !== undefined && isPlaceholder(rest[i + 1]))
-    || w.slice(n).includes(part));
-}
+// Leading NAME=value words do not change which command runs.
+const bare = (words) => words.slice(words.findIndex((w) => !/^[A-Za-z_]\w*=/.test(w)));
 
 // A release cell may hold prose ("Vercel's dashboard"): it must never block unrelated commands.
-function parseRecorded(command) {
-  // "<app>" would otherwise be read as a redirection.
-  const text = command.replace(/<[\w .:-]+>/g, '$PLACEHOLDER');
+function recordedSegments(command) {
   try {
-    return commands(text);
+    return segments(command).map(bare);
   } catch {
-    return [text.split(/\s+/)];
+    return [command.split(/\s+/)];
   }
 }
 
-function recordedCommands(release) {
-  return release.flatMap((command) => {
-    const parts = parseRecorded(command);
-    const acting = parts.filter((w) => !PREPARATION.some((re) => re.test(w.join(' '))));
-    return acting.length ? acting : parts;
-  });
+// The whole recorded line, in order, extra arguments allowed. Nothing is guessed about which part of it
+// deploys, so a part run by hand is not matched.
+function runsRecorded(ran, recorded) {
+  return ran.some((_, at) => recorded.every((part, i) => part.every((word, j) => ran[at + i] && ran[at + i][j] === word)));
 }
 
 // The guarded action a command line would perform, or null.
 function guarded(line, release = []) {
-  const recorded = recordedCommands(release);
-  for (const words of commands(line)) {
+  const ran = commands(line);
+  for (const words of ran) {
     const name = base(words[0]);
     const action = name === 'git' ? gitAction(words.slice(1)) : name === 'gh' ? ghAction(words.slice(1)) : null;
     if (action) return action;
-    const hit = recorded.find((r) => runsRecorded(words, r));
-    if (hit) return hit.join(' ');
   }
-  return null;
+  return release.find((command) => runsRecorded(ran, recordedSegments(command))) || null;
 }
 
 // The script lives at <repo>/.<host>/hooks/, so the release file is found from there, not from cwd.
@@ -353,8 +302,12 @@ function respond(host, input, release) {
     if (input.tool_name === 'Monitor' && input.tool_input) return null;
     throw new Error('no command in the hook input');
   }
-  if (input.tool_name === 'PowerShell') command = fromPowerShell(command);
-  const action = guarded(command, release);
+  let recorded = release;
+  if (input.tool_name === 'PowerShell') {
+    command = fromPowerShell(command);
+    recorded = release.map(fromPowerShell);
+  }
+  const action = guarded(command, recorded);
   if (!action) return host === 'cursor' ? { permission: 'allow' } : null;
   if (host === 'claude') {
     return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask',
