@@ -352,3 +352,11 @@ test('setup records the repo\'s branching strategy, GitHub Flow when there is no
     assert.ok(lines(body) <= 200, h);
   });
 });
+
+test('release deletes its branch only after the tag, and never forces it', () => {
+  everyHost('slashforge-workflow-release.md', (body, h) => {
+    const r5 = body.slice(body.indexOf('## R5 —'), body.indexOf('## R6 —'));
+    assert.match(r5, /Once the tag is pushed.*`git branch -d`\. If git refuses/s, h);
+    assert.doesNotMatch(body, /git branch -D/, h);
+  });
+});

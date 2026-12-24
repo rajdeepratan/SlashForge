@@ -105,6 +105,9 @@ Not yes → stop. The version change stays; a later run finds it waiting and ask
 `yes` → run exactly those commands. A rejected push → report it and delete only the local tag you just
 made. Never force-push.
 
+Once the tag is pushed, delete the local `release/<version>` branch with `git branch -d`. If git refuses, as it
+does after a squash merge, leave it and say so.
+
 ## R6 — Report
 
 One line: the tag, the commit, and anything now running by itself because of it.
