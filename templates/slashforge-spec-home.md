@@ -133,7 +133,7 @@ into `architecture.md` under `## Design decisions`, one entry per decision:
 `- **<change-slug>** (<merge date>) — <decision>. Why: <reason>.` A lasting decision is one a future
 contributor would otherwise have to rediscover (a pattern, a boundary, a format); a one-off
 implementation detail is not. No Design section (lean, trivial, fix, refactor) → nothing to copy.
-`summary.md` (the run metrics) is defined in `slashforge-workflow-evals.md`.
+`summary.md` (the run metrics and review findings) is defined in `slashforge-workflow-evals.md`.
 
 The lean path (`/slashforge-code -quick`) writes a lean `plan.md` + `tasks.md` and
 skips `requirements.md`. A trivial change that never created an `active/<change>/`

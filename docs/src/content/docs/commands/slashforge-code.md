@@ -248,7 +248,7 @@ result is checked by code.
 ## Rules learned from reviews
 
 Each serious review finding, and each pull request comment you had fixed, is
-noted and saved with the finished change. When the same kind of mistake shows up
+noted and saved when the finished change is archived. When the same kind of mistake shows up
 in a second change, you are asked whether to add a rule:
 
 ```text

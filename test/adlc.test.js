@@ -396,3 +396,11 @@ test('a review finding repeated across changes proposes a rule behind a yes', ()
   assert.match(fs.readFileSync(path.join(TEMPLATES, 'slashforge-workflow.md'), 'utf8'), /review_findings/);
   assert.match(fs.readFileSync(path.join(TEMPLATES, 'slashforge-workflow-resume.md'), 'utf8'), /review_findings/);
 });
+
+test('PR comments are captured at Phase 9 and on resume', () => {
+  const wf = fs.readFileSync(path.join(TEMPLATES, 'slashforge-workflow.md'), 'utf8');
+  const nine = wf.slice(wf.indexOf('## Phase 9'), wf.indexOf('## Phase 10'));
+  assert.match(nine, /review_findings/);
+  const resume = fs.readFileSync(path.join(TEMPLATES, 'slashforge-workflow-resume.md'), 'utf8');
+  assert.match(resume.slice(resume.indexOf('## Feedback re-entry')), /review_findings/);
+});

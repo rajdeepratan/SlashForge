@@ -296,7 +296,7 @@ Detects whether the repo is fresh or already has a setup, and acts accordingly.
 ```
 /slashforge-code
 ```
-Freeform workflow. Starts with *"What do you want to build, fix, or change?"* and walks through ten phases, pausing at four gates where it stops and waits for you.
+Freeform workflow. Starts with *"What do you want to build, fix, or change?"* and walks through ten phases, pausing at four gates where it stops and waits for you (plus a question at the end if a review mistake has repeated).
 
 | # | Phase | What happens |
 | --- | --- | --- |
