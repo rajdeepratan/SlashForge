@@ -47,7 +47,8 @@ Then take the first that applies:
   than the last tag or the history has its `chore(release): <version>` commit → go to R4.
 - **A release is still open:** a `release/<version>` pull request still open, or such a branch with no pull
   request, whose version is **higher than the one on the base branch** → say which, and stop. A leftover
-  branch of an older or merged release is ignored: a squash merge leaves it looking unmerged.
+  branch of an older or merged release is ignored: a squash merge leaves it looking unmerged. A
+  `release/withdraw-*` branch is not an open release.
 - **A version but no tags at all:** ask whether to tag that version as it is (R4) or pick a new one (R2).
 - **No commits since the last tag** → say there is nothing to release, and stop.
 - Otherwise → R2.
@@ -57,7 +58,7 @@ Then take the first that applies:
 Pick the next version: the `patch` / `minor` / `major` argument if given; otherwise from the commits —
 a breaking change → major, else a feature → minor, else patch. No version and no tag yet → `0.1.0`.
 
-Draft the changelog entry from the commits, in the file's existing style. No changelog, or no version file →
+Draft the changelog entry, dated today, from the commits, in the file's existing style (none → `## [<version>] - <date>`). No changelog, or no version file →
 no entry is written.
 
 Ask: **"Release `<tag>` (was `<last tag>`), N commits, tests <pass|fail>, CI <state>? Changelog entry:
@@ -111,6 +112,23 @@ does after a squash merge, leave it and say so.
 ## R6 — Report
 
 One line: the tag, the commit, and anything now running by itself because of it.
+
+## Withdraw
+
+`/slashforge-release withdraw <version>` records that a release was pulled. It records only: nothing is
+reverted, redeployed or rolled back. Run it instead of R1 to R6.
+
+1. Check: base branch clean and in sync (`git fetch --tags`), the version's tag exists, the changelog has its
+   entry, and the entry is not already marked `Withdrawn`. Anything missing → say which and change nothing.
+2. Ask for the reason and the version they went back to, if not given.
+3. Draft one line under the entry's heading: `Withdrawn <date>: <reason>. Rolled back to <version>.` Leave
+   the second sentence out when they did not roll back. The reason is theirs, kept to one line.
+4. Ask: **"Add this to the changelog: `<note>`? Reply `yes`."** Say what that `yes` pushes, as R2 does, and
+   anything a push triggers. Not yes → change nothing.
+5. On `yes`, commit only that line as `docs(release): withdraw <version>` on `release/withdraw-<version>`, and get
+   it onto the base branch as in R3 step 5: a pull request where needed (never merged by you), else direct.
+
+Never move or delete a tag. The next release still counts up from the last one.
 
 ## What this flow never does
 

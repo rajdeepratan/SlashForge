@@ -360,3 +360,16 @@ test('release deletes its branch only after the tag, and never forces it', () =>
     assert.doesNotMatch(body, /git branch -D/, h);
   });
 });
+
+test('release records a withdrawal behind a yes and leaves tags alone', () => {
+  everyHost('slashforge-workflow-release.md', (body, h) => {
+    const w = body.slice(body.indexOf('## Withdraw'), body.indexOf('## What this flow never does'));
+    assert.match(w, /Withdrawn <date>: <reason>\. Rolled back to <version>\./, h);
+    assert.match(w, /Reply `yes`/, h);
+    assert.match(w, /Never move or delete a tag/, h);
+    assert.match(w, /change nothing/, h);
+    assert.match(body, /changelog entry, dated/, h);
+    assert.ok(lines(body) <= 200, h);
+  });
+  assert.match(render(path.join('slashforge', 'release.md'), 'claude'), /withdraw <version>/);
+});
