@@ -6,6 +6,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [5.4.0] - 2026-12-23
+
 ### Added
 - **Rules learned from reviews.** A review finding of the same kind in a second change proposes a project rule, added only on a `yes`.
 - **`/slashforge-release withdraw <version>`** records a pulled release in the changelog, behind a yes, without touching tags. New release entries are dated.
