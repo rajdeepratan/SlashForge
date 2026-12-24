@@ -59,7 +59,14 @@ test('/slashforge-release is a registered command, and its guide is registered',
 
 test('release creates a version and tag behind two explicit yeses, on every host', () => {
   everyHost('slashforge-workflow-release.md', (body, h) => {
-    assert.match(body, /Release `<tag>`.*Reply `yes`/s, `${h}: version gate`);
+    const section = (n) => body.slice(body.indexOf(`## R${n} —`), body.indexOf(`## R${n + 1} —`));
+    assert.match(section(2), /Release `<tag>`.*Reply `yes`.*what that `yes` pushes.*Not yes → stop/s, `${h}: version gate`);
+    assert.match(section(5), /Reply `yes` to run them.*Not yes → stop/s, `${h}: tag gate`);
+    const r1 = section(1);
+    assert.ok(r1.indexOf('What happens by itself') < r1.indexOf('go to R4'), `${h}: resume must not skip the warning`);
+    assert.match(r1, /never the nearest tag of any kind/, `${h}: monorepo tags`);
+    assert.match(r1, /A release is still open.*A version but no tags/s, `${h}: re-run states`);
+    assert.match(section(4), /\*\*introduced\*\* the version/, `${h}: tags the release commit, not HEAD`);
     assert.match(body, /git tag -a <tag> <sha>.*git push origin <tag>.*Reply `yes`/s, `${h}: tag gate shows the commands`);
     assert.match(body, /## R5 — Tag gate/, `${h}: tag gate section`);
     assert.match(body, /pull request/i, `${h}: version change through a PR`);

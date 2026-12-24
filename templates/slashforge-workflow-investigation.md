@@ -73,7 +73,7 @@ issue's investigation, plan and tasks live together.
 # Investigation — <short-symptom>
 
 **Summary:** <one-line conclusion — confirmed / not reproducible / intended behaviour / needs more info>
-**Severity:** <critical | high | medium | low | unknown> · **First seen:** <tag or short SHA, or unknown> · **Source:** <alert | log | issue | release | report>
+**Severity:** <critical | high | medium | low | unknown> · **First seen:** <tag or short SHA, or unknown> · **Source:** <alert | log | issue | report>
 
 ## Reproduction
 Exact steps as an ordered list, or a paragraph explaining "unable to reproduce" and what was tried.
@@ -124,10 +124,10 @@ Write exactly this schema — every key is required, even when a value is empty 
     { "filepath": "path/to/file.ts", "line_numbers": [42, 118] }
   ],
   "suggested_approach": "string",
-  "source": "alert | log | issue | release | report",
+  "source": "alert | log | issue | report",
   "severity": "critical | high | medium | low | unknown",
   "first_seen_version": "tag or short SHA, or unknown",
-  "incident_ref": "issue URL, alert id, or release run_id — empty if none"
+  "incident_ref": "issue URL or alert id — empty if none"
 }
 ```
 

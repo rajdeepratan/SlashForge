@@ -22,7 +22,7 @@
   <strong><a href="https://www.rajdeepratan.com/slashforge/">📖 Documentation</a></strong>
 </p>
 
-One command (`npx slashforge`) installs nine spec-driven workflow commands into **Claude Code**, **Cursor** and **Codex**: setup, code, investigate, fix, resume, review-pr, test, refactor, release. They cover the full lifecycle from repo bootstrap through a recorded design decision, investigation-driven bug fixes, security-audited PRs, spec-based test coverage, zero-functional-change refactors, crash-safe resumable runs, and a gated release with a path back from production.
+One command (`npx slashforge`) installs nine spec-driven workflow commands into **Claude Code**, **Cursor** and **Codex**: setup, code, investigate, fix, resume, review-pr, test, refactor, release. They cover the full lifecycle from repo bootstrap through a recorded design decision, investigation-driven bug fixes, security-audited PRs, spec-based test coverage, zero-functional-change refactors, crash-safe resumable runs, and version tagging that waits for your yes, and a path from production signals back to a fix.
 
 The commands have the same name everywhere: `/slashforge-code` in Claude Code and Cursor,
 `$slashforge-code` in Codex, which invokes every skill with `$`.
@@ -387,6 +387,14 @@ Requires `gh` installed and authenticated: checked up front, so it stops with in
 
 **Nothing is tagged without your explicit `yes`**, and `/slashforge-release` deploys nothing.
 
+A pasted alert, log excerpt or GitHub issue goes to `/slashforge-investigate`, which records the severity and the first version the bug appeared in. `/slashforge-fix` then writes the regression test, links it back to the incident report, and the fix goes into the next version. There is no daemon and no hosted monitor: you or your alerting tool supply the signal.
+
+**Saved proof.** A full run records what proved each success criterion in `proof.md`, archived with the change and copied into the PR. A criterion the agent cannot check is marked `not proven`, and you are asked about it before anything is pushed. `/slashforge-fix` records its regression test the same way; lean and trivial runs have no criteria and write none.
+
+**Design decisions and run metrics.** A full `/slashforge-code` plan carries a **Design** section (options considered, the choice and why, interfaces, data changes) that you approve at the same Phase 3 gate; lean and trivial runs skip it. On merge, the lasting decisions are copied into `architecture.md`. Each run also counts verify retries, review failures and gate rejections in its checkpoint and writes them to `docs/slashforge/archive/<change>/summary.md`. Maintainers can compare two SlashForge versions on the same fixed tasks with the repo's `evals/` set (source repo only, not shipped); see `evals/README.md`.
+
+---
+
 ## `/slashforge-setup` vs a built-in starter
 
 Claude Code and Codex each ship an `/init` that writes one starter file: `CLAUDE.md` in Claude Code, `AGENTS.md` in Codex. In Cursor the equivalent is asking the agent to write your rules. They are complementary to setup, not competitors:
@@ -396,7 +404,7 @@ Claude Code and Codex each ship an `/init` that writes one starter file: `CLAUDE
 | Creates | One entry file (`CLAUDE.md` or `AGENTS.md`; Claude Code adds skills/hooks with `CLAUDE_CODE_NEW_INIT=1`) | The whole layout: entry file, rules, skills, agents, commands, hooks (`.claude/`, `.cursor/` or `.codex/`) |
 | Approach | Discovers and suggests: opinion-light | Opinionated: enforces multi-agent layout, 200-line cap, global vs specialist split |
 | Agents | None | Mandatory: `developer`, `code-reviewer`, `git`, plus specialists |
-| Workflow | None | Nine commands: `/slashforge-setup` (setup), `/slashforge-code` (full flow, `-quick` for lean), `/slashforge-investigate` (read-only research), `/slashforge-fix` (investigation → patch), `/slashforge-resume` (resume from checkpoint), `/slashforge-review-pr` (PR review), `/slashforge-test` (spec-based test coverage), `/slashforge-refactor` (zero-functional-change refactor), `/slashforge-release` (gated deploy with health check and rollback) |
+| Workflow | None | Nine commands: `/slashforge-setup` (setup), `/slashforge-code` (full flow, `-quick` for lean), `/slashforge-investigate` (read-only research), `/slashforge-fix` (investigation → patch), `/slashforge-resume` (resume from checkpoint), `/slashforge-review-pr` (PR review), `/slashforge-test` (spec-based test coverage), `/slashforge-refactor` (zero-functional-change refactor), `/slashforge-release` (version and tag behind your yes) |
 | Monorepo | Single-repo focused | Root + per-app entry file flow |
 | Existing setup | Suggests improvements to the entry file | Full Update flow: reads your existing setup and fills gaps |
 
