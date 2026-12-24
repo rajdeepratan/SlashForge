@@ -235,8 +235,10 @@ or **not scanned** with the reason. The result also goes in the pull request.
 | `Gemfile.lock` | `bundle-audit` |
 
 High and critical vulnerabilities block, as does one with no severity given
-(`pip-audit` and `govulncheck` findings always block). You can accept a finding by
-naming it, and the pull request records that.
+(`pip-audit` and `govulncheck` findings always block). You can accept a finding
+that has no severity by naming it, and the pull request records that. A high or
+critical one cannot be accepted. An out-of-date lockfile counts as not scanned,
+and `pip-audit` checks only the packages your file lists.
 
 Anything else, such as `pyproject.toml`, unpinned requirements or `pom.xml`, is
 **not scanned**, which does not block. SlashForge never installs an audit tool, and

@@ -351,3 +351,13 @@ test('every changed dependency file gets a result or "not scanned"', () => {
   assert.match(body, /empty temporary folder/);
   assert.match(body, /PR body/);
 });
+
+test('the audit cannot be silenced by a PR, a stale lockfile or acceptance', () => {
+  const body = read('slashforge-workflow-security.md');
+  assert.match(body, /\*\*trimmed\*\* manifest/);
+  assert.match(body, /auditConfig/);
+  assert.match(body, /lockfile out\s+of date/);
+  assert.match(body, /High or\s+Critical finding cannot be accepted/);
+  assert.match(body, /non-zero exit with a report is a result/);
+  assert.match(read('slashforge-workflow-quick.md'), /slashforge-workflow-security\.md.*Track A/s);
+});

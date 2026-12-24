@@ -34,8 +34,8 @@ Rewrite Track A of the security guide as a table of dependency files, safe comma
 - **Why those commands** (from each tool's docs): plain `pip-audit -r` is equivalent to `pip install -r`;
   `cargo audit` with no lockfile generates one and can execute project code. `govulncheck`'s docs do not say
   whether it builds code, so it is not run in a PR review.
-- **PR review** — copy only the lockfile and its manifest from the PR head into an empty temporary folder and
-  audit there, so no project config (`.yarnrc.yml`, `.pnpmfile.cjs`, `.npmrc`) is picked up.
+- **PR review** — copy only the lockfile and a trimmed manifest (name, version, dependency lists) into an empty
+  temporary folder and audit there, so no project config (`.yarnrc.yml`, `.pnpmfile.cjs`, `.npmrc`) is picked up.
 
 ## Files
 - Modify `templates/slashforge-workflow-security.md` — Track A and the gate.

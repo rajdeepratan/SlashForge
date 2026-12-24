@@ -165,7 +165,7 @@ nothing to document, skip the commit and say why.
 2. Invoke the `git` agent to push. If push is rejected because the remote diverged, follow the merge/conflict ladder in **`slashforge-workflow-conflicts.md`** (merge `origin/<base>`, not rebase; a conflict stops with the file list).
 3. Create the PR with this structure:
    - **Title:** short imperative <70 chars
-   - **What / How / Testing / Proof** (the `proof.md` table, if the run wrote one): what changed and why, brief approach (bugs: include **Root cause**), unit/integration/manual coverage
+   - **What / How / Testing / Proof** (the `proof.md` table, if the run wrote one): what changed and why, brief approach (bugs: include **Root cause**), unit/integration/manual coverage, the `Dependencies:` lines
    - **New env vars** (list with purpose, must also be in `.env.example`), **Breaking changes** (explicit call-out of API/export/interface changes), **Checklist** (lint ✓, tests ✓, build ✓, no console logs, no hardcoded values)
 
 ---

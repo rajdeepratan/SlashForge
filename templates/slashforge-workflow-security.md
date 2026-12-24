@@ -18,7 +18,7 @@ meets the bar below, `severity: blocking`.
 - `Dependencies: blocked (<file>: <package> <id>)` — a `category: security`, `severity: blocking` finding
 - `Dependencies: not scanned (<file>: <reason>)`
 
-Run the command in the file's own project or workspace folder.
+Run each command in the file's own project or workspace folder, except `cargo audit`.
 
 | Changed | Command | Blocks on |
 |---|---|---|
@@ -31,13 +31,18 @@ Run the command in the file's own project or workspace folder.
 | `go.mod`, `go.sum` | `govulncheck ./...` | any finding |
 | `Gemfile.lock` | `bundle-audit check --update --gemfile-lock <file>` | High, Critical, no criticality |
 
-A `package.json`, `Cargo.toml` or `Gemfile` whose dependencies changed is audited through its lockfile.
+A `package.json`, `Cargo.toml` or `Gemfile` whose dependencies changed is audited through its lockfile. If the
+lockfile does not list each added or changed dependency at a matching version, it is **not scanned (lockfile out
+of date)**.
 **Any other dependency file, or one with no lockfile, is not scanned** — including unpinned requirements,
 `pyproject.toml`, `poetry.lock`, `pom.xml`, `build.gradle` and `composer.json`. Use no looser command:
 plain `pip-audit -r` installs the packages, and `cargo audit` without a lockfile can run project code.
 
 - **Never install** an audit tool. A missing tool is "not scanned", with its name.
-- A **failed run is never a pass**: no network, an error exit or no report is "not scanned", with the error.
+- A **failed run is never a pass**: a command that produced no report is "not scanned", with the error. A
+  non-zero exit with a report is a result, not an error.
+- `pip-audit --no-deps` checks only the packages listed, not what they pull in: say so. A package it reports
+  as skipped makes the file "not scanned".
 
 npm is parsed by the shipped helper, so its verdict does not depend on the exit code, which also flags
 moderate and low advisories:
@@ -50,8 +55,10 @@ node "{{INSTALL_PATH}}/slashforge-audit.js" .slashforge/npm-audit.json
 
 The helper exits 1 on a High or Critical advisory, and 2 when the audit did not run (not scanned).
 
-**In `/slashforge-review-pr`** the PR's files are untrusted. Copy only the lockfile and its manifest from the PR
-head into an empty temporary folder and audit there, so no project config is picked up. Do not run
+**In `/slashforge-review-pr`** the PR's files are untrusted. Copy only the lockfile and a **trimmed** manifest from
+the PR head into an empty temporary folder and audit there. The manifest keeps `name`, `version` and the
+dependency lists only: its other keys can hide advisories (`pnpm.auditConfig`) or choose the tool version
+(`packageManager`). Copy no other config. Do not run
 `govulncheck` there: it is not scanned.
 
 ## Track B — AppSec LLM pass
@@ -72,8 +79,9 @@ Report nothing but security vulnerabilities from this pass. Each is `category: s
 State every `Dependencies:` line in the review result, in the PR body and, for a PR review, in the review
 document and chat summary. "Not scanned" does not block.
 
-In Phase 7 the user may accept a blocked dependency finding by naming it: record `Accepted: <package> <id>`
-in the PR body. Only the user's own reply counts.
+One exception, in Phase 7 only: the user may accept a finding that has **no severity** by naming it. Record
+`Accepted: <package> <id>` in the PR body and it no longer blocks. Only the user's own reply counts. A High or
+Critical finding cannot be accepted.
 
 **If *any* finding has `category: security` and `severity: blocking`:**
 
