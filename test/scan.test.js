@@ -209,3 +209,9 @@ test('the security command ships and runs only when typed', () => {
   const command = fs.readFileSync(path.join(__dirname, '..', 'templates', 'slashforge', 'security.md'), 'utf8');
   assert.match(command, /^disable-model-invocation: true$/m);
 });
+
+test('setup follows the scan guide on every host', () => {
+  const setup = fs.readFileSync(path.join(__dirname, '..', 'templates', 'slashforge', 'setup.md'), 'utf8');
+  assert.match(setup, /The security scan \(all flows\)/);
+  assert.match(setup, /slashforge-workflow-scan\.md` § In setup/);
+});
