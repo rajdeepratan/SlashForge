@@ -40,10 +40,10 @@ A single CommonJS file, no build step. Responsibilities:
 | Group | Files | Role |
 |---|---|---|
 | Guides | `slashforge-*.md` (`GUIDE_FILES`) | Reference docs agents read at runtime |
-| Commands | `slashforge/{setup,code,investigate,fix,resume,review-pr,test,refactor,release}.md` (`COMMAND_FILES`) | User-typed entry points; drive `meta.json` + `status` |
+| Commands | `slashforge/{setup,code,investigate,fix,resume,review-pr,test,refactor,release,security}.md` (`COMMAND_FILES`) | User-typed entry points; drive `meta.json` + `status` |
 | Disciplines | `slashforge/{brainstorm,plan,debug,tdd,verify,request-review,review-feedback,worktree,parallel}.md` (`SKILL_FILES`) | Workflow disciplines invoked on the user's behalf |
 | Setup dispatch | `agents/setup.md` | The Cursor and Codex `setup` skill, which hands over to the setup flow in the host's guide folder |
-| Assets | `slashforge-*.js` and `slashforge-gate.cjs` (`ASSET_FILES`) | Copied verbatim, no frontmatter |
+| Assets | `slashforge-*.js` and `slashforge-*.cjs` (`ASSET_FILES`) | Copied verbatim, no frontmatter |
 
 ### Target blocks
 
@@ -56,6 +56,12 @@ a matching close; this is the single most-tested surface in the repo.
 `slashforge-gate.cjs` is installed with the guides and does nothing until `/slashforge-setup` copies it into a
 repo, on request. It matches the text of a shell command and asks (Claude Code) or blocks (Cursor, Codex)
 before a push, pull request, review post or GitHub release. `slashforge-gate.md` holds the host wiring.
+
+### The security scan record
+
+`slashforge-scan.cjs` keeps which files `/slashforge-security` has reviewed, by content hash, in the
+user's `.slashforge/security/`. It hands files out by number, so a file name from the repo is never typed
+into a shell. `slashforge-workflow-scan.md` holds the flow, shared by the command and setup.
 
 ### The pinned render
 

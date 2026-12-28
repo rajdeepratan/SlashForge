@@ -52,6 +52,7 @@ export const NAV: NavGroup[] = [
       { label: '/slashforge-test', slug: 'commands/slashforge-test' },
       { label: '/slashforge-refactor', slug: 'commands/slashforge-refactor' },
       { label: '/slashforge-release', slug: 'commands/slashforge-release' },
+      { label: '/slashforge-security', slug: 'commands/slashforge-security' },
     ],
   },
   {

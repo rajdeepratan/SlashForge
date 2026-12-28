@@ -60,3 +60,4 @@ This is what `/slashforge-code` does. At the four steps marked **You decide** it
 | Add tests to existing code | [`/slashforge-test`](/slashforge/commands/slashforge-test) |
 | Restructure code without changing behaviour | [`/slashforge-refactor`](/slashforge/commands/slashforge-refactor) |
 | Create a version and tag | [`/slashforge-release`](/slashforge/commands/slashforge-release) |
+| Check the codebase for security holes | [`/slashforge-security`](/slashforge/commands/slashforge-security) |

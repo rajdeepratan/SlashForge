@@ -8,7 +8,7 @@ its own for getting them on and off your machine.
 
 | Command | What it does |
 | --- | --- |
-| `npx slashforge` | Installs guide files, the nine commands and the nine discipline skills for Claude Code, Cursor and Codex |
+| `npx slashforge` | Installs guide files, the ten commands and the nine discipline skills for Claude Code, Cursor and Codex |
 | `npx slashforge status` | Reports what is installed, at which version, without changing anything |
 | `npx slashforge uninstall` | Removes the guides and commands it installed |
 
@@ -48,13 +48,13 @@ own layout and those layouts genuinely differ — see
 The first thing each Cursor or Codex command does is work out which of the two it is
 running in and read that host's guides; if it can't tell, it asks you once.
 
-On Cursor and Codex the nine commands run only when you type them. Both
+On Cursor and Codex the ten commands run only when you type them. Both
 can otherwise start a skill on their own, so each command skill opts out:
 `disable-model-invocation: true` in its `SKILL.md` for Cursor, and an
 `agents/openai.yaml` beside it for Codex. The nine discipline skills stay available to
 the workflow.
 
-On Claude Code, `fix`, `refactor`, `review-pr` and `release` also run only when you type them, using
+On Claude Code, `fix`, `refactor`, `review-pr`, `release` and `security` also run only when you type them, using
 the same `disable-model-invocation: true` line. The other commands can still be started from a plain
 request, and they stop at their own gates.
 
@@ -116,7 +116,7 @@ Graphify's addition survives and is left alone on future re-runs.
 
 ## install
 
-The default command. Installs the guide files, the nine commands and the nine skills, then
+The default command. Installs the guide files, the ten commands and the nine skills, then
 tells you where each one landed.
 
 ```bash
@@ -177,7 +177,7 @@ slashforge status
   Claude Code (~/.claude)
     Installed version:  v5.1.1
     Guide files:        27 (~/.claude/setup/slashforge)
-    Installed commands: 9
+    Installed commands: 10
       • /slashforge-code
       • /slashforge-fix
       • /slashforge-investigate
@@ -185,6 +185,7 @@ slashforge status
       • /slashforge-release
       • /slashforge-resume
       • /slashforge-review-pr
+      • /slashforge-security
       • /slashforge-setup
       • /slashforge-test
 
@@ -192,7 +193,7 @@ slashforge status
     Installed version:  v5.1.1
     Guide files (cursor): 27 (~/.agents/setup/slashforge/cursor)
     Guide files (codex): 27 (~/.agents/setup/slashforge/codex)
-    Installed commands: 9
+    Installed commands: 10
       • /slashforge-code (Cursor), $slashforge-code (Codex)
       • /slashforge-fix (Cursor), $slashforge-fix (Codex)
       • /slashforge-investigate (Cursor), $slashforge-investigate (Codex)
@@ -200,6 +201,7 @@ slashforge status
       • /slashforge-release (Cursor), $slashforge-release (Codex)
       • /slashforge-resume (Cursor), $slashforge-resume (Codex)
       • /slashforge-review-pr (Cursor), $slashforge-review-pr (Codex)
+      • /slashforge-security (Cursor), $slashforge-security (Codex)
       • /slashforge-setup (Cursor), $slashforge-setup (Codex)
       • /slashforge-test (Cursor), $slashforge-test (Codex)
 ```

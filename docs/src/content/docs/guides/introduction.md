@@ -67,7 +67,7 @@ in its own place — shown here for your selected agent:
 | Rules | Conventions the agent must follow. Short, imperative, scoped to the files they govern | `.claude/rules/` |
 | Skills | Repo-specific procedures — how to add a migration, how to ship a component | `.claude/skills/` |
 | Agents | Specialist sub-agents invoked for one job, such as code review or git operations | `.claude/agents/` |
-| Commands | Repo-specific commands, on top of the nine SlashForge installs | `.claude/commands/` |
+| Commands | Repo-specific commands, on top of the ten SlashForge installs | `.claude/commands/` |
 | Hooks | Automated behaviours that fire on an event, without being asked | `.claude/settings.json` |
 :::
 
@@ -78,7 +78,7 @@ in its own place — shown here for your selected agent:
 | Rules | Conventions the agent must follow. Short, imperative, scoped to the files they govern | `.cursor/rules/*.mdc` |
 | Skills | Repo-specific procedures — how to add a migration, how to ship a component | `.cursor/skills/` |
 | Agents | Specialist sub-agents invoked for one job, such as code review or git operations | `.cursor/agents/` |
-| Commands | Repo-specific commands, on top of the nine SlashForge installs | `.cursor/commands/` |
+| Commands | Repo-specific commands, on top of the ten SlashForge installs | `.cursor/commands/` |
 | Hooks | Automated behaviours that fire on an event, without being asked | `.cursor/hooks.json` |
 :::
 
@@ -89,7 +89,7 @@ in its own place — shown here for your selected agent:
 | Rules | Conventions the agent must follow. Short, imperative, scoped to the files they govern | nested `AGENTS.md` |
 | Skills | Repo-specific procedures — how to add a migration, how to ship a component | `.agents/skills/` |
 | Agents | Specialist sub-agents invoked for one job, such as code review or git operations | `.codex/agents/*.toml` |
-| Commands | Repo-specific commands, on top of the nine SlashForge installs | none — a skill instead |
+| Commands | Repo-specific commands, on top of the ten SlashForge installs | none — a skill instead |
 | Hooks | Automated behaviours that fire on an event, without being asked | `.codex/hooks.json` |
 :::
 
@@ -104,7 +104,7 @@ folder per change under `active/` holding its `requirements.md`, `plan.md` and
 rather than going stale. The same layout on every host — see
 [the spec home](/slashforge/commands/slashforge-setup#the-spec-home).
 
-## The nine commands
+## The ten commands
 
 Each command triggers one distinct workflow.
 
@@ -180,6 +180,11 @@ with `/slashforge-test` when coverage is thin.
 Creates the next version and its tag from the base branch, each behind an explicit `yes`. It
 deploys nothing.
 
+### `/slashforge-security`
+
+Scans the codebase for security holes, then only what changed or was never covered. Keeps the
+findings on your machine and changes no code. [More](/slashforge/commands/slashforge-security).
+
 ## Why the workflow matters
 
 The gates are the point. An agent that plans, gets confirmation, then implements
@@ -211,6 +216,7 @@ to a workflow this heavy.
 | `/slashforge-test` | light — discovers the framework, writes and runs tests for the targeted files, then reports |
 | `/slashforge-refactor` | tracks the base workflow, gated by the test suite passing before and after |
 | `/slashforge-release` | light — runs your tests, updates the version and changelog, tags. Not yet measured |
+| `/slashforge-security` | grows with the codebase; later runs read only what changed. Not yet measured |
 
 The range is driven by the size of the feature, not by the tooling — a
 single-module change lands near the bottom, a multi-layer feature near the top.

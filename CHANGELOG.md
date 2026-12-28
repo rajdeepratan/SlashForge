@@ -6,6 +6,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **`/slashforge-security`, the tenth command.** Scans the whole codebase for security holes, then only what changed or was never covered. It audits every dependency file, searches git history when `gitleaks` is installed, keeps findings on your machine and changes no code.
+- **`/slashforge-setup` runs the security scan** as its last step, and you can skip it.
+
 ## [5.4.0] - 2026-12-23
 
 ### Added

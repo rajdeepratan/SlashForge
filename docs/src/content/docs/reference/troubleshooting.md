@@ -83,8 +83,8 @@ tell you whether the copy you just ran is current.
 
 ## It asked you to type the command
 
-That is intended. On Claude Code the agent cannot start `/slashforge-fix`, `-refactor`, `-review-pr`
-or `-release` by itself, and on Cursor and Codex it cannot start any of the nine. Type the command.
+That is intended. On Claude Code the agent cannot start `/slashforge-fix`, `-refactor`, `-review-pr`,
+`-release` or `-security` by itself, and on Cursor and Codex it cannot start any of the ten. Type the command.
 
 ## Release stopped after opening a pull request
 
