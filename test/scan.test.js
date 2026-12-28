@@ -179,6 +179,7 @@ test('a changed checks version is reported', (t) => {
 
 test('an accepted finding reopens only when its file changes; a deleted file closes an open one', (t) => {
   const dir = project(t, { 'a.js': '1', 'b.js': '2' });
+  scanAll(dir);
   const finding = (id, file) => write(dir, `.slashforge/security/findings/${id}.md`,
     `# ${id}: x\n\n- Severity: High\n- Status: open\n- Source: code\n- File: ${file}:1\n`);
   finding('SEC-001', 'a.js');
@@ -320,13 +321,28 @@ test('a nested repository is listed as skipped', (t) => {
 test('a File line that cannot be read never closes a finding', (t) => {
   const dir = project(t, { 'src/a.js': '1', 'b,c.js': '2' });
   const lines = { 'SEC-001': 'src/a.js:42:7', 'SEC-002': 'src/a.js:42, 57', 'SEC-003': '`src/a.js:42`', 'SEC-004': path.join(dir, 'src/a.js'),
-    'SEC-005': 'src/a.js#L42', 'SEC-006': 'src/a.js:42–50', 'SEC-007': 'src/a.js (line 42)', 'SEC-008': '../outside.js' };
+    'SEC-005': 'src/a.js#L42', 'SEC-006': 'src/a.js:42–50', 'SEC-007': 'src/a.js (line 42)', 'SEC-008': '../outside.js',
+    'SEC-013': "'src/a.js':42", 'SEC-014': '"src/a.js":42', 'SEC-015': '**src/a.js**:42', 'SEC-016': 'src/a.js (login)',
+    'SEC-017': 'src/a.js and src/b.js', 'SEC-018': 'src/a.js; src/b.js', 'SEC-019': 'src\\a.js:42', 'SEC-020': 'a.js:42' };
   for (const [id, File] of Object.entries(lines)) finding(dir, id, { Status: 'open', Source: 'code', File });
   finding(dir, 'SEC-009', { Status: 'open', Source: 'code', File: 'b,c.js:1' });
+  write(dir, 'gone.js', '3');
+  write(dir, 'x#y.js', '4');
+  scanAll(dir);
+  fs.rmSync(path.join(dir, 'gone.js'));
+  fs.rmSync(path.join(dir, 'x#y.js'));
   finding(dir, 'SEC-010', { Status: 'open', Source: 'code', File: 'gone.js:3' });
-  const got = actions(dir);
+  finding(dir, 'SEC-011', { Status: 'open', Source: 'code', File: 'x#y.js:1' });
+  finding(dir, 'SEC-012', { Status: 'open', Source: 'dependency', File: 'poetry.lock' });
+  let got = actions(dir);
+  assert.deepEqual([got['SEC-010'], got['SEC-011'], got['SEC-012']], ['close', 'close', 'close']);
+  // Still known once a later scan has dropped it from the record.
+  write(dir, 'new.js', '5');
+  scanAll(dir);
+  got = actions(dir);
   for (const id of Object.keys(lines)) assert.equal(got[id], 'badfile', `${id}: ${lines[id]}`);
   assert.deepEqual([got['SEC-009'], got['SEC-010']], ['recheck', 'close']);
+  assert.equal(run(dir, 'accept', 'SEC-010').code, 2);
   assert.equal(run(dir, 'accept', 'SEC-001').code, 2);
 });
 
@@ -352,4 +368,51 @@ test('dependency files of other ecosystems are listed, and lockfiles are not han
 test('a file ending in .env is treated as an env file, an example one is not', (t) => {
   const dir = project(t, { 'prod.env': 'K=1', 'example.env': 'K=' });
   assert.deepEqual(status(dir).envFiles, ['prod.env']);
+});
+
+test('a file handed out and not marked goes behind the rest', (t) => {
+  const dir = project(t, { '.a-big.js': 'x'.repeat(450000), 'z.js': '2' });
+  assert.deepEqual(run(dir, 'take', 'all').out.files.map((f) => f.path), ['.a-big.js']);
+  const next = run(dir, 'take', 'all').out.files.map((f) => f.path);
+  assert.deepEqual(next, ['.gitignore', 'z.js']);
+});
+
+test('an unreadable file does not crash findings or accept', (t) => {
+  const dir = project(t, { 'a.js': '1' });
+  scanAll(dir);
+  finding(dir, 'SEC-001', { Status: 'accepted', Source: 'code', File: 'a.js:1', 'Accepted at': 'x' });
+  fs.chmodSync(path.join(dir, 'a.js'), 0);
+  if (process.getuid?.() === 0) return;
+  assert.deepEqual(actions(dir), { 'SEC-001': 'none' });
+  const r = run(dir, 'accept', 'SEC-001');
+  assert.equal(r.code, 2);
+  assert.match(r.err, /cannot be read/);
+});
+
+test('nothing is written when an ignore rule covers the record but not the findings', (t) => {
+  const dir = project(t, { '.gitignore': '*.json\n', 'a.js': '1' }, { ignore: false });
+  assert.equal(status(dir).ignored, false);
+  assert.equal(run(dir, 'take', 'all').code, 3);
+});
+
+test('another file under .slashforge in git does not block the scan', (t) => {
+  const dir = project(t, { 'a.js': '1', '.slashforge/security-notes.md': 'n' });
+  commit(dir, '-f', '.slashforge/security-notes.md');
+  assert.equal(status(dir).record, 'none');
+});
+
+test('an unreadable untracked folder is named', (t) => {
+  const dir = project(t, { 'a.js': '1', 'locked/b.js': '2' });
+  fs.chmodSync(path.join(dir, 'locked'), 0);
+  const got = status(dir).notScanned.unreadable;
+  // Restored here: the folder's own cleanup runs before any later hook could.
+  fs.chmodSync(path.join(dir, 'locked'), 0o755);
+  if (process.getuid?.() !== 0) assert.deepEqual(got, ['locked/']);
+});
+
+test('a changed accepted env file is settled without opening it, and an example is not flagged', (t) => {
+  const dir = project(t, { '.env': 'K=1', 'app.example.env': 'K=' });
+  finding(dir, 'SEC-001', { Status: 'accepted', Source: 'code', File: '.env', 'Accepted at': 'x' });
+  assert.deepEqual(actions(dir), { 'SEC-001': 'env' });
+  assert.deepEqual(status(dir).envFiles, ['.env']);
 });

@@ -47,7 +47,8 @@ dependency table in `slashforge-workflow-security.md` instead of copying it.
 
 Files are marked by number so that a file name from the repo is never typed into a shell command.
 
-Exit codes: 0 done, 2 bad call, 3 `.slashforge/` is not ignored by git (nothing written).
+Exit codes: 0 done, 2 bad call or git failed, 3 nothing written because `.slashforge/` is not ignored by git,
+its state is committed, or it holds a symbolic link.
 
 `/slashforge-security [full | <path>]`. Fix command shown per finding:
 `/slashforge-code .slashforge/security/findings/SEC-001.md`.

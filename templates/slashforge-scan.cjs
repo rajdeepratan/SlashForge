@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 
 const CHECKS_VERSION = 1;
 const BATCH_FILES = 25;
@@ -19,13 +19,13 @@ const GENERATED = /(\.min\.(js|css)|\.map)$/;
 const LOCKFILE = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|deno\.lock|poetry\.lock|Pipfile\.lock|uv\.lock|Cargo\.lock|go\.sum|Gemfile\.lock|composer\.lock|gradle\.lockfile|packages\.lock\.json|mix\.lock|pubspec\.lock|Podfile\.lock|Package\.resolved)$/;
 const MANIFEST = /(^|\/)(package\.json|deno\.jsonc?|requirements[^/]*\.txt|requirements\/[^/]+\.txt|pyproject\.toml|setup\.(py|cfg)|Pipfile|environment\.yml|Cargo\.toml|go\.mod|Gemfile|[^/]+\.gemspec|pom\.xml|build\.gradle(\.kts)?|build\.sbt|composer\.json|[^/]+\.(cs|fs|vb)proj|mix\.exs|pubspec\.yaml|Podfile|Package\.swift)$/;
 const ENV_FILE = /(^|\/)(\.env(\.[^/]+)?|[^/]+\.env)$/;
-const ENV_EXAMPLE = /(\.(example|sample|template|dist)|(^|\/)(example|sample|template)\.env)$/;
+const ENV_EXAMPLE = /(\.(example|sample|template|dist)|(^|[./])(example|sample|template)\.env)$/;
 const isEnv = (file) => ENV_FILE.test(file) && !ENV_EXAMPLE.test(file);
 
 const die = (code, message) => { console.error(`slashforge-scan: ${message}`); process.exit(code); };
 const print = (value) => console.log(JSON.stringify(value, null, 2));
 
-// Only absolute PATH entries, so a program planted in the project is never found.
+// Relative PATH entries are skipped, so a program in the current folder is not run for want of one.
 function find(name) {
   const exe = process.platform === 'win32' ? `${name}.exe` : name;
   for (const dir of (process.env.PATH || '').split(path.delimiter).filter((d) => path.isAbsolute(d))) {
@@ -83,18 +83,23 @@ function isTracked() {
   if (!ctx.git) return false;
   return git(ctx.root, ['ls-files', '-z', '--', ':(icase).slashforge']).split('\0').some((file) => {
     const name = file.toLowerCase();
-    return name === '.slashforge' || name.startsWith('.slashforge/security');
+    return name === '.slashforge' || name === '.slashforge/security' || name.startsWith('.slashforge/security/');
   });
 }
 
+// Everything the scan writes, since a rule can cover one of these and not another.
+const WRITTEN = ['security/record.json', 'security/record.json.tmp', 'security/findings/SEC-001.md', 'npm-audit.json'];
+
 function isIgnored() {
   if (!ctx.git) return true;
-  try {
-    git(ctx.root, ['check-ignore', '--no-index', '-q', '.slashforge/security/record.json']);
-    return true;
-  } catch {
-    return false;
-  }
+  return WRITTEN.every((file) => {
+    try {
+      git(ctx.root, ['check-ignore', '--no-index', '-q', `.slashforge/${file}`]);
+      return true;
+    } catch {
+      return false;
+    }
+  });
 }
 
 function requireTrusted() {
@@ -105,6 +110,7 @@ function requireIgnored() {
   if (!isIgnored()) die(3, '.slashforge/ is not ignored by git; add it to .gitignore');
 }
 const hash = (file) => crypto.createHash('sha256').update(fs.readFileSync(path.join(ctx.root, file))).digest('hex');
+const tryHash = (file) => { try { return hash(file); } catch { return null; } };
 const isFile = (file) => { try { return fs.lstatSync(path.join(ctx.root, file)).isFile(); } catch { return false; } };
 
 function isBinary(file) {
@@ -133,13 +139,19 @@ function walk(dir, skip, skipped, unreadable, out) {
   return out;
 }
 
+function gitFiles(unreadable) {
+  const run = spawnSync(GIT, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+    { cwd: ctx.root, encoding: 'utf8', maxBuffer: 1 << 28, env: { ...process.env, LC_ALL: 'C' } });
+  if (run.status !== 0) die(2, `git failed: ${String(run.stderr || run.error).trim()}`);
+  for (const [, dir] of run.stderr.matchAll(/could not open directory '(.+?)'/g)) unreadable.push(dir);
+  return run.stdout.split('\0').filter(Boolean);
+}
+
 function inventory() {
   const skip = new Set(ctx.git ? SKIP : [...SKIP, ...SKIP_WITHOUT_GIT]);
   const skipped = new Set();
   const notScanned = { generated: 0, binary: 0, large: [], unreadable: [] };
-  const listed = ctx.git
-    ? git(ctx.root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']).split('\0').filter(Boolean)
-    : walk('', skip, skipped, notScanned.unreadable, []);
+  const listed = ctx.git ? gitFiles(notScanned.unreadable) : walk('', skip, skipped, notScanned.unreadable, []);
   const files = [];
   const envFiles = [];
   const dependencyFiles = [];
@@ -216,7 +228,14 @@ const under = (dir) => (file) => !dir || file === dir || file.startsWith(`${dir}
 function register(record, files) {
   if (!Object.keys(record.files).length) for (const file of files) record.files[file] = null;
   const present = new Set(files);
-  for (const file of Object.keys(record.files)) if (!present.has(file)) delete record.files[file];
+  const gone = new Set(record.gone);
+  for (const file of Object.keys(record.files)) {
+    if (present.has(file)) continue;
+    delete record.files[file];
+    gone.add(file);
+  }
+  // Remembered so a finding in a deleted file can still be told from a mistyped one.
+  record.gone = [...gone].filter((f) => !present.has(f)).sort();
 }
 
 function status(args) {
@@ -255,6 +274,9 @@ function take(args) {
   const g = classify(files, record);
   const pool = { recent: [...g.changed, ...g.new], older: g.uncovered, all: [...g.changed, ...g.new, ...g.uncovered] }[group]
     .filter(under(scope(args))).sort();
+  // A file handed out last time and not marked goes to the back, so it cannot hold up the rest.
+  const left = new Set(record.handed.filter(Boolean).map((h) => h.path));
+  pool.sort((a, b) => left.has(a) - left.has(b));
   const batch = [];
   let bytes = 0;
   for (const file of pool) {
@@ -301,14 +323,17 @@ function reset(args) {
 const field = (text, name) => (text.match(new RegExp(`^- ${name}: (.*)$`, 'm')) || [])[1]?.trim() || '';
 
 // The path in a "File:" line written as path, path:line or path:from-to, or null when it
-// cannot be read. A line that cannot be read must never look like a deleted file.
+// is not a path inside the project.
 function findingFile(text) {
   const [, file = ''] = field(text, 'File').match(/^(.+?)(?::\d+(?:-\d+)?)?$/) || [];
-  if (!file) return null;
-  const parts = file.split('/');
-  if (path.isAbsolute(file) || parts.includes('..')) return null;
-  if (isFile(file)) return file;
-  return /[,#:\x60]|\(line|\blines? \d/.test(file) ? null : file;
+  return file && !path.isAbsolute(file) && !file.split('/').includes('..') ? file : null;
+}
+
+// A file the scan has seen. A File line naming none of these is mistyped, not deleted.
+function known(record, file, source) {
+  return Object.hasOwn(record.files, file) || Boolean(record.gone?.includes(file))
+    || record.handed.some((h) => h?.path === file)
+    || (source === 'dependency' && (LOCKFILE.test(file) || MANIFEST.test(file)));
 }
 
 function accept(args) {
@@ -318,36 +343,44 @@ function accept(args) {
   if (!fs.existsSync(target)) die(2, `${args[0]} not found`);
   const content = fs.readFileSync(target, 'utf8');
   const file = findingFile(content);
-  if (file === null && field(content, 'Source') === 'code') die(2, `${args[0]}: write its File line as path:line first`);
-  const stamp = file && isFile(file) ? `\n- Accepted at: ${hash(file)}` : '';
+  let stamp = '';
+  if (field(content, 'Source') === 'code') {
+    if (!file || !isFile(file)) die(2, `${args[0]}: its File line names no file; write it as path:line first`);
+    const digest = tryHash(file);
+    if (!digest) die(2, `${args[0]}: ${file} cannot be read, so it cannot be accepted`);
+    stamp = `\n- Accepted at: ${digest}`;
+  }
   const text = content.replace(/^- Accepted at: .*\n/m, '');
   fs.writeFileSync(target, text.replace(/^- Status: .*$/m, `- Status: accepted${stamp}`));
   print({ accepted: args[0] });
 }
 
 // What settles a finding: reading the code, an audit, the env file list or the user.
-function action(text) {
+function action(text, record) {
   const [status, source] = [field(text, 'Status'), field(text, 'Source')];
   const file = findingFile(text);
   const exists = Boolean(file) && isFile(file);
   if (status.startsWith('closed')) {
     if (!exists) return 'none';
   } else if (status === 'accepted') {
-    if (source !== 'code' || !exists || field(text, 'Accepted at') === hash(file)) return 'none';
+    if (source !== 'code' || !exists) return 'none';
+    const digest = tryHash(file);
+    if (!digest || field(text, 'Accepted at') === digest) return 'none';
   } else if (status !== 'open') return 'none';
   if (source === 'history') return 'rotate';
-  if (file === null) return 'badfile';
+  if (!file) return 'badfile';
   if (source === 'code' && isEnv(file)) return 'env';
-  if (!exists) return 'close';
-  return source === 'dependency' ? 'audit' : 'recheck';
+  if (exists) return source === 'dependency' ? 'audit' : 'recheck';
+  return known(record, file, source) ? 'close' : 'badfile';
 }
 
 function findings() {
   requireTrusted();
   if (!fs.existsSync(FINDINGS)) return print([]);
+  const { record } = load();
   print(fs.readdirSync(FINDINGS).filter((n) => /^SEC-\d+\.md$/.test(n)).sort().map((name) => {
     const text = fs.readFileSync(path.join(FINDINGS, name), 'utf8');
-    return { id: name.slice(0, -3), severity: field(text, 'Severity'), status: field(text, 'Status'), source: field(text, 'Source'), file: findingFile(text) || field(text, 'File'), advisory: field(text, 'Advisory'), fingerprint: field(text, 'Fingerprint'), action: action(text) };
+    return { id: name.slice(0, -3), severity: field(text, 'Severity'), status: field(text, 'Status'), source: field(text, 'Source'), file: findingFile(text) || field(text, 'File'), advisory: field(text, 'Advisory'), fingerprint: field(text, 'Fingerprint'), action: action(text, record) };
   }));
 }
 

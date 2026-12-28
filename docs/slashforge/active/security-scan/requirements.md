@@ -49,7 +49,8 @@ Changed and new files are "recent changes". Uncovered files are "older".
 | The checks changed in a SlashForge update | Says so and offers a full rescan. A release that leaves the checks alone does not |
 
 - A path run lists the files outside the path as pending.
-- Every run also audits **all** dependency files and re-checks every open finding. A fixed one is closed.
+- Every run also audits **all** the dependency files it recognises and re-checks every open finding. A fixed
+  one is closed.
 - For a changed file, it also reads the files that call it. Reading a file for context does not cover it.
 - A file counts as covered only when all of it was reviewed. The fingerprint kept is the one of the content
   handed out for review, so an edit made during the scan is picked up next time. Progress is saved in batches.

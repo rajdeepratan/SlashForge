@@ -18,14 +18,16 @@ The record is kept by a script. Never hash, compare or edit the record yourself.
 **Never put a file name from the project into a shell command.** Where a dependency audit, `--path` or
 `gitleaks` needs a path, put it in single quotes; a path that contains a quote is "not scanned".
 
-If the script stops with an error, show its message and stop: the message says what to fix.
+If the script stops with an error, show its message and stop: the message says what to fix. `history` is
+the exception (**Git history**).
 
 ## Where things stand
 
 Run `status`, with `--path <path>` when the user named one. Its `root` is the project folder: every
 `.slashforge/` and `.gitignore` path here is relative to it.
 
-- `matched: 0` → the path was not scanned: it does not exist, is skipped or is ignored. Say so and stop.
+- `matched: 0` → nothing there to scan: the path does not exist, or holds only skipped, ignored, lockfile,
+  env, binary, large or unreadable files. Say so and stop.
 - `record: tracked` → the scan record was committed to the repository, so nothing in it is trusted. Tell the
   user to run `git rm -r --cached .slashforge/security` **and delete `.slashforge/security/`**, then go on
   with **Saving nothing**.
@@ -53,10 +55,14 @@ Recent changes are `changed` plus `new`. Older files are `uncovered`.
 | Neither | Say everything is covered and offer a full rescan. Still do Dependencies to Report |
 
 Before the first batch, say how many files will be scanned, run `findings` and settle what it returns
-(**Old findings**). Then repeat until `remaining` is 0: take a batch, read **each file in full**, check it, record its
-findings, and run `done` with the numbers of the files you read in full (`done all` when you read every
-one). For a `changed` file, also read the code that calls it; reading a file that way does not count as
-reviewing it.
+(**Old findings**). Then repeat until `remaining` is 0: take a batch, read **each file in full** (a large one
+in parts), check it, record its findings, and run `done` with the numbers of the files you read in full
+(`done all` when you read every one). A file you could not read in full stays unmarked: name it as not
+reviewed, and stop once a take returns only such files. For a `changed` file, also read the code that calls
+it; reading a file that way does not count as reviewing it.
+
+After writing a batch's findings, run `findings`: `badfile` or `close` on a new one means its `File:` line is
+wrong.
 
 ## What to check
 
@@ -85,8 +91,9 @@ Every `envFiles` entry is a finding. Do not open it: its values must not enter t
 
 On every run, audit **every** file in `dependencyFiles` with Track A of
 `/HOME/.claude/setup/slashforge/slashforge-workflow-security.md`: the same commands, "not scanned" rules and one
-`Dependencies:` line per file. Its gate does not apply here. Audit output goes in `.slashforge/`, as Track A
-writes it. If the user declined the `.gitignore` line, write it into the folder `tmp` prints instead.
+`Dependencies:` line per file. Its gate does not apply here. Whatever folder an audit runs in, its output
+goes to `<root>/.slashforge/npm-audit.json`, written as that full path in single quotes. When **Saving
+nothing**, write no file: run the audit and read what it prints.
 
 This scan reports every severity, not only what blocks a code run. For npm the helper prints only High and
 Critical and no ID, so read the audit JSON too: each advisory's ID is the last part of its `via[].url`, and
@@ -113,12 +120,14 @@ Each finding `findings` returns has an `action`:
   If it was accepted, say so and that its file changed, and let the user decide again. A closed finding
   whose file is back returns this way. Never run `accept` without the user's reply.
 - `close` → the file is gone: set `Status: closed (file gone)`.
-- `audit` → fixed only when an audit of that file **ran** and no longer lists the advisory. A file that was
-  "not scanned" keeps its findings open.
-- `env` → fixed when `envFiles` no longer lists the file. Do not open it.
+- `audit` → settle it after **Dependencies**: fixed only when an audit of that file **ran** and no longer
+  lists the advisory. A file that was "not scanned" keeps its findings open. A closed one whose advisory is
+  listed again is set back to `open`.
+- `env` → fixed when `envFiles` no longer lists the file. Do not open it. An accepted one comes here when
+  the file changed: set `Status: open` and let the user decide again.
 - `rotate` → fixed only when the user says the secret was rotated or revoked.
-- `badfile` → its `File:` line cannot be read. Rewrite it as `path:line` from the finding's text and run
-  `findings` again. Do not close it.
+- `badfile` → its `File:` line names no file the scan knows. Rewrite it as `path:line` from the finding's
+  text and run `findings` again. Set `closed (file gone)` only if the path is right and the file is gone.
 - `none` → leave it.
 
 ## Findings
@@ -140,7 +149,7 @@ One file each, `.slashforge/security/findings/SEC-<n>.md`, numbered after the hi
 `Source` is `code`, `dependency` or `history`. A dependency finding adds `- Advisory: <package> <id>`.
 Never write or print a secret's value, not even part of it.
 
-Do not add a finding for a hole that already has one `open`, `accepted` or `closed`, on a `full` run too. For a
+Do not add a finding for a hole that already has one `open` or `accepted`, on a `full` run too. For a
 dependency, the same `Advisory` is the same hole.
 
 **Accepting.** Only the user's own reply can accept a finding, with a reason. Write the reason under
@@ -164,8 +173,9 @@ give each finding as `/slashforge-code <one line saying the hole, with its file 
 
 - In the question round, run `status` and say how many files the scan covers, including the ones setup is
   about to write, and offer **skip for now**. The default is to scan.
-- The files setup writes are recent changes and are **always** scanned: run `take recent` whatever the
-  user chooses about older files, and say so in the question.
+- The files setup writes are scanned unless the user skips. With `record` `none` or `damaged`, `take all`
+  covers them. Otherwise they are recent changes: run `take recent` whatever the user chooses about older
+  files, and say so in the question.
 - Ask there too whatever this run would ask: recent or older when both exist, a full rescan when one is
   offered, and the `.gitignore` line.
 - Then run the scan above without asking again.
