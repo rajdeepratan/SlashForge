@@ -215,3 +215,19 @@ test('setup follows the scan guide on every host', () => {
   assert.match(setup, /The security scan \(all flows\)/);
   assert.match(setup, /slashforge-workflow-scan\.md` § In setup/);
 });
+
+test('status says whether gitleaks is on the PATH, ignoring relative entries', (t) => {
+  const dir = project(t, { 'a.js': '1', 'gitleaks': '#!/bin/sh\n' });
+  fs.chmodSync(path.join(dir, 'gitleaks'), 0o755);
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'sf-bin-'));
+  t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
+  const found = (PATH) => {
+    const r = spawnSync(process.execPath, [SCRIPT, 'status'], { cwd: dir, encoding: 'utf8', env: { ...process.env, PATH } });
+    return JSON.parse(r.stdout).gitleaks;
+  };
+  const gitDirs = process.env.PATH.split(path.delimiter).filter((d) => !fs.existsSync(path.join(d, 'gitleaks')));
+  assert.equal(found(['.', ...gitDirs].join(path.delimiter)), false);
+  write(bin, 'gitleaks', '#!/bin/sh\n');
+  fs.chmodSync(path.join(bin, 'gitleaks'), 0o755);
+  assert.equal(found([bin, ...gitDirs].join(path.delimiter)), true);
+});

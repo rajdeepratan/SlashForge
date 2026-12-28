@@ -138,6 +138,10 @@ function register(record, files) {
   for (const file of Object.keys(record.files)) if (!present.has(file)) delete record.files[file];
 }
 
+// Only absolute PATH entries: a gitleaks planted in the project must not count.
+const onPath = (name) => (process.env.PATH || '').split(path.delimiter)
+  .some((dir) => path.isAbsolute(dir) && [name, `${name}.exe`].some((file) => fs.existsSync(path.join(dir, file))));
+
 function status(args) {
   const { state, record } = load();
   const inv = inventory();
@@ -152,6 +156,7 @@ function status(args) {
     checks: state === 'ok' && record.checks !== CHECKS_VERSION ? 'changed' : 'current',
     git: ctx.git,
     ignored: isIgnored(),
+    gitleaks: onPath('gitleaks'),
     counts: Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length])),
     ...(args.includes('--list') ? groups : {}),
     deleted: Object.keys(record.files).filter((f) => !present.has(f)).sort(),

@@ -87,8 +87,8 @@ Critical and no ID, so read the audit JSON too: each advisory's ID is the last p
 
 ## Git history
 
-On every run in a git repository: if `gitleaks` is not installed, say history was not scanned. Never
-install it. Otherwise run `tmp`, then `gitleaks git` (or the history command an older version's `--help`
+On every run in a git repository: if `status` printed `gitleaks: false`, say history was not scanned.
+Do not check for it another way, and never install it. Otherwise run `tmp`, then `gitleaks git` (or the history command an older version's `--help`
 lists) on `root` with `--no-banner --redact --report-format json --report-path <tmp>/gitleaks.json`, then
 `history <tmp>/gitleaks.json`. **Never open the report yourself:** `history` prints only where each leak is,
 and deletes it. Exit code 1 from `gitleaks` means leaks or an error; if `history` finds no report, history
