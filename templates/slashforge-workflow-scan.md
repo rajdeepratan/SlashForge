@@ -78,8 +78,8 @@ Every `envFiles` entry is a finding. Do not open it: its values must not enter t
 
 On every run, audit **every** file in `dependencyFiles` with Track A of
 `{{INSTALL_PATH}}/slashforge-workflow-security.md`: the same commands, "not scanned" rules and one
-`Dependencies:` line per file. Its gate does not apply here. Write audit output into the folder `tmp`
-prints, never into the project.
+`Dependencies:` line per file. Its gate does not apply here. Audit output goes in `.slashforge/`, as Track A
+writes it. If the user declined the `.gitignore` line, write it into the folder `tmp` prints instead.
 
 This scan reports every severity, not only what blocks a code run. For npm the helper prints only High and
 Critical and no ID, so read the audit JSON too: each advisory's ID is the last part of its `via[].url`, and
