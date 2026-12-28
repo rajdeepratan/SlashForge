@@ -53,6 +53,8 @@ const ASSET_FILES = [
   'slashforge-audit.js',
   // The opt-in gate hook. .cjs, so a repo copy still runs under "type": "module".
   'slashforge-gate.cjs',
+  // The record of what /slashforge-security has reviewed. .cjs for the same reason.
+  'slashforge-scan.cjs',
 ];
 
 // The kit's own files in a guides dir are named `slashforge-*` since 5.0, and were
