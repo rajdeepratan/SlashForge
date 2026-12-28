@@ -6,7 +6,7 @@ Files: create `templates/slashforge-scan.cjs`, `test/scan.test.js`; modify `bin/
 Consumes: nothing
 Produces: the commands in plan.md § Interfaces; `module.exports = { CHECKS_VERSION }`
 
-- [ ] Step 1: write `test/scan.test.js`
+- [x] Step 1: write `test/scan.test.js`
 
 ```js
 const test = require('node:test');
@@ -204,9 +204,9 @@ test('an accepted finding reopens only when its file changes; a deleted file clo
 });
 ```
 
-- [ ] Step 2: `node --test test/scan.test.js`; expect every test to FAIL because the script does not exist (a null
+- [x] Step 2: `node --test test/scan.test.js`; expect every test to FAIL because the script does not exist (a null
   output or exit code 1).
-- [ ] Step 3: write `templates/slashforge-scan.cjs`
+- [x] Step 3: write `templates/slashforge-scan.cjs`
 
 ```js
 #!/usr/bin/env node
@@ -487,8 +487,8 @@ if (require.main === module) main(process.argv.slice(2));
 module.exports = { CHECKS_VERSION };
 ```
 
-- [ ] Step 4: add `'slashforge-scan.cjs',` to `ASSET_FILES` in `bin/install.js`; `node --test test/scan.test.js`; expect PASS.
-- [ ] Step 5: `npm test`; commit `feat: add the scan record script for the security command`.
+- [x] Step 4: add `'slashforge-scan.cjs',` to `ASSET_FILES` in `bin/install.js`; `node --test test/scan.test.js`; expect PASS.
+- [x] Step 5: `npm test`; commit `feat: add the scan record script for the security command`.
 
 ## Task 2: the guide, the command and their registration
 
@@ -497,7 +497,7 @@ Files: create `templates/slashforge-workflow-scan.md`, `templates/slashforge/sec
 Consumes: the script commands from Task 1
 Produces: `/slashforge-security`; guide sections `## What to check` and `## In setup`
 
-- [ ] Step 1: add to `test/scan.test.js`
+- [x] Step 1: add to `test/scan.test.js`
 
 ```js
 const GUIDE = path.join(__dirname, '..', 'templates', 'slashforge-workflow-scan.md');
@@ -519,8 +519,8 @@ test('the security command ships and runs only when typed', () => {
 });
 ```
 
-- [ ] Step 2: run it; expect FAIL with `ENOENT` for the guide.
-- [ ] Step 3: write `templates/slashforge/security.md`
+- [x] Step 2: run it; expect FAIL with `ENOENT` for the guide.
+- [x] Step 3: write `templates/slashforge/security.md`
 
 ```markdown
 ---
@@ -547,7 +547,7 @@ Nothing, `full` to scan everything again, or a file or folder to scan all of it.
 not part of the path.
 ```
 
-- [ ] Step 4: write `templates/slashforge-workflow-scan.md`
+- [x] Step 4: write `templates/slashforge-workflow-scan.md`
 
 ```markdown
 ---
@@ -707,15 +707,15 @@ When the session is not in `root`, show the full path. A run with no findings sa
 - If the scan fails, report it. Setup still succeeds.
 ```
 
-- [ ] Step 5: in `bin/install.js` add `'slashforge-workflow-scan.md',` after `'slashforge-workflow-security.md',`
+- [x] Step 5: in `bin/install.js` add `'slashforge-workflow-scan.md',` after `'slashforge-workflow-security.md',`
   in `GUIDE_FILES`, and `path.join('slashforge', 'security.md'),` last in `COMMAND_FILES`.
-- [ ] Step 6: create the pinned check list from the guide:
+- [x] Step 6: create the pinned check list from the guide:
   `sed -n '/^## What to check$/,/^## Dependencies$/p' templates/slashforge-workflow-scan.md | sed '$d' > test/fixtures/scan-checks-v1.md`
-- [ ] Step 7: in `test/install.test.js`, add `'/slashforge-security'` to the end of the `meta.commands` list
+- [x] Step 7: in `test/install.test.js`, add `'/slashforge-security'` to the end of the `meta.commands` list
   (near line 1634). In `test/adlc.test.js:174`, add `'security.md'` to `blocked` and "security" to the test
   name. In `bin/install.js`, after the `/slashforge-release` closing-message line (near line 1221), add
   `console.log('  • /slashforge-security [full|path] — scan the codebase for security holes, then only what changed or was never covered');`
-- [ ] Step 8: `node scripts/snapshot-claude-render.js`, review `git diff test/fixtures/claude-render`,
+- [x] Step 8: `node scripts/snapshot-claude-render.js`, review `git diff test/fixtures/claude-render`,
   `npm test`; expect PASS. Commit `feat: add /slashforge-security`.
 
 ## Task 3: setup runs the scan
@@ -724,7 +724,7 @@ Files: modify `templates/slashforge/setup.md`, `test/scan.test.js`
 Consumes: `## In setup` in the scan guide
 Produces: setup offers and runs the scan
 
-- [ ] Step 1: add to `test/scan.test.js`
+- [x] Step 1: add to `test/scan.test.js`
 
 ```js
 test('setup follows the scan guide on every host', () => {
@@ -734,15 +734,15 @@ test('setup follows the scan guide on every host', () => {
 });
 ```
 
-- [ ] Step 2: run it; expect FAIL on the first pattern.
-- [ ] Step 3: in `setup.md`, after "The SlashForge gate (all flows)" paragraph, add
+- [x] Step 2: run it; expect FAIL on the first pattern.
+- [x] Step 3: in `setup.md`, after "The SlashForge gate (all flows)" paragraph, add
 
 ```markdown
 **The security scan (all flows):** it runs by default as the last step, after Verify, and in Phase 1 you
 say so and ask its questions. Follow `{{INSTALL_PATH}}/slashforge-workflow-scan.md` § In setup.
 ```
 
-- [ ] Step 4: regenerate the fixture, review the diff, `npm test`; expect PASS. Commit
+- [x] Step 4: regenerate the fixture, review the diff, `npm test`; expect PASS. Commit
   `feat: setup runs the security scan`.
 
 ## Task 4: docs, README and lists
@@ -754,25 +754,25 @@ Files: create `docs/src/content/docs/commands/slashforge-security.md`; modify `R
 Consumes: the behaviour from Tasks 1 to 3
 Produces: ten commands everywhere
 
-- [ ] Step 1: write the docs page with these sections: what it does; `full` and path arguments; the
+- [x] Step 1: write the docs page with these sections: what it does; `full` and path arguments; the
   table of cases from requirements.md § What a run scans; what is checked and the four severities;
   dependencies and history; findings, the fix command and accepting; where the record lives; in setup;
   what it does not do (no code change, no running-app testing, no team sharing).
-- [ ] Step 2: add `{ label: '/slashforge-security', slug: 'commands/slashforge-security' },` after the
+- [x] Step 2: add `{ label: '/slashforge-security', slug: 'commands/slashforge-security' },` after the
   release entry in `nav.ts`, and a `/slashforge-security` entry after release in the command list in
   `index.astro`; change "Nine commands" to "Ten commands" and add the command to the page description.
-- [ ] Step 3: run `grep -rniE "nine|slashforge-refactor" README.md docs/src CLAUDE.md package.json bin
+- [x] Step 3: run `grep -rniE "nine|slashforge-refactor" README.md docs/src CLAUDE.md package.json bin
   templates test .claude` and update each command list and count. "Nine skills" stays nine. Add the command to the typed-only
   sentences in `README.md`, `CLAUDE.md` and `troubleshooting.md`; say in `trust.md` that it writes
   `.slashforge/security/` and may add one `.gitignore` line after asking.
-- [ ] Step 4: `package.json` description: "Ten spec-driven workflow commands for AI coding agents: setup,
+- [x] Step 4: `package.json` description: "Ten spec-driven workflow commands for AI coding agents: setup,
   code, investigate, fix, resume, review-pr, test, refactor, release, security. One install for Claude
   Code, Cursor and Codex."
-- [ ] Step 5: `CHANGELOG.md` under `## [Unreleased]`, `### Added`: "`/slashforge-security` scans the whole
+- [x] Step 5: `CHANGELOG.md` under `## [Unreleased]`, `### Added`: "`/slashforge-security` scans the whole
   codebase, then only what changed or was never covered. `/slashforge-setup` runs it as its last step."
   Add `slashforge-scan.cjs` to the asset list in `.claude/rules/templates.md`, and one line on it in
   `architecture.md`.
-- [ ] Step 6: `npm test`; then in `docs/`: `npm run build` and the five `check-docs-*` scripts; expect
+- [x] Step 6: `npm test`; then in `docs/`: `npm run build` and the five `check-docs-*` scripts; expect
   all to pass. Commit `docs: describe /slashforge-security`.
 
 ## Task 5: live runs
@@ -781,19 +781,19 @@ Files: none in the repo; a practice project under `~/slashforge-test/security/`
 Consumes: an install into `~/slashforge-test/home`
 Produces: rows for `proof.md`
 
-- [ ] Step 1: install this branch into the test home and create a small git project with: a made-up key
+- [x] Step 1: install this branch into the test home and create a small git project with: a made-up key
   in `config.js`, a SQL query built from a request parameter, an admin route with no access check, and a
   `package-lock.json` pinning a version with a known high advisory.
-- [ ] Step 2: run `/slashforge-security` headless with the test config folder. Check: four findings, no
+- [x] Step 2: run `/slashforge-security` headless with the test config folder. Check: four findings, no
   key value under `.slashforge/`, `git status` shows only the approved `.gitignore` line.
-- [ ] Step 3: run it again. Check: no file rescanned, dependencies audited, findings re-checked.
-- [ ] Step 4: edit one file, add another, run again. Check: only those two are scanned.
-- [ ] Step 5: accept one finding, run again. Check: it is not reported.
-- [ ] Step 6: stop a run after one batch on a project of 30 or more files, add a file, run again. Check: it
+- [x] Step 3: run it again. Check: no file rescanned, dependencies audited, findings re-checked.
+- [x] Step 4: edit one file, add another, run again. Check: only those two are scanned.
+- [x] Step 5: accept one finding, run again. Check: it is not reported.
+- [x] Step 6: stop a run after one batch on a project of 30 or more files, add a file, run again. Check: it
   asks recent, older or both.
-- [ ] Step 7: run one finding's `/slashforge-code` command up to its first question. Check: it names the
+- [x] Step 7: run one finding's `/slashforge-code` command up to its first question. Check: it names the
   finding.
-- [ ] Step 8: after accepting a finding, run `full`. Check: it stays accepted and no duplicate appears.
+- [x] Step 8: after accepting a finding, run `full`. Check: it stays accepted and no duplicate appears.
   Then edit that file and run again. Check: it is raised again and the user is asked.
-- [ ] Step 9: run `/slashforge-setup` on a fresh copy. Check: it states the file count, offers to skip,
+- [x] Step 9: run `/slashforge-setup` on a fresh copy. Check: it states the file count, offers to skip,
   and scans last.
