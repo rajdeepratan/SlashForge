@@ -137,7 +137,7 @@ dependency, the same `Advisory` is the same hole.
 In chat: files scanned, files still uncovered, folders skipped, how many generated and binary files were
 left out, that files git ignores are not scanned, the `Dependencies:` lines, whether history was scanned,
 how many findings are accepted, then open findings by severity, each with its file and line,
-one sentence, and the command that fixes it:
+one sentence, and the command that fixes it, written out for every finding and never once with a placeholder ID:
 
 `/slashforge-code .slashforge/security/findings/SEC-001.md`
 
