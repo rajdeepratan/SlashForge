@@ -21,6 +21,7 @@ const GUIDE_FILES = [
   'slashforge-workflow-fix.md',
   'slashforge-workflow-verify.md',
   'slashforge-workflow-security.md',
+  'slashforge-workflow-scan.md',
   'slashforge-workflow-docs.md',
   'slashforge-workflow-agents.md',
   'slashforge-workflow-quick.md',
@@ -79,6 +80,7 @@ const COMMAND_FILES = [
   path.join('slashforge', 'test.md'),
   path.join('slashforge', 'refactor.md'),
   path.join('slashforge', 'release.md'),
+  path.join('slashforge', 'security.md'),
 ];
 
 // Discipline skills. They install the same way as the commands above, as
@@ -1221,6 +1223,7 @@ async function install({ dryRun, assumeYes, project = false }) {
     console.log('  • /slashforge-test [file|glob] — generate spec-based test coverage for existing files (no branch, no PR)');
     console.log('  • /slashforge-refactor [file|glob] — zero-functional-change refactor, gated by the suite passing before and after');
     console.log('  • /slashforge-release [patch|minor|major|withdraw <version>] — create the next version and tag, each behind an explicit yes');
+    console.log('  • /slashforge-security [full|path] — scan the codebase for security holes, then only what changed or was never covered');
   }
   if (ok.agents) {
     if (!ok.claude) console.log('\nIn Cursor the commands are /slashforge-setup, /slashforge-code, …');

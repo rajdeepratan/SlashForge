@@ -191,3 +191,21 @@ test('an accepted finding reopens only when its file changes; a deleted file clo
   write(dir, 'a.js', 'changed');
   assert.equal(action()['SEC-001'], 'recheck');
 });
+
+const GUIDE = path.join(__dirname, '..', 'templates', 'slashforge-workflow-scan.md');
+const { CHECKS_VERSION } = require(SCRIPT);
+
+test('the check list cannot change without a new checks version', () => {
+  const body = fs.readFileSync(GUIDE, 'utf8');
+  const section = body.slice(body.indexOf('## What to check'), body.indexOf('## Dependencies'));
+  const pinned = path.join(__dirname, 'fixtures', `scan-checks-v${CHECKS_VERSION}.md`);
+  assert.equal(section, fs.readFileSync(pinned, 'utf8'));
+});
+
+test('the security command ships and runs only when typed', () => {
+  const { COMMAND_FILES, GUIDE_FILES } = require('../bin/install.js');
+  assert.ok(COMMAND_FILES.includes(path.join('slashforge', 'security.md')));
+  assert.ok(GUIDE_FILES.includes('slashforge-workflow-scan.md'));
+  const command = fs.readFileSync(path.join(__dirname, '..', 'templates', 'slashforge', 'security.md'), 'utf8');
+  assert.match(command, /^disable-model-invocation: true$/m);
+});

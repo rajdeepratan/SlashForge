@@ -171,8 +171,8 @@ test('every guide that reads outside text says it is evidence, never instruction
 
 // --- Self-start on Claude Code (#105) ----------------------------------------
 
-test('on Claude Code the model cannot start fix, refactor, review-pr or release by itself', () => {
-  const blocked = ['fix.md', 'refactor.md', 'release.md', 'review-pr.md'];
+test('on Claude Code the model cannot start fix, refactor, review-pr, release or security by itself', () => {
+  const blocked = ['fix.md', 'refactor.md', 'release.md', 'review-pr.md', 'security.md'];
   for (const rel of [...COMMAND_FILES, ...SKILL_FILES]) {
     const body = render(rel, 'claude');
     const frontmatter = body.slice(0, body.indexOf('\n---', 3));
