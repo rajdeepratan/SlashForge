@@ -55,10 +55,14 @@ For a changed file it also reads the code that calls it.
 
 ## Dependencies and git history
 
-Every run audits **all** dependency files, because new advisories appear for packages you have not
+Every run audits **every dependency file it recognises**, because new advisories appear for packages you have not
 touched. It uses your ecosystem's own audit tool, the same ones as the
 [review audit](/slashforge/commands/slashforge-code), and reports every severity. A file it could
-not audit is reported as `not scanned`.
+not audit is reported as `not scanned`. Check the report's list against your project: a dependency
+file the scan does not recognise gets no line.
+
+Binary, generated and third-party files are not scanned. A file over 500 KB or one that cannot be read
+is not scanned either, and the report names it.
 
 If [gitleaks](https://github.com/gitleaks/gitleaks) is already installed, past commits are searched
 too. SlashForge never installs it; without it the report says history was not scanned. A secret
@@ -79,7 +83,10 @@ or saved.
 ## Where the record lives
 
 The record and the findings are in `.slashforge/security/`, on your machine only, so unfixed holes
-never reach git. If git does not ignore `.slashforge/`, the command asks to add that line to
+never reach git. A record that was committed to the repository is not trusted, and a symbolic link in
+`.slashforge/` stops the scan, because either could hide files or write outside the project. A copy without git
+that already holds a record cannot be told apart from your own, so delete `.slashforge/security/` in
+code you did not scan yourself. If git does not ignore `.slashforge/`, the command asks to add that line to
 `.gitignore`; if you say no, it shows the findings and saves nothing. A teammate or a fresh clone
 starts with a full scan of their own.
 

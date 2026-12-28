@@ -57,7 +57,7 @@ Exit codes: 0 done, 2 bad call, 3 `.slashforge/` is not ignored by git (nothing 
 All under `.slashforge/security/`, on the user's machine only.
 
 ```json
-{ "version": 1, "checks": 1, "files": { "src/a.js": "<sha256>", "src/b.js": null }, "handed": {} }
+{ "version": 1, "checks": 1, "files": { "src/a.js": "<sha256>", "src/b.js": null }, "handed": [] }
 ```
 
 `null` is pending. A finding is `findings/SEC-001.md`:

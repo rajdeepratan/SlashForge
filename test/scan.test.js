@@ -150,7 +150,7 @@ test('env files are flagged and never handed out; examples are reviewed', (t) =>
 test('third-party code, binaries, generated files and lockfiles are not handed out', (t) => {
   const dir = project(t, { 'a.js': '1', 'node_modules/x/i.js': '1', 'logo.bin': 'a\0b', 'x.min.js': '1', 'package-lock.json': '{}' });
   const s = status(dir);
-  assert.deepEqual(s.notScanned, { generated: 1, binary: 1 });
+  assert.deepEqual(s.notScanned, { generated: 1, binary: 1, large: [], unreadable: [] });
   assert.deepEqual(s.new, ['.gitignore', 'a.js']);
   assert.deepEqual(s.dependencyFiles, ['package-lock.json']);
   assert.ok(s.skipped.includes('node_modules'));
@@ -230,4 +230,126 @@ test('status says whether gitleaks is on the PATH, ignoring relative entries', (
   write(bin, 'gitleaks', '#!/bin/sh\n');
   fs.chmodSync(path.join(bin, 'gitleaks'), 0o755);
   assert.equal(found([bin, ...gitDirs].join(path.delimiter)), true);
+});
+
+const finding = (dir, id, fields) => write(dir, `.slashforge/security/findings/${id}.md`,
+  `# ${id}: x\n\n${Object.entries(fields).map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n`);
+const actions = (dir) => Object.fromEntries(run(dir, 'findings').out.map((f) => [f.id, f.action]));
+const commit = (dir, ...add) => {
+  execFileSync('git', ['add', ...add], { cwd: dir });
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'x'], { cwd: dir });
+};
+
+for (const folder of ['.slashforge', '.SlashForge']) {
+  test(`state committed under ${folder} is not trusted`, (t) => {
+    const dir = project(t, { 'backdoor.js': '1' });
+    scanAll(dir);
+    if (folder !== '.slashforge') fs.renameSync(path.join(dir, '.slashforge'), path.join(dir, folder));
+    commit(dir, '-A');
+    commit(dir, '-f', `${folder}/security/record.json`);
+    const s = status(dir);
+    assert.equal(s.record, 'tracked');
+    assert.equal(s.counts.covered, 0);
+    assert.equal(s.ignored, true);
+    for (const args of [['take', 'all'], ['done', 'all'], ['reset'], ['findings'], ['accept', 'SEC-001']]) {
+      const r = run(dir, ...args);
+      assert.equal(r.code, 3, args[0]);
+      assert.match(r.err, /delete \.slashforge\/security/);
+    }
+  });
+}
+
+for (const link of ['.slashforge', '.slashforge/security', '.slashforge/security/findings/SEC-001.md',
+  '.slashforge/security/record.json.tmp', '.slashforge/npm-audit.json']) {
+  test(`a symlinked ${link} is refused and nothing outside is touched`, (t) => {
+    const dir = project(t, { 'a.js': '1' });
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'sf-out-'));
+    t.after(() => fs.rmSync(outside, { recursive: true, force: true }));
+    write(outside, 'keep.txt', '- Status: open\n');
+    const isDir = !/\.(md|tmp|json)$/.test(link);
+    fs.mkdirSync(path.dirname(path.join(dir, link)), { recursive: true });
+    fs.symlinkSync(isDir ? outside : path.join(outside, 'keep.txt'), path.join(dir, link));
+    for (const args of [['status'], ['take', 'all'], ['findings'], ['accept', 'SEC-001']]) {
+      assert.equal(run(dir, ...args).code, 3, args[0]);
+    }
+    assert.deepEqual(fs.readdirSync(outside), ['keep.txt']);
+    assert.equal(fs.readFileSync(path.join(outside, 'keep.txt'), 'utf8'), '- Status: open\n');
+  });
+}
+
+test('a git planted in the project is never run', (t) => {
+  const dir = project(t, { 'git': '#!/bin/sh\ntouch planted-ran\nexit 1\n' });
+  fs.chmodSync(path.join(dir, 'git'), 0o755);
+  const r = spawnSync(process.execPath, [SCRIPT, 'status'], { cwd: dir, encoding: 'utf8', env: { ...process.env, PATH: `.${path.delimiter}${process.env.PATH}` } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(!fs.existsSync(path.join(dir, 'planted-ran')));
+});
+
+test('a repository git cannot read stops the scan instead of counting as no git', (t) => {
+  const dir = project(t, { 'a.js': '1' }, { ignore: false });
+  for (const env of [{ GIT_TEST_ASSUME_DIFFERENT_OWNER: '1', GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' }, { PATH: dir }]) {
+    const r = spawnSync(process.execPath, [SCRIPT, 'take', 'all'], { cwd: dir, encoding: 'utf8', env: { ...process.env, ...env } });
+    assert.equal(r.status, 2, r.stdout);
+    assert.ok(!fs.existsSync(path.join(dir, RECORD)));
+  }
+});
+
+test('a large or unreadable file is named, and does not hold up the rest', (t) => {
+  const dir = project(t, { 'big.json': 'x'.repeat(600000), 'locked.js': '1', 'z.js': '2' });
+  fs.chmodSync(path.join(dir, 'locked.js'), 0);
+  const s = status(dir);
+  assert.deepEqual(s.notScanned.large, ['big.json']);
+  if (process.getuid?.() !== 0) assert.deepEqual(s.notScanned.unreadable, ['locked.js']);
+  assert.ok(run(dir, 'take', 'all').out.files.some((f) => f.path === 'z.js'));
+});
+
+test('a covered file that grows too large is not reported as deleted', (t) => {
+  const dir = project(t, { 'a.js': '1' });
+  scanAll(dir);
+  write(dir, 'a.js', 'x'.repeat(600000));
+  const s = status(dir);
+  assert.deepEqual([s.deleted, s.notScanned.large], [[], ['a.js']]);
+});
+
+test('a nested repository is listed as skipped', (t) => {
+  const dir = project(t, { 'a.js': '1', 'inner/b.js': '2' });
+  execFileSync('git', ['init', '-q'], { cwd: path.join(dir, 'inner') });
+  assert.ok(status(dir).skipped.includes('inner'));
+});
+
+test('a File line that cannot be read never closes a finding', (t) => {
+  const dir = project(t, { 'src/a.js': '1', 'b,c.js': '2' });
+  const lines = { 'SEC-001': 'src/a.js:42:7', 'SEC-002': 'src/a.js:42, 57', 'SEC-003': '`src/a.js:42`', 'SEC-004': path.join(dir, 'src/a.js'),
+    'SEC-005': 'src/a.js#L42', 'SEC-006': 'src/a.js:42–50', 'SEC-007': 'src/a.js (line 42)', 'SEC-008': '../outside.js' };
+  for (const [id, File] of Object.entries(lines)) finding(dir, id, { Status: 'open', Source: 'code', File });
+  finding(dir, 'SEC-009', { Status: 'open', Source: 'code', File: 'b,c.js:1' });
+  finding(dir, 'SEC-010', { Status: 'open', Source: 'code', File: 'gone.js:3' });
+  const got = actions(dir);
+  for (const id of Object.keys(lines)) assert.equal(got[id], 'badfile', `${id}: ${lines[id]}`);
+  assert.deepEqual([got['SEC-009'], got['SEC-010']], ['recheck', 'close']);
+  assert.equal(run(dir, 'accept', 'SEC-001').code, 2);
+});
+
+test('each kind of finding says how it is settled', (t) => {
+  const dir = project(t, { 'a.js': '1', 'package-lock.json': '{}', '.env': 'K=1' });
+  finding(dir, 'SEC-001', { Status: 'open', Source: 'history', File: 'old.js:2', Fingerprint: 'f' });
+  finding(dir, 'SEC-002', { Status: 'open', Source: 'dependency', File: 'package-lock.json' });
+  finding(dir, 'SEC-003', { Status: 'open', Source: 'code', File: '.env' });
+  finding(dir, 'SEC-004', { Status: 'closed (file gone)', Source: 'code', File: 'a.js:1' });
+  finding(dir, 'SEC-005', { Status: 'closed (file gone)', Source: 'code', File: 'gone.js:1' });
+  assert.deepEqual(actions(dir), { 'SEC-001': 'rotate', 'SEC-002': 'audit', 'SEC-003': 'env', 'SEC-004': 'recheck', 'SEC-005': 'none' });
+});
+
+test('dependency files of other ecosystems are listed, and lockfiles are not handed out', (t) => {
+  const manifests = ['requirements/base.txt', 'mix.exs', 'pubspec.yaml', 'deno.json', 'app.csproj', 'x.gemspec', 'setup.py'];
+  const locks = ['uv.lock', 'bun.lock', 'bun.lockb', 'deno.lock', 'gradle.lockfile', 'packages.lock.json', 'mix.lock', 'pubspec.lock', 'Podfile.lock'];
+  const dir = project(t, Object.fromEntries([...manifests, ...locks].map((f) => [f, 'x\n'])));
+  assert.deepEqual(status(dir).dependencyFiles, [...manifests, ...locks].sort());
+  const handed = run(dir, 'take', 'all').out.files.map((f) => f.path);
+  for (const lock of locks) assert.ok(!handed.includes(lock), lock);
+});
+
+test('a file ending in .env is treated as an env file, an example one is not', (t) => {
+  const dir = project(t, { 'prod.env': 'K=1', 'example.env': 'K=' });
+  assert.deepEqual(status(dir).envFiles, ['prod.env']);
 });

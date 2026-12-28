@@ -12,42 +12,98 @@ const { execFileSync } = require('node:child_process');
 const CHECKS_VERSION = 1;
 const BATCH_FILES = 25;
 const BATCH_BYTES = 150000;
+const MAX_BYTES = 500000;
 const SKIP = ['.git', '.slashforge', 'node_modules', 'vendor', 'third_party', 'dist', '.next', 'coverage'];
 const SKIP_WITHOUT_GIT = ['build', 'out', 'target', 'venv', '.venv', '__pycache__'];
 const GENERATED = /(\.min\.(js|css)|\.map)$/;
-const LOCKFILE = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|Pipfile\.lock|Cargo\.lock|go\.sum|Gemfile\.lock|composer\.lock)$/;
-const MANIFEST = /(^|\/)(package\.json|requirements[^/]*\.txt|pyproject\.toml|Pipfile|Cargo\.toml|go\.mod|Gemfile|pom\.xml|build\.gradle(\.kts)?|composer\.json)$/;
-const ENV_FILE = /(^|\/)\.env(\.[^/]+)?$/;
-const ENV_EXAMPLE = /\.(example|sample|template|dist)$/;
+const LOCKFILE = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|deno\.lock|poetry\.lock|Pipfile\.lock|uv\.lock|Cargo\.lock|go\.sum|Gemfile\.lock|composer\.lock|gradle\.lockfile|packages\.lock\.json|mix\.lock|pubspec\.lock|Podfile\.lock|Package\.resolved)$/;
+const MANIFEST = /(^|\/)(package\.json|deno\.jsonc?|requirements[^/]*\.txt|requirements\/[^/]+\.txt|pyproject\.toml|setup\.(py|cfg)|Pipfile|environment\.yml|Cargo\.toml|go\.mod|Gemfile|[^/]+\.gemspec|pom\.xml|build\.gradle(\.kts)?|build\.sbt|composer\.json|[^/]+\.(cs|fs|vb)proj|mix\.exs|pubspec\.yaml|Podfile|Package\.swift)$/;
+const ENV_FILE = /(^|\/)(\.env(\.[^/]+)?|[^/]+\.env)$/;
+const ENV_EXAMPLE = /(\.(example|sample|template|dist)|(^|\/)(example|sample|template)\.env)$/;
+const isEnv = (file) => ENV_FILE.test(file) && !ENV_EXAMPLE.test(file);
 
 const die = (code, message) => { console.error(`slashforge-scan: ${message}`); process.exit(code); };
 const print = (value) => console.log(JSON.stringify(value, null, 2));
-const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 });
 
+// Only absolute PATH entries, so a program planted in the project is never found.
+function find(name) {
+  const exe = process.platform === 'win32' ? `${name}.exe` : name;
+  for (const dir of (process.env.PATH || '').split(path.delimiter).filter((d) => path.isAbsolute(d))) {
+    const file = path.join(dir, exe);
+    try {
+      fs.accessSync(file, fs.constants.X_OK);
+      if (fs.statSync(file).isFile()) return file;
+    } catch { /* not in this folder */ }
+  }
+  return null;
+}
+
+const GIT = find('git');
+const git = (cwd, args) => execFileSync(GIT, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
+
+// "No git" means no .git at or above the folder. A repository git cannot read is an error,
+// or the record would be written where nothing ignores it.
 function context() {
+  let dir = process.cwd();
+  while (!fs.existsSync(path.join(dir, '.git'))) {
+    if (path.dirname(dir) === dir) return { git: false, root: process.cwd() };
+    dir = path.dirname(dir);
+  }
+  if (!GIT) die(2, 'this is a git repository, but git was not found on PATH');
   try {
     return { git: true, root: git(process.cwd(), ['rev-parse', '--show-toplevel']).trim() };
-  } catch {
-    return { git: false, root: process.cwd() };
+  } catch (error) {
+    return die(2, `git failed: ${String(error.stderr || error.message).trim()}`);
   }
 }
 
-const ctx = context();
-const STATE = path.join(ctx.root, '.slashforge', 'security');
-const RECORD = path.join(STATE, 'record.json');
-const FINDINGS = path.join(STATE, 'findings');
+let ctx;
+let STATE;
+let RECORD;
+let FINDINGS;
+
+function locate() {
+  ctx = context();
+  STATE = path.join(ctx.root, '.slashforge', 'security');
+  RECORD = path.join(STATE, 'record.json');
+  FINDINGS = path.join(STATE, 'findings');
+}
+
+// A link in the state folder would let a repository write anywhere on the machine.
+function refuseLinks() {
+  const paths = [path.join(ctx.root, '.slashforge'), path.join(ctx.root, '.slashforge', 'npm-audit.json'), STATE, RECORD, `${RECORD}.tmp`, FINDINGS];
+  const stat = (p) => { try { return fs.lstatSync(p); } catch { return null; } };
+  if (stat(FINDINGS)?.isDirectory()) paths.push(...fs.readdirSync(FINDINGS).map((n) => path.join(FINDINGS, n)));
+  const link = paths.find((p) => stat(p)?.isSymbolicLink());
+  if (link) die(3, `${path.relative(ctx.root, link)} is a symbolic link; delete it before scanning`);
+}
+
+// State that came with the repository could hide files from the scan or accept its own holes.
+function isTracked() {
+  if (!ctx.git) return false;
+  return git(ctx.root, ['ls-files', '-z', '--', ':(icase).slashforge']).split('\0').some((file) => {
+    const name = file.toLowerCase();
+    return name === '.slashforge' || name.startsWith('.slashforge/security');
+  });
+}
 
 function isIgnored() {
   if (!ctx.git) return true;
   try {
-    git(ctx.root, ['check-ignore', '-q', '.slashforge/security/record.json']);
+    git(ctx.root, ['check-ignore', '--no-index', '-q', '.slashforge/security/record.json']);
     return true;
   } catch {
     return false;
   }
 }
 
-const requireIgnored = () => { if (!isIgnored()) die(3, '.slashforge/ is not ignored by git; add it to .gitignore'); };
+function requireTrusted() {
+  if (isTracked()) die(3, '.slashforge/security is committed to git, so it cannot be trusted: untrack it with git rm -r --cached and delete .slashforge/security');
+}
+function requireIgnored() {
+  requireTrusted();
+  if (!isIgnored()) die(3, '.slashforge/ is not ignored by git; add it to .gitignore');
+}
 const hash = (file) => crypto.createHash('sha256').update(fs.readFileSync(path.join(ctx.root, file))).digest('hex');
 const isFile = (file) => { try { return fs.lstatSync(path.join(ctx.root, file)).isFile(); } catch { return false; } };
 
@@ -59,12 +115,20 @@ function isBinary(file) {
   return head.subarray(0, size).includes(0);
 }
 
-function walk(dir, skip, skipped, out) {
-  for (const entry of fs.readdirSync(path.join(ctx.root, dir), { withFileTypes: true })) {
+function walk(dir, skip, skipped, unreadable, out) {
+  let entries;
+  try {
+    entries = fs.readdirSync(path.join(ctx.root, dir), { withFileTypes: true });
+  } catch (error) {
+    if (!dir) throw error;
+    unreadable.push(`${dir}/`);
+    return out;
+  }
+  for (const entry of entries) {
     const rel = dir ? `${dir}/${entry.name}` : entry.name;
     if (!entry.isDirectory()) out.push(rel);
     else if (skip.has(entry.name)) skipped.add(rel);
-    else walk(rel, skip, skipped, out);
+    else walk(rel, skip, skipped, unreadable, out);
   }
   return out;
 }
@@ -72,24 +136,40 @@ function walk(dir, skip, skipped, out) {
 function inventory() {
   const skip = new Set(ctx.git ? SKIP : [...SKIP, ...SKIP_WITHOUT_GIT]);
   const skipped = new Set();
+  const notScanned = { generated: 0, binary: 0, large: [], unreadable: [] };
   const listed = ctx.git
     ? git(ctx.root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']).split('\0').filter(Boolean)
-    : walk('', skip, skipped, []);
+    : walk('', skip, skipped, notScanned.unreadable, []);
   const files = [];
   const envFiles = [];
   const dependencyFiles = [];
-  const notScanned = { generated: 0, binary: 0 };
   for (const file of [...new Set(listed)].sort()) {
     const parts = file.split('/');
     const at = parts.slice(0, -1).findIndex((p) => skip.has(p));
     if (at >= 0) { skipped.add(parts.slice(0, at + 1).join('/')); continue; }
-    if (!isFile(file)) continue;
+    let stat;
+    try {
+      stat = fs.lstatSync(path.join(ctx.root, file));
+    } catch (error) {
+      if (error.code !== 'ENOENT') notScanned.unreadable.push(file);
+      continue;
+    }
+    // A submodule or a repository inside this one lists as a folder.
+    if (stat.isDirectory()) skipped.add(file.replace(/\/$/, ''));
+    if (!stat.isFile()) continue;
     if (LOCKFILE.test(file) || MANIFEST.test(file)) dependencyFiles.push(file);
-    if (ENV_FILE.test(file) && !ENV_EXAMPLE.test(file)) envFiles.push(file);
+    if (isEnv(file)) envFiles.push(file);
     else if (LOCKFILE.test(file)) continue;
     else if (GENERATED.test(file)) notScanned.generated += 1;
-    else if (isBinary(file)) notScanned.binary += 1;
-    else files.push(file);
+    else if (stat.size > MAX_BYTES) notScanned.large.push(file);
+    else {
+      try {
+        if (isBinary(file)) notScanned.binary += 1;
+        else files.push(file);
+      } catch {
+        notScanned.unreadable.push(file);
+      }
+    }
   }
   return { files, envFiles, dependencyFiles, notScanned, skipped: [...skipped].sort() };
 }
@@ -108,7 +188,8 @@ function load() {
 
 function save(record) {
   fs.mkdirSync(STATE, { recursive: true });
-  fs.writeFileSync(`${RECORD}.tmp`, JSON.stringify(record, null, 2) + '\n');
+  fs.rmSync(`${RECORD}.tmp`, { force: true });
+  fs.writeFileSync(`${RECORD}.tmp`, JSON.stringify(record, null, 2) + '\n', { flag: 'wx' });
   fs.renameSync(`${RECORD}.tmp`, RECORD);
 }
 
@@ -138,16 +219,14 @@ function register(record, files) {
   for (const file of Object.keys(record.files)) if (!present.has(file)) delete record.files[file];
 }
 
-// Only absolute PATH entries: a gitleaks planted in the project must not count.
-const onPath = (name) => (process.env.PATH || '').split(path.delimiter)
-  .some((dir) => path.isAbsolute(dir) && [name, `${name}.exe`].some((file) => fs.existsSync(path.join(dir, file))));
-
 function status(args) {
-  const { state, record } = load();
+  const tracked = isTracked();
+  const { state, record } = tracked ? { state: 'tracked', record: { files: {} } } : load();
   const inv = inventory();
   const inScope = under(scope(args));
   const groups = classify(inv.files.filter(inScope), record);
-  const present = new Set(inv.files);
+  // A file that is only too large or unreadable now is still there.
+  const present = new Set([...inv.files, ...inv.notScanned.large, ...inv.notScanned.unreadable]);
   print({
     root: ctx.root,
     ...(args.includes('--path') ? { matched: inv.files.filter(inScope).length } : {}),
@@ -156,7 +235,7 @@ function status(args) {
     checks: state === 'ok' && record.checks !== CHECKS_VERSION ? 'changed' : 'current',
     git: ctx.git,
     ignored: isIgnored(),
-    gitleaks: onPath('gitleaks'),
+    gitleaks: Boolean(find('gitleaks')),
     counts: Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length])),
     ...(args.includes('--list') ? groups : {}),
     deleted: Object.keys(record.files).filter((f) => !present.has(f)).sort(),
@@ -220,29 +299,55 @@ function reset(args) {
 }
 
 const field = (text, name) => (text.match(new RegExp(`^- ${name}: (.*)$`, 'm')) || [])[1]?.trim() || '';
-const findingFile = (text) => field(text, 'File').replace(/:\d+(-\d+)?$/, '');
+
+// The path in a "File:" line written as path, path:line or path:from-to, or null when it
+// cannot be read. A line that cannot be read must never look like a deleted file.
+function findingFile(text) {
+  const [, file = ''] = field(text, 'File').match(/^(.+?)(?::\d+(?:-\d+)?)?$/) || [];
+  if (!file) return null;
+  const parts = file.split('/');
+  if (path.isAbsolute(file) || parts.includes('..')) return null;
+  if (isFile(file)) return file;
+  return /[,#:\x60]|\(line|\blines? \d/.test(file) ? null : file;
+}
 
 function accept(args) {
   requireIgnored();
   if (!/^SEC-\d+$/.test(args[0] || '')) die(2, 'accept needs a finding id such as SEC-001');
   const target = path.join(FINDINGS, `${args[0]}.md`);
   if (!fs.existsSync(target)) die(2, `${args[0]} not found`);
-  const file = findingFile(fs.readFileSync(target, 'utf8'));
-  const stamp = isFile(file) ? `\n- Accepted at: ${hash(file)}` : '';
-  const text = fs.readFileSync(target, 'utf8').replace(/^- Accepted at: .*\n/m, '');
+  const content = fs.readFileSync(target, 'utf8');
+  const file = findingFile(content);
+  if (file === null && field(content, 'Source') === 'code') die(2, `${args[0]}: write its File line as path:line first`);
+  const stamp = file && isFile(file) ? `\n- Accepted at: ${hash(file)}` : '';
+  const text = content.replace(/^- Accepted at: .*\n/m, '');
   fs.writeFileSync(target, text.replace(/^- Status: .*$/m, `- Status: accepted${stamp}`));
   print({ accepted: args[0] });
 }
 
+// What settles a finding: reading the code, an audit, the env file list or the user.
+function action(text) {
+  const [status, source] = [field(text, 'Status'), field(text, 'Source')];
+  const file = findingFile(text);
+  const exists = Boolean(file) && isFile(file);
+  if (status.startsWith('closed')) {
+    if (!exists) return 'none';
+  } else if (status === 'accepted') {
+    if (source !== 'code' || !exists || field(text, 'Accepted at') === hash(file)) return 'none';
+  } else if (status !== 'open') return 'none';
+  if (source === 'history') return 'rotate';
+  if (file === null) return 'badfile';
+  if (source === 'code' && isEnv(file)) return 'env';
+  if (!exists) return 'close';
+  return source === 'dependency' ? 'audit' : 'recheck';
+}
+
 function findings() {
+  requireTrusted();
   if (!fs.existsSync(FINDINGS)) return print([]);
   print(fs.readdirSync(FINDINGS).filter((n) => /^SEC-\d+\.md$/.test(n)).sort().map((name) => {
     const text = fs.readFileSync(path.join(FINDINGS, name), 'utf8');
-    const [status, source, file] = [field(text, 'Status'), field(text, 'Source'), findingFile(text)];
-    let action = 'none';
-    if (status === 'open') action = source === 'code' && !isFile(file) ? 'close' : 'recheck';
-    else if (status === 'accepted' && source === 'code' && isFile(file) && field(text, 'Accepted at') !== hash(file)) action = 'recheck';
-    return { id: name.slice(0, -3), severity: field(text, 'Severity'), status, source, file, advisory: field(text, 'Advisory'), fingerprint: field(text, 'Fingerprint'), action };
+    return { id: name.slice(0, -3), severity: field(text, 'Severity'), status: field(text, 'Status'), source: field(text, 'Source'), file: findingFile(text) || field(text, 'File'), advisory: field(text, 'Advisory'), fingerprint: field(text, 'Fingerprint'), action: action(text) };
   }));
 }
 
@@ -274,6 +379,11 @@ function history(args) {
 function main([command, ...args]) {
   const commands = { status, take, done, reset, accept, findings, tmp, history };
   if (!Object.hasOwn(commands, command)) die(2, 'usage: slashforge-scan.cjs <status|take|done|reset|accept|findings|tmp|history>');
+  // tmp and history work outside the project, and must work when its state is refused.
+  if (command !== 'tmp' && command !== 'history') {
+    locate();
+    refuseLinks();
+  }
   commands[command](args);
 }
 

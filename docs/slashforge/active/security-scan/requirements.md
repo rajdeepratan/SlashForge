@@ -56,6 +56,8 @@ Changed and new files are "recent changes". Uncovered files are "older".
 - A `/slashforge-code` or PR review audit does not count as coverage.
 - Files git ignores, third-party code, build output, generated files and binaries are not scanned, and the
   report says so.
+- A file over 500 KB or one that cannot be read is not scanned, and the report names it.
+- The dependency files it recognises are audited or reported "not scanned"; the list is finite.
 - A tracked `.env` file is a finding, and so is an untracked one that git does not ignore. Example files
   such as `.env.example` are not, unless they hold a real secret.
 
@@ -88,7 +90,9 @@ Changed and new files are "recent changes". Uncovered files are "older".
   `.gitignore`. If the user says no, the findings are shown in chat, nothing is saved, and it warns that the
   next run starts over.
 - In a folder without git there is nothing to ignore: the record is saved and history is not scanned.
-- A teammate or a fresh clone therefore starts with its own full scan.
+- A teammate or a fresh clone therefore starts with its own full scan. A record or finding committed to
+  the repository is not trusted, and a symbolic link in `.slashforge/` stops the scan. A copy without git
+  that already holds a record cannot be told apart from the user's own.
 
 ### In setup
 

@@ -176,7 +176,7 @@ slashforge status
 
   Claude Code (~/.claude)
     Installed version:  v5.1.1
-    Guide files:        27 (~/.claude/setup/slashforge)
+    Guide files:        31 (~/.claude/setup/slashforge)
     Installed commands: 10
       • /slashforge-code
       • /slashforge-fix
@@ -191,8 +191,8 @@ slashforge status
 
   Cursor + Codex (~/.agents)
     Installed version:  v5.1.1
-    Guide files (cursor): 27 (~/.agents/setup/slashforge/cursor)
-    Guide files (codex): 27 (~/.agents/setup/slashforge/codex)
+    Guide files (cursor): 31 (~/.agents/setup/slashforge/cursor)
+    Guide files (codex): 31 (~/.agents/setup/slashforge/codex)
     Installed commands: 10
       • /slashforge-code (Cursor), $slashforge-code (Codex)
       • /slashforge-fix (Cursor), $slashforge-fix (Codex)
