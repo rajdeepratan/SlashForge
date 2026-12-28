@@ -1,0 +1,119 @@
+# security-scan — Plan
+
+## Approach
+
+Add a tenth command, `/slashforge-security`, with one new guide that both the command and `setup` follow.
+A small shipped script owns the coverage record, so deciding what is covered never depends on the model.
+
+## Global constraints
+
+- Zero runtime dependencies; the script uses Node built-ins only and Node 24 or newer.
+- Guides and commands are at most 200 rendered lines. `slashforge-workflow.md` is not touched.
+- No audit or scan tool is installed. A missing or failed tool is "not scanned", never a pass.
+- A secret's value is never printed or written.
+- No version bump, no release. No em-dashes in README, docs or package description.
+
+## Design
+
+### Options considered
+
+- **A script keeps the record (chosen).** Hashing and comparing are exact and testable; it is one more shipped file.
+- **The model keeps the record.** No code, but hashing by hand is unreliable and cannot be tested.
+- **Remember the last scanned commit and use `git diff`.** Simple, but it cannot say which files are still
+  uncovered, and a rebase loses it.
+
+For findings: **one file per finding (chosen)**, so the fix command is just a path that
+`/slashforge-code` already accepts, over a single findings file, which would need new parsing in `code.md`.
+
+### Decision
+
+A new asset `slashforge-scan.cjs` plus a new guide `slashforge-workflow-scan.md`. The guide reuses the
+dependency table in `slashforge-workflow-security.md` instead of copying it.
+
+### Interfaces
+
+`node slashforge-scan.cjs <command>`, run inside the project:
+
+| Command | Does | Writes |
+|---|---|---|
+| `status [--path p] [--list]` | Reports the project root, record and checks state, counts, env and dependency files | nothing |
+| `take <recent\|older\|all> [--path p]` | Hands out the next batch (25 files or 150 KB), numbered, and notes each content hash | record |
+| `done <numbers\|all>` | Marks handed-out files reviewed with the noted hash | record |
+| `reset [--path p]` | Marks files pending again, for `full` and path runs | record |
+| `accept <id>` | Marks a finding accepted, with its file's current hash | finding |
+| `findings` | Lists findings with what to do: `recheck`, `close` or `none` | nothing |
+| `tmp` | Makes a temporary folder for tool reports, outside the project | temp folder |
+| `history <report>` | Prints only where each `gitleaks` leak is, then deletes the report | deletes the report |
+
+Files are marked by number so that a file name from the repo is never typed into a shell command.
+
+Exit codes: 0 done, 2 bad call, 3 `.slashforge/` is not ignored by git (nothing written).
+
+`/slashforge-security [full | <path>]`. Fix command shown per finding:
+`/slashforge-code .slashforge/security/findings/SEC-001.md`.
+
+### Data changes
+
+All under `.slashforge/security/`, on the user's machine only.
+
+```json
+{ "version": 1, "checks": 1, "files": { "src/a.js": "<sha256>", "src/b.js": null }, "handed": {} }
+```
+
+`null` is pending. A finding is `findings/SEC-001.md`:
+
+```markdown
+# SEC-001: <title>
+
+- Severity: High
+- Status: open
+- Source: code
+- File: src/users.js:42
+
+## What is wrong
+
+## How to fix
+```
+
+`Source` is `code`, `dependency` or `history`. A dependency finding adds `- Advisory: <package> <id>`.
+
+## Files
+
+Create:
+- `templates/slashforge-scan.cjs`: the record.
+- `templates/slashforge-workflow-scan.md`: the whole-codebase scan flow, and its part in setup.
+- `templates/slashforge/security.md`: the command.
+- `test/scan.test.js`, `test/fixtures/scan-checks-v1.md`: script behaviour, and the pinned check list.
+- `docs/src/content/docs/commands/slashforge-security.md`: the docs page.
+
+Modify:
+- `bin/install.js`: register the three new templates, and add the command to the closing message.
+- `test/adlc.test.js`: add the command to the list the model cannot start by itself.
+- `templates/slashforge/setup.md`: a short section pointing to the guide.
+- `test/install.test.js`: the hand-written command list.
+- `README.md`, `CHANGELOG.md`, `CLAUDE.md`, `package.json` (description only).
+- `docs/src/nav.ts`, `docs/src/pages/index.astro`, and the guide and reference pages that list commands.
+- `.claude/rules/templates.md` (asset list), `docs/slashforge/{status,architecture}.md`.
+- `test/fixtures/claude-render/`: regenerated, never hand-edited.
+
+## Risks & edge cases
+
+- **A model skips `done` or claims files it did not read.** `done` accepts only handed-out files; the guide
+  requires reading each whole file first. The script cannot prove a file was read.
+- **Large codebases cost many tokens.** The count is stated first, and progress is saved per batch.
+- **A source folder named like build output** is skipped. The report lists every skipped folder.
+- **`gitleaks`** is not installed here, so the history step is written from its README and cannot be run.
+  Its exit code 1 means either leaks or an error, so the guide judges by the report file.
+- **File names from the repo are untrusted.** Files are marked by number; the dependency audit commands
+  quote their paths and skip any path containing a quote.
+- **A `gitleaks` report can hold the secret.** It is written to a temporary folder and only `history` reads it.
+  Whether `--redact` covers the report file is not documented.
+- **npm advisories below High** are read from the audit JSON by the model, as the shipped helper omits them.
+
+## Test strategy
+
+- `test/scan.test.js` runs the script in temporary repositories, one test per behaviour.
+- Existing install, line-limit, target-block and pinned-render tests cover the templates.
+- Docs: build plus the five `check-docs-*` scripts.
+- Live: a practice project with four planted issues, run headless with the test config folder, for the
+  success criteria a unit test cannot show. `gitleaks` history stays `not proven` unless you install it.
