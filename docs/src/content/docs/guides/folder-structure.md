@@ -15,7 +15,7 @@ the same files go into the repo instead.
 ```text
 ~/.claude/
 ├─ commands/
-│  └─ slashforge-<name>.md            # 9 commands and 9 skills
+│  └─ slashforge-<name>.md            # 10 commands and 9 skills
 └─ setup/slashforge/                  # guides, scripts, meta.json
 ~/.agents/setup/slashforge/meta.json  # what was installed
 ```

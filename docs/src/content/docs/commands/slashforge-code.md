@@ -221,6 +221,9 @@ that turns out to be risky goes back to planning.
 
 ## Dependency audit
 
+This audit covers the files of one change. For code and dependency files that have not changed, run
+[`/slashforge-security`](/slashforge/commands/slashforge-security).
+
 During review, every changed dependency file gets a result: **passed**, **blocked**
 or **not scanned** with the reason. The result also goes in the pull request.
 

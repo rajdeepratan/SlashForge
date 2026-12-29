@@ -112,7 +112,8 @@ Each command triggers one distinct workflow.
 
 One-time repo setup. Explores the codebase, asks clarifying questions in
 batches, then creates the entry file plus tailored rules, skills, agents,
-commands, and hooks in your agent's own layout. Handles fresh repos and partial setups.
+commands, and hooks in your agent's own layout. Handles fresh repos and partial setups. It ends with a
+[security scan](/slashforge/commands/slashforge-security), which you can skip.
 
 ### `/slashforge-code`
 
@@ -205,7 +206,7 @@ to a workflow this heavy.
 
 | Mode | Cost |
 | --- | --- |
-| `/slashforge-setup` | ~50–120k tokens, once per repo |
+| `/slashforge-setup` | ~50 to 120k tokens, once per repo, plus the security scan unless you skip it |
 | Full run | 100–250k tokens per feature |
 | Full run, with Graphify indexed | ~75–225k tokens |
 | `-quick` | ~40–70k tokens per change |

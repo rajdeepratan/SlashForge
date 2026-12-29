@@ -43,7 +43,7 @@ Installs a collection of guide files plus ten commands that cover the full lifec
 
 **Commands installed** (Claude Code and Cursor · Codex):
 
-- **`/slashforge-setup`** · **`$slashforge-setup`**: one-time repo setup. Explores the repo, asks clarifying questions, then creates the entry file, agents, rules, skills, commands, and hooks tailored to the codebase, in your agent's own layout: `CLAUDE.md` and `.claude/` on Claude Code, `AGENTS.md` and `.cursor/` on Cursor, `AGENTS.md` and `.codex/` on Codex. Handles both fresh repos and partial setups. ~50 to 120k tokens, paid once: it has the largest fixed instruction load of any command (~20k before it reads a line of your code) and writes a dozen or more files.
+- **`/slashforge-setup`** · **`$slashforge-setup`**: one-time repo setup. Explores the repo, asks clarifying questions, then creates the entry file, agents, rules, skills, commands, and hooks tailored to the codebase, in your agent's own layout: `CLAUDE.md` and `.claude/` on Claude Code, `AGENTS.md` and `.cursor/` on Cursor, `AGENTS.md` and `.codex/` on Codex. Handles both fresh repos and partial setups. It ends by running the security scan (`/slashforge-security`), unless you skip it. ~50 to 120k tokens plus that scan, paid once: it has the largest fixed instruction load of any command (~20k before it reads a line of your code) and writes a dozen or more files.
 - **`/slashforge-code`** · **`$slashforge-code`**: freeform end-to-end development workflow. Ten phases: plan (a full plan carries a **Design** section: options weighed, the choice and why, approved at the same gate and copied into `architecture.md` on archive) → confirm → branch → implement → verify → review → push → PR → PR feedback → post-merge cleanup. ~100 to 250k tokens per feature without Graphify; ~75 to 225k with it indexed.
 - **`/slashforge-code -quick`** · **`$slashforge-code -quick`**: lean version of `/slashforge-code` for small changes. Skips brainstorming, uses a minimal plan (Changes + Test strategy only), and replaces the agent-driven code review with an inline self-review checklist. Keeps every user gate (plan, branch, PR, cleanup) and Phase 6 lint/test/build verification. ~40 to 70k tokens per change. Use for typo fixes, copy changes, config tweaks, renames, single-file refactors.
 - **`/slashforge-investigate [symptom]`** · **`$slashforge-investigate [symptom]`**: read-only research. Reproduces and root-causes a suspected bug (or a production alert, log excerpt or GitHub issue you give it, recording severity and the first version it appeared in), produces a Markdown findings report saved to `docs/slashforge/active/<issue-slug>/investigation.md` plus a structured `.slashforge/latest_investigation.json` hand-off, then offers `/slashforge-fix` (or `/slashforge-code`) so the fix starts with the diagnosis already loaded. ~15 to 60k tokens, set by how far the trail runs: it writes one report, not code.
@@ -293,7 +293,7 @@ Once installed, open Claude Code, Cursor or Codex in any repo. The examples belo
 ```
 /slashforge-setup
 ```
-Detects whether the repo is fresh or already has a setup, and acts accordingly.
+Detects whether the repo is fresh or already has a setup, and acts accordingly. It finishes with a security scan, which you can skip.
 
 **Day-to-day development:**
 
@@ -394,6 +394,16 @@ Requires `gh` installed and authenticated: checked up front, so it stops with in
 ```
 
 **Nothing is tagged without your explicit `yes`**, and `/slashforge-release` deploys nothing.
+
+**Checking the code that is already there:**
+
+```
+/slashforge-security
+/slashforge-security full
+/slashforge-security src/api
+```
+
+The first run reads the whole codebase; later runs read only what changed or was never covered. `full` reads everything again, and a folder or file reads all of it. Findings stay in `.slashforge/security/` on your machine, so it asks before adding `.slashforge/` to `.gitignore`, the only tracked file it may change. Each finding comes with the `/slashforge-code` command that fixes it. A file over 500 KB or one that cannot be read is named as not scanned. A clean report means nothing was found, not that the code is secure. [Full details](https://www.rajdeepratan.com/slashforge/commands/slashforge-security/).
 
 A pasted alert, log excerpt or GitHub issue goes to `/slashforge-investigate`, which records the severity and the first version the bug appeared in. `/slashforge-fix` then writes the regression test, links it back to the incident report, and the fix goes into the next version. There is no daemon and no hosted monitor: you or your alerting tool supply the signal.
 
