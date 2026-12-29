@@ -159,9 +159,10 @@ flow, the labels and the second check.
 | Command | Does | Writes |
 |---|---|---|
 | `status` | Also prints `semgrep` and `osvScanner`, true or false, beside `gitleaks` | nothing |
-| `rules [--path p]` | Runs Semgrep on every in-scope file. Prints `{ ran, reason, version, scanned, errors, projectIgnore, hits }`, a hit being `{ rule, file, line, end, severity, cwe, owasp, fingerprint, finding }` | record (`matched`) |
+| `rules [--path p]` | Runs Semgrep on every in-scope file. Prints `{ ran, reason, version, scanned, notChecked, errors, projectIgnore, hits }`, a hit being `{ rules, file, line, end, severity, cwe, fingerprints, finding }`, already merged by file, overlapping lines and CWE | record (`matched`) |
 | `deps <numbers>` | Runs OSV-Scanner on those entries of `status`'s `dependencyFiles`, counted from 1. Prints `[{ file, ran, reason, vulns: [{ package, version, id, severity }] }]` | nothing |
-| `findings` | Also prints `foundBy`, `rule` and `matched` (true, false, or null when the rule scan has not run) | nothing |
+| `findings` | Also prints `foundBy`, `rules` and `matched`. An open finding with `matched: true` has action `matched` (leave it open); `false` gives `recheck` | nothing |
+| `status` after a rule scan | Also prints `unsavedHits`: matched fingerprints no finding lists. The report waits until it is empty | nothing |
 
 `rules` and `deps` also work when nothing may be saved, and then write nothing.
 
@@ -177,22 +178,40 @@ those lines it is, so it survives a line moving.
 
 ### Data changes
 
-The record gains `matched`: the fingerprints of the last rule scan that ran, or `null`. A finding gains:
+The record gains `matched`: `{ "<file>": ["<fingerprint>"] }` for the files the latest `rules` run checked
+without error, replaced on every run and emptied when the run fails or Semgrep is missing. A finding's
+`matched` is true if its file lists one of its fingerprints, false if the file is listed without them, and
+null if the file is not listed. A finding gains:
 
 ```markdown
 - CWE: CWE-89
 - OWASP: A05:2025 Injection
 - Found by: rule and AI review
-- Rule: <rule id>
-- Fingerprint: <hex>
+- Rule: <rule id>, <rule id>
+- Fingerprint: <hex>, <hex>
 ```
 
 `Rule` and `Fingerprint` only on a rule match. A disputed one adds a `## Disputed` section.
 
+### Checklist, second check and labels
+
+- "What to check" is rewritten under the ten 2025 categories, naming for each what covers it: the model, the
+  rules, the dependency audit (mostly A03) or `gitleaks`. `CHECKS_VERSION` stays 1, which never shipped;
+  `test/fixtures/scan-checks-v1.md` is updated with the new text.
+- The 2025 category is chosen from the CWE or the category name, never from a code number: rules carry 2021
+  codes, and A03 is Injection there but Supply Chain in 2025.
+- Dependency findings are CWE-1395 under A03; a committed or leaked secret is CWE-798 under A07.
+- Second check: on Claude Code a subagent, one for up to ten findings; on Cursor and Codex a separate agent if
+  the host can start one, else a separate pass the report calls not independent.
+- OSV-Scanner is given only: `composer.lock`, `poetry.lock`, `Pipfile.lock`, `uv.lock`, `pdm.lock`,
+  `pylock.toml`, `gradle.lockfile`, `pom.xml`, `mix.lock`, `pubspec.lock`, `packages.lock.json`, `conan.lock`,
+  `renv.lock`, `bun.lock`. Never an unpinned requirements file. `pom.xml` makes it look up what the listed
+  packages pull in, over the network.
+
 ## Files
 
 Create: `templates/slashforge-scan-tools.cjs`, `templates/slashforge-workflow-scan-tools.md`,
-`test/scan-tools.test.js`, `docs/slashforge/active/security-scan/accuracy.md`.
+`test/scan-tools.test.js`, `evals/security-score.js`, `docs/slashforge/active/security-scan/accuracy.md`.
 
 Modify: `templates/slashforge-scan.cjs`, `templates/slashforge-workflow-scan.md`,
 `templates/slashforge/security.md`, `bin/install.js`, `test/{scan,install}.test.js`,
@@ -217,6 +236,7 @@ Modify: `templates/slashforge-scan.cjs`, `templates/slashforge-workflow-scan.md`
 - `test/scan-tools.test.js` puts stand-in `semgrep` and `osv-scanner` programs on `PATH` (skipped on
   Windows, where the parsing tests still run).
 - Real `semgrep`, `osv-scanner` and `gitleaks` on the practice project, headless.
-- 100 OWASP Benchmark Java cases, the answer file kept out of the scanned folder. Java only, and public
-  code the model may have seen, so read the figures with that in mind.
+- 100 OWASP Benchmark Java cases, the answer file kept out of the scanned folder, scored by script. Java
+  only, no missing-permission cases, and public code the model may have seen, so the figures say nothing
+  about the weakest area and probably flatter the rest.
 - Not covered: live Cursor and Codex.

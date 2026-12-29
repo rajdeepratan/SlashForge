@@ -89,19 +89,28 @@ Changed and new files are "recent changes". Uncovered files are "older".
 - Only the rule, file, line, severity, CWE and OWASP category of a hit reach the chat or a file. No source
   text and no tool message does.
 - A rule hit becomes a finding and is never dropped by the model. If the model disagrees, it says so on the
-  finding. It closes when the rule no longer matches, and the user can accept it.
+  finding. The report does not finish while a hit has no finding. The user can accept it.
+- While a rule still matches, its finding stays open. When a file was scanned without error and the rule no
+  longer matches, the code is read again and the finding closes only if the hole is gone. A file that was
+  skipped, failed or not scanned changes nothing.
+- Files the scanner did not check are counted and named in the report.
 - When OSV-Scanner is installed, a dependency file the audit reports "not scanned" is checked with it, if it
-  supports the file. An ignore file in the project does not hide results.
+  supports the file. An ignore file in the project does not hide results. An unpinned requirements file stays
+  "not scanned".
 - The report starts with which tools ran. For a missing one it says what is therefore not checked and the
   command that installs it. SlashForge never installs one.
 
 ### Labels and the second check
 
-- Every finding names a CWE, an OWASP Top 10:2025 category, and who found it: `rule`,
-  `rule and AI review` or `AI review`.
-- A rule hit and a model finding in the same file, on overlapping lines, with the same CWE are one finding.
+- What the model looks for is organised by the ten OWASP Top 10:2025 categories, and says which part of the
+  scan covers each.
+- Every finding names a CWE, a 2025 category, and who found it: `rule`, `rule and AI review`, `AI review`,
+  `dependency audit`, `gitleaks` or `file check`.
+- Hits and model findings in the same file, on overlapping lines, with the same CWE are one finding, which
+  lists every rule that matched.
 - Before a finding from the model alone is saved, a second check with a fresh context tries to disprove it.
-  It gets only the file, line and claim.
+  It gets only the file, line and claim, and checks up to ten at a time. It is a separate agent where the host
+  can start one; where it cannot, it is a separate pass and the report says the check was not independent.
 - A disproved Critical or High finding is still saved, marked disputed with the reason. A disproved Medium or
   Low one is listed in the report with the reason and not saved.
 
@@ -171,7 +180,10 @@ that a clean report does not mean the code is secure.
 - The README and docs site list ten commands, the pinned render is regenerated, and `npm test` and the docs
   checks pass.
 - With Semgrep installed, each planted problem it matches is saved with its rule and marked as a rule match,
-  and a second run adds no duplicate. Removing the problem closes the finding.
+  and a second run adds no duplicate. Removing the problem closes the finding after it is read again.
+- A scan of one folder, a failed scan or a missing scanner closes and unmarks nothing elsewhere.
+- The report does not finish while a rule hit has no finding.
+- "What to check" covers all ten OWASP 2025 categories.
 - A test shows that no source text or tool message from a scanner is printed, a `nosemgrep` comment hides
   nothing, and a scanner planted in the project is not run.
 - Without Semgrep the report starts by saying so, gives the install command and marks code findings
@@ -182,6 +194,7 @@ that a clean report does not mean the code is secure.
   file is "not scanned".
 - A real `gitleaks` run finds a made-up key that was committed and then removed.
 - On 100 test cases of the OWASP Benchmark, found, missed and false alarms are recorded, with and without
-  Semgrep. The figures are quoted in the docs only after a yes.
+  Semgrep. The figures are quoted in the docs only after a yes. This run can be declined on its own; the
+  docs then say accuracy has not been measured.
 - The scan's tests pass on Windows in CI.
 - The README, the command's docs page and the trust page state the limitations.
