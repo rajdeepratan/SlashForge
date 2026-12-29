@@ -1,14 +1,20 @@
 ## What to check
 
-Trace where input comes from and where it goes. Look for:
+Trace where input comes from and where it goes, through the OWASP Top 10:2025. The last column says what
+else looks; where it says "you", nothing else will catch a miss.
 
-- secrets written into code or config
-- injection: SQL, command, path traversal, cross-site scripting, server-side request forgery
-- missing or wrong authentication and access checks
-- weak or misused cryptography, and unsafe deserialization
-- unbounded loops, sizes or requests that let one caller exhaust the service
-- personal data or secrets written to logs or error messages
-- unsafe defaults in config, containers and CI pipelines
+| Category | Look for | Also checked by |
+|---|---|---|
+| A01:2025 Broken Access Control | missing or wrong permission checks, path traversal, server-side request forgery | rules, partly |
+| A02:2025 Security Misconfiguration | unsafe defaults in config, containers and CI, debug left on, open CORS | rules, partly |
+| A03:2025 Software Supply Chain Failures | vulnerable or unpinned dependencies and CI actions, downloads run unchecked | dependency audit |
+| A04:2025 Cryptographic Failures | secrets in code or config, weak or misused cryptography, data in clear | rules, gitleaks |
+| A05:2025 Injection | SQL, command, template, cross-site scripting | rules |
+| A06:2025 Insecure Design | unbounded loops, sizes or requests, business rules a caller can skip | you |
+| A07:2025 Authentication Failures | weak login, session and token handling, built-in credentials | rules, partly |
+| A08:2025 Software or Data Integrity Failures | unsafe deserialization, updates or data trusted unchecked | rules, partly |
+| A09:2025 Security Logging and Alerting Failures | secrets or personal data in logs, security events not logged | you |
+| A10:2025 Mishandling of Exceptional Conditions | errors that fail open, leak detail or leave state half changed | you |
 
 Report a finding only after reading the code that proves it. Each gets one severity:
 

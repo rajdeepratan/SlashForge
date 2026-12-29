@@ -494,3 +494,19 @@ test('a changed accepted env file is settled without opening it, and an example 
   assert.deepEqual(actions(dir), { 'SEC-001': 'env' });
   assert.deepEqual(status(dir).envFiles, ['.env']);
 });
+
+test('the guides cover the tools, the labels and the second check', () => {
+  const { GUIDE_FILES } = require('../bin/install.js');
+  assert.ok(GUIDE_FILES.includes('slashforge-workflow-scan-tools.md'));
+  const scan = fs.readFileSync(GUIDE, 'utf8');
+  const tools = fs.readFileSync(path.join(path.dirname(GUIDE), 'slashforge-workflow-scan-tools.md'), 'utf8');
+  assert.match(scan, /slashforge-workflow-scan-tools\.md/);
+  for (let n = 1; n <= 10; n += 1) assert.match(scan, new RegExp(`A${String(n).padStart(2, '0')}:2025`));
+  for (const value of ['rule', 'rule and AI review', 'AI review', 'dependency audit', 'gitleaks', 'file check']) {
+    assert.ok(tools.includes(`\`${value}\``), value);
+  }
+  for (const needed of ['`rules', '`deps', 'unsavedHits', '## Disputed', 'pipx install semgrep', 'brew install osv-scanner',
+    'winget install Google.OSVScanner', 'brew install gitleaks', 'github.com/google/osv-scanner/releases', 'github.com/gitleaks/gitleaks/releases']) {
+    assert.ok(tools.includes(needed), needed);
+  }
+});

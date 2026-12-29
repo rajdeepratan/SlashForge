@@ -15,6 +15,7 @@ still runs inside `/slashforge-code`.
 Read the following in full before doing anything:
 
 - /HOME/.claude/setup/slashforge/slashforge-workflow-scan.md
+- /HOME/.claude/setup/slashforge/slashforge-workflow-scan-tools.md
 
 ## Argument
 

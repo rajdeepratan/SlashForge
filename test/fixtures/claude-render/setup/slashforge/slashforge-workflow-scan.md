@@ -13,7 +13,10 @@ or should be skipped changes nothing.
 
 The record is kept by a script. Never hash, compare or edit the record yourself. Run it from the project:
 
-`node "/HOME/.claude/setup/slashforge/slashforge-scan.cjs" <status|take|done|reset|accept|findings|tmp|history>`
+`node "/HOME/.claude/setup/slashforge/slashforge-scan.cjs" <status|take|done|reset|accept|findings|rules|deps|tmp|history>`
+
+The rule scanners, the labels and the second check are in `/HOME/.claude/setup/slashforge/slashforge-workflow-scan-tools.md`.
+Read it now.
 
 **Never put a file name from the project into a shell command.** Where a dependency audit, `--path` or
 `gitleaks` needs a path, put it in single quotes; a path that contains a quote is "not scanned".
@@ -37,7 +40,7 @@ Run `status`, with `--path <path>` when the user named one. Its `root` is the pr
 - `checks: changed` → say the checks changed since the last scan and offer a full rescan. If the user says
   no, it is offered again next time.
 
-**Saving nothing:** the only script commands are `status`, `tmp` and `history`. Review the files
+**Saving nothing:** the only script commands are `status`, `rules`, `deps`, `tmp` and `history`. Review the files
 `status --list` names, write no finding file, show the findings in chat, and say the next run starts over.
 
 ## What to scan
@@ -56,7 +59,7 @@ Recent changes are `changed` plus `new`. Older files are `uncovered`.
 
 Before the first batch, say how many files will be scanned, run `findings` and settle what it returns
 (**Old findings**). Then repeat until `remaining` is 0: take a batch, read **each file in full** (a large one
-in parts), check it, record its findings, and run `done` with the numbers of the files you read in full
+in parts), check it, put your findings through the **Second check**, record them, and run `done` with the numbers of the files you read in full
 (`done all` when you read every one). A file you could not read in full stays unmarked: name it as not
 reviewed, and stop once a take returns only files you already tried and could not finish in this run. For a `changed` file, also read the code that calls
 it; reading a file that way does not count as reviewing it.
@@ -66,15 +69,21 @@ wrong.
 
 ## What to check
 
-Trace where input comes from and where it goes. Look for:
+Trace where input comes from and where it goes, through the OWASP Top 10:2025. The last column says what
+else looks; where it says "you", nothing else will catch a miss.
 
-- secrets written into code or config
-- injection: SQL, command, path traversal, cross-site scripting, server-side request forgery
-- missing or wrong authentication and access checks
-- weak or misused cryptography, and unsafe deserialization
-- unbounded loops, sizes or requests that let one caller exhaust the service
-- personal data or secrets written to logs or error messages
-- unsafe defaults in config, containers and CI pipelines
+| Category | Look for | Also checked by |
+|---|---|---|
+| A01:2025 Broken Access Control | missing or wrong permission checks, path traversal, server-side request forgery | rules, partly |
+| A02:2025 Security Misconfiguration | unsafe defaults in config, containers and CI, debug left on, open CORS | rules, partly |
+| A03:2025 Software Supply Chain Failures | vulnerable or unpinned dependencies and CI actions, downloads run unchecked | dependency audit |
+| A04:2025 Cryptographic Failures | secrets in code or config, weak or misused cryptography, data in clear | rules, gitleaks |
+| A05:2025 Injection | SQL, command, template, cross-site scripting | rules |
+| A06:2025 Insecure Design | unbounded loops, sizes or requests, business rules a caller can skip | you |
+| A07:2025 Authentication Failures | weak login, session and token handling, built-in credentials | rules, partly |
+| A08:2025 Software or Data Integrity Failures | unsafe deserialization, updates or data trusted unchecked | rules, partly |
+| A09:2025 Security Logging and Alerting Failures | secrets or personal data in logs, security events not logged | you |
+| A10:2025 Mishandling of Exceptional Conditions | errors that fail open, leak detail or leave state half changed | you |
 
 Report a finding only after reading the code that proves it. Each gets one severity:
 
@@ -95,6 +104,8 @@ On every run, audit **every** file in `dependencyFiles` with Track A of
 goes to `<root>/.slashforge/npm-audit.json`, written as that full path in single quotes. When **Saving
 nothing**, or `status` printed `auditTracked: true` (say that file is committed to git), write no file: run
 the audit and read what it prints.
+
+Then check the files still "not scanned" with OSV-Scanner (**Other dependency files**).
 
 This scan reports every severity, not only what blocks a code run. For npm the helper prints only High and
 Critical and no ID, so read the audit JSON too: each advisory's ID is the last part of its `via[].url`, and
@@ -127,6 +138,8 @@ Each finding `findings` returns has an `action`:
 - `env` → fixed when `envFiles` no longer lists the file. Do not open it. An accepted one comes here when
   the file changed: set `Status: open` and let the user decide again.
 - `rotate` → fixed only when the user says the secret was rotated or revoked.
+- `matched` → a rule still matches, so set `Status: open`. `matched: false` on a finding means its rule no
+  longer matches: read the code, and call it fixed only if the hole is gone.
 - `badfile` → its `File:` line names no file the scan knows. Rewrite it as `path:line` from the finding's
   text and run `findings` again. Set `closed (file gone)` only if the path is right and the file is gone.
 - `none` → leave it.
@@ -139,6 +152,9 @@ One file each, `.slashforge/security/findings/SEC-<n>.md`, numbered after the hi
 
     - Severity: High
     - Status: open
+    - CWE: CWE-89
+    - OWASP: A05:2025 Injection
+    - Found by: AI review
     - Source: code
     - File: src/users.js:42
 
@@ -158,10 +174,10 @@ dependency, the same `Advisory` is the same hole.
 
 ## Report
 
-In chat: files scanned, files still uncovered, folders skipped, how many generated and binary files were
+In chat, after **The first lines of the report**: files scanned, files still uncovered, folders skipped, how many generated and binary files were
 left out, **every file in `notScanned.large` and `notScanned.unreadable` by name** as not scanned, that files git ignores are not scanned, the `Dependencies:` lines, whether history was scanned,
 how many findings are accepted, then open findings by severity, each with its file and line,
-one sentence, and the command that fixes it, written out for every finding and never once with a placeholder ID:
+who found it, one sentence, and the command that fixes it, written out for every finding and never once with a placeholder ID:
 
 `/slashforge-code .slashforge/security/findings/SEC-001.md`
 
@@ -173,7 +189,7 @@ give each finding as `/slashforge-code <one line saying the hole, with its file 
 `/slashforge-setup` runs this scan as its last step, after its own checks.
 
 - In the question round, run `status` and say how many files the scan covers, including the ones setup is
-  about to write, and offer **skip for now**. The default is to scan.
+  about to write, which scanners are missing, and offer **skip for now**. The default is to scan.
 - The files setup writes are scanned unless the user skips. With `record` `none` or `damaged`, `take all`
   covers them. Otherwise they are recent changes: run `take recent` whatever the user chooses about older
   files, and say so in the question.

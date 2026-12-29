@@ -15,6 +15,7 @@ still runs inside `/slashforge-code`.
 Read the following in full before doing anything:
 
 - {{INSTALL_PATH}}/slashforge-workflow-scan.md
+- {{INSTALL_PATH}}/slashforge-workflow-scan-tools.md
 
 ## Argument
 

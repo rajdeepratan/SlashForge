@@ -22,6 +22,7 @@ const GUIDE_FILES = [
   'slashforge-workflow-verify.md',
   'slashforge-workflow-security.md',
   'slashforge-workflow-scan.md',
+  'slashforge-workflow-scan-tools.md',
   'slashforge-workflow-docs.md',
   'slashforge-workflow-agents.md',
   'slashforge-workflow-quick.md',

@@ -889,14 +889,14 @@ Files: create `templates/slashforge-workflow-scan-tools.md`; modify `templates/s
 Consumes: Task 8
 Produces: the flow of requirements.md § Rule-based scanners and § Labels and the second check
 
-- [ ] Step 1: failing test: the guides name `rules`, `deps`, the six `Found by` values, `A01:2025` to
+- [x] Step 1: failing test: the guides name `rules`, `deps`, the six `Found by` values, `A01:2025` to
   `A10:2025`, `unsavedHits`, the install command for each tool on each system and `## Disputed`
-- [ ] Step 2: run, confirm FAIL: no such file
-- [ ] Step 3: follow `.claude/skills/add-guide-file/SKILL.md`; write the guide; in the scan guide point to it
+- [x] Step 2: run, confirm FAIL: no such file
+- [x] Step 3: follow `.claude/skills/add-guide-file/SKILL.md`; write the guide; in the scan guide point to it
   from `status`, the batch loop, Dependencies, Findings and Report; rewrite "What to check" by the ten
   categories and update `test/fixtures/scan-checks-v1.md`
-- [ ] Step 4: `node scripts/snapshot-claude-render.js`; `npm test` passes
-- [ ] Step 5: commit
+- [x] Step 4: `node scripts/snapshot-claude-render.js`; `npm test` passes
+- [x] Step 5: commit
 
 ## Task 10: Windows in CI
 
