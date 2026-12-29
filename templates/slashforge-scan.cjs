@@ -44,6 +44,8 @@ function find(name, allowed = () => true) {
 }
 
 const GIT = find('git');
+// The real, native form: on Windows git prints forward slashes and a shell can give short names.
+const real = (p) => { try { return fs.realpathSync.native(p); } catch { return p; } };
 const git = (cwd, args) => execFileSync(GIT, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
 
 // "No git" means no .git at or above the folder. A repository git cannot read is an error,
@@ -51,12 +53,12 @@ const git = (cwd, args) => execFileSync(GIT, args, { cwd, encoding: 'utf8', stdi
 function context() {
   let dir = process.cwd();
   while (!fs.existsSync(path.join(dir, '.git'))) {
-    if (path.dirname(dir) === dir) return { git: false, root: process.cwd() };
+    if (path.dirname(dir) === dir) return { git: false, root: real(process.cwd()) };
     dir = path.dirname(dir);
   }
   if (!GIT) die(2, 'this is a git repository, but git was not found on PATH');
   try {
-    return { git: true, root: git(process.cwd(), ['rev-parse', '--show-toplevel']).trim() };
+    return { git: true, root: real(git(process.cwd(), ['rev-parse', '--show-toplevel']).trim()) };
   } catch (error) {
     return die(2, `git failed: ${String(error.stderr || error.message).trim()}`);
   }
@@ -78,7 +80,6 @@ function locate() {
 
 // A scanner that sits inside the project came with it, so it is not run.
 function tool(name) {
-  const real = (p) => { try { return fs.realpathSync(p); } catch { return p; } };
   const roots = [ctx.root, real(ctx.root)].map((root) => `${root}${path.sep}`);
   return find(name, (file) => [file, real(file)].every((p) => !roots.some((root) => p.startsWith(root))));
 }
@@ -255,7 +256,7 @@ function scope(args) {
   const i = args.indexOf('--path');
   if (i < 0) return '';
   if (!args[i + 1]) die(2, '--path needs a value');
-  return path.relative(ctx.root, path.resolve(process.cwd(), args[i + 1])).split(path.sep).join('/');
+  return path.relative(ctx.root, real(path.resolve(real(process.cwd()), args[i + 1]))).split(path.sep).join('/');
 }
 const under = (dir) => (file) => !dir || file === dir || file.startsWith(`${dir}/`);
 
@@ -371,7 +372,9 @@ const field = (text, name) => (text.match(new RegExp(`^- ${name}: (.*)$`, 'm')) 
 // is not a path inside the project.
 function findingFile(text) {
   const [, file = ''] = field(text, 'File').match(/^(.+?)(?::\d+(?:-\d+)?)?$/) || [];
-  return file && !path.isAbsolute(file) && !file.split('/').includes('..') ? file : null;
+  // On Windows a backslash separates folders too, so it must not hide a '..'.
+  const clean = process.platform === 'win32' ? file.split('\\').join('/') : file;
+  return clean && !path.isAbsolute(clean) && !clean.split('/').includes('..') ? clean : null;
 }
 
 // A comma-separated field: a finding can list several rules.

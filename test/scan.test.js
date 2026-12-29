@@ -41,7 +41,7 @@ test('a first run sees every file as new', (t) => {
   const dir = project(t, { 'a.js': '1', 'src/b.js': '2' });
   const s = status(dir);
   assert.equal(s.record, 'none');
-  assert.equal(s.root, fs.realpathSync(dir));
+  assert.equal(s.root, fs.realpathSync.native(dir));
   assert.deepEqual(s.new, ['.gitignore', 'a.js', 'src/b.js']);
 });
 
@@ -218,18 +218,19 @@ test('setup follows the scan guide on every host', () => {
 });
 
 test('status says whether gitleaks is on the PATH, ignoring relative entries', (t) => {
-  const dir = project(t, { 'a.js': '1', 'gitleaks': '#!/bin/sh\n' });
-  fs.chmodSync(path.join(dir, 'gitleaks'), 0o755);
+  const exe = process.platform === 'win32' ? 'gitleaks.exe' : 'gitleaks';
+  const dir = project(t, { 'a.js': '1', [exe]: '#!/bin/sh\n' });
+  fs.chmodSync(path.join(dir, exe), 0o755);
   const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'sf-bin-'));
   t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
   const found = (PATH) => {
     const r = spawnSync(process.execPath, [SCRIPT, 'status'], { cwd: dir, encoding: 'utf8', env: { ...process.env, PATH } });
     return JSON.parse(r.stdout).gitleaks;
   };
-  const gitDirs = process.env.PATH.split(path.delimiter).filter((d) => !fs.existsSync(path.join(d, 'gitleaks')));
+  const gitDirs = process.env.PATH.split(path.delimiter).filter((d) => !fs.existsSync(path.join(d, exe)));
   assert.equal(found(['.', ...gitDirs].join(path.delimiter)), false);
-  write(bin, 'gitleaks', '#!/bin/sh\n');
-  fs.chmodSync(path.join(bin, 'gitleaks'), 0o755);
+  write(bin, exe, '#!/bin/sh\n');
+  fs.chmodSync(path.join(bin, exe), 0o755);
   assert.equal(found([bin, ...gitDirs].join(path.delimiter)), true);
 });
 
@@ -301,7 +302,8 @@ test('a large or unreadable file is named, and does not hold up the rest', (t) =
   fs.chmodSync(path.join(dir, 'locked.js'), 0);
   const s = status(dir);
   assert.deepEqual(s.notScanned.large, ['big.json']);
-  if (process.getuid?.() !== 0) assert.deepEqual(s.notScanned.unreadable, ['locked.js']);
+  // chmod cannot make a file unreadable on Windows.
+  if (process.platform !== 'win32' && process.getuid?.() !== 0) assert.deepEqual(s.notScanned.unreadable, ['locked.js']);
   assert.ok(run(dir, 'take', 'all').out.files.some((f) => f.path === 'z.js'));
 });
 
@@ -324,7 +326,7 @@ test('a File line that cannot be read never closes a finding', (t) => {
   const lines = { 'SEC-001': 'src/a.js:42:7', 'SEC-002': 'src/a.js:42, 57', 'SEC-003': '`src/a.js:42`', 'SEC-004': path.join(dir, 'src/a.js'),
     'SEC-005': 'src/a.js#L42', 'SEC-006': 'src/a.js:42–50', 'SEC-007': 'src/a.js (line 42)', 'SEC-008': '../outside.js',
     'SEC-013': "'src/a.js':42", 'SEC-014': '"src/a.js":42', 'SEC-015': '**src/a.js**:42', 'SEC-016': 'src/a.js (login)',
-    'SEC-017': 'src/a.js and src/b.js', 'SEC-018': 'src/a.js; src/b.js', 'SEC-019': 'src\\a.js:42', 'SEC-020': 'a.js:42' };
+    'SEC-017': 'src/a.js and src/b.js', 'SEC-018': 'src/a.js; src/b.js', 'SEC-019': 'src\\a.js:42', 'SEC-020': 'a.js:42', 'SEC-021': 'src\\..\\..\\outside.js' };
   for (const [id, File] of Object.entries(lines)) finding(dir, id, { Status: 'open', Source: 'code', File });
   finding(dir, 'SEC-009', { Status: 'open', Source: 'code', File: 'b,c.js:1' });
   write(dir, 'gone.js', '3');
@@ -341,7 +343,9 @@ test('a File line that cannot be read never closes a finding', (t) => {
   write(dir, 'new.js', '5');
   scanAll(dir);
   got = actions(dir);
-  for (const id of Object.keys(lines)) assert.equal(got[id], 'badfile', `${id}: ${lines[id]}`);
+  // On Windows a backslash path is a path; one that climbs out of the project still is not.
+  const windows = process.platform === 'win32' ? { 'SEC-019': 'recheck' } : {};
+  for (const id of Object.keys(lines)) assert.equal(got[id], windows[id] || 'badfile', `${id}: ${lines[id]}`);
   assert.deepEqual([got['SEC-009'], got['SEC-010']], ['recheck', 'close']);
   assert.equal(run(dir, 'accept', 'SEC-010').code, 2);
   assert.equal(run(dir, 'accept', 'SEC-001').code, 2);
@@ -456,6 +460,7 @@ test('a committed audit output file is reported, and the record is still trusted
 });
 
 test('an unreadable file does not crash findings or accept', (t) => {
+  if (process.platform === 'win32') return t.skip('needs file permissions');
   const dir = project(t, { 'a.js': '1' });
   scanAll(dir);
   finding(dir, 'SEC-001', { Status: 'accepted', Source: 'code', File: 'a.js:1', 'Accepted at': 'x' });
@@ -485,7 +490,7 @@ test('an unreadable untracked folder is named', (t) => {
   const got = status(dir).notScanned.unreadable;
   // Restored here: the folder's own cleanup runs before any later hook could.
   fs.chmodSync(path.join(dir, 'locked'), 0o755);
-  if (process.getuid?.() !== 0) assert.deepEqual(got, ['locked/']);
+  if (process.platform !== 'win32' && process.getuid?.() !== 0) assert.deepEqual(got, ['locked/']);
 });
 
 test('a changed accepted env file is settled without opening it, and an example is not flagged', (t) => {
