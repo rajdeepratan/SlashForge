@@ -32,3 +32,33 @@ full command without it.
 **Limits.** Java only, small artificial programs, no missing-permission cases, one run per setup, and a
 public benchmark that the model and the rule authors may have seen. The figures say nothing about the
 weakest area and probably flatter the rest.
+
+## Results
+
+Model: Claude Sonnet 5.6, for the scan and its checkers. Semgrep 1.190.0. Run on 2026-12-29.
+
+| Run | Found (of 50) | Missed | False alarms (of 50) | Correctly quiet |
+| --- | --- | --- | --- | --- |
+| Rules only | 45 | 5 | 20 | 30 |
+| Full scan with Semgrep | 50 | 0 | 20 | 30 |
+| Full scan without Semgrep | 48 | 2 | 0 | 50 |
+
+Per category, as found/missed/false alarm/quiet:
+
+| Category | Rules only | With Semgrep | Without Semgrep |
+| --- | --- | --- | --- |
+| cmdi | 5/0/3/1 | 5/0/3/1 | 3/2/0/4 |
+| crypto | 5/0/0/4 | 5/0/0/4 | 5/0/0/4 |
+| hash | 3/2/0/4 | 5/0/0/4 | 5/0/0/4 |
+| ldapi | 5/0/4/0 | 5/0/4/0 | 5/0/0/4 |
+| pathtraver | 5/0/3/1 | 5/0/3/1 | 5/0/0/4 |
+| securecookie | 5/0/0/5 | 5/0/0/5 | 5/0/0/5 |
+| sqli | 3/1/4/1 | 4/0/4/1 | 4/0/0/5 |
+| trustbound | 2/2/2/3 | 4/0/2/3 | 4/0/0/5 |
+| weakrand | 4/0/0/5 | 4/0/0/5 | 4/0/0/5 |
+| xpathi | 4/0/3/2 | 4/0/3/2 | 4/0/0/5 |
+| xss | 4/0/1/4 | 4/0/1/4 | 4/0/0/5 |
+
+Resting only on a disputed finding: with Semgrep 1 found and 20 false alarms; without, 4 and 0. Without Semgrep the second check disputed four real LDAP injection holes. They stayed saved because they were High.
+
+The two misses without Semgrep were reported under CWE-454, which the fixed list does not count.

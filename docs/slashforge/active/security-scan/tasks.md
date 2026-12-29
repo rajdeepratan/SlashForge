@@ -924,8 +924,8 @@ Files: modify `README.md`, `docs/src/content/docs/commands/slashforge-security.m
 Files: create `accuracy.md`, `evals/security-score.js`; modify `proof.md`
 Needs a yes to download `OWASP-Benchmark/BenchmarkJava` (GPL-2.0, run only, never committed). Step 2 can be
 declined on its own; the docs then say accuracy has not been measured.
-- [ ] Step 1: real tools on the practice project, `gitleaks` history included
-- [ ] Step 2: pick 100 cases with a fixed seed, across categories, half real and half not. Copy them with the
+- [x] Step 1: real tools on the practice project, `gitleaks` history included
+- [x] Step 2: pick 100 cases with a fixed seed, across categories, half real and half not. Copy them with the
   helper classes they use, leave out the answer file, and remove the category from each servlet address.
   Scan with and without Semgrep; `evals/security-score.js` matches findings to the answers by file and CWE;
   record found, missed and false alarms
