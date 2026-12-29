@@ -159,7 +159,7 @@ flow, the labels and the second check.
 | Command | Does | Writes |
 |---|---|---|
 | `status` | Also prints `semgrep` and `osvScanner`, true or false, beside `gitleaks` | nothing |
-| `rules [--path p]` | Runs Semgrep on every in-scope file. Prints `{ ran, reason, version, scanned, notChecked, errors, hits }`, a hit being `{ rules, file, line, end, severity, cwe, fingerprints, finding }`, already merged by file, overlapping lines and CWE | record (`matched`) |
+| `rules [--path p]` | Runs Semgrep on every in-scope file. Prints `{ ran, reason, version, scanned, notChecked, errors, hits }`, a hit being `{ rules, file, line, end, severity, cwe, fingerprints, finding }`, already merged by file, overlapping lines and CWE | `rules.json` |
 | `deps <numbers>` | Runs OSV-Scanner on those entries of `status`'s `dependencyFiles`, counted from 1. Prints `[{ file, ran, reason, vulns: [{ package, version, id, severity }] }]` | nothing |
 | `findings` | Also prints `foundBy`, `rules` and `matched`. An open finding with `matched: true` has action `matched` (leave it open); `false` gives `recheck` | nothing |
 | `status` after a rule scan | Also prints `unsavedHits`: matched fingerprints no finding lists. The report waits until it is empty | nothing |
@@ -178,8 +178,8 @@ those lines it is, so it survives a line moving.
 
 ### Data changes
 
-The record gains `matched`: `{ "<file>": ["<fingerprint>"] }` for the files the latest `rules` run checked
-without error, replaced on every run and emptied when the run fails or Semgrep is missing. A finding's
+A new file `rules.json`, apart from the coverage record so a first scan still looks like one, holds `{ "<file>": ["<fingerprint>"] }` for the files the latest `rules` run checked
+without error, replaced on every run and deleted when the run fails or Semgrep is missing. A finding's
 `matched` is true if its file lists one of its fingerprints, false if the file is listed without them, and
 null if the file is not listed. A finding gains:
 

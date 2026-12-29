@@ -155,7 +155,7 @@ test('the HTML-shell assets are retired and swept as stale on upgrade', () => {
   }
   assert.deepEqual(
     ASSET_FILES,
-    ['slashforge-review-payload.js', 'slashforge-audit.js', 'slashforge-gate.cjs', 'slashforge-scan.cjs'],
+    ['slashforge-review-payload.js', 'slashforge-audit.js', 'slashforge-gate.cjs', 'slashforge-scan.cjs', 'slashforge-scan-tools.cjs'],
     'only the GitHub-payload, audit, gate and scan assets remain',
   );
   assert.ok(REMOVED_ASSET_FILES.includes('slashforge-splice.js'), 'REMOVED_ASSET_FILES lists the shell assets');

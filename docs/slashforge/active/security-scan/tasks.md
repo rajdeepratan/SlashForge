@@ -823,7 +823,7 @@ Files: create `templates/slashforge-scan-tools.cjs`, `test/scan-tools.test.js`
 Consumes: the fixtures from Task 6
 Produces: `semgrep(bin, root, files)`, `osv(bin, root, file)`, `fingerprint(rule, file, lines, repeat)`
 
-- [ ] Step 1: write the failing tests
+- [x] Step 1: write the failing tests
 
 ```js
 const { readSemgrep, readOsv, fingerprint } = require('../templates/slashforge-scan-tools.cjs');
@@ -852,14 +852,14 @@ test('a fingerprint survives a line moving and differs for a repeat', () => {
 });
 ```
 
-- [ ] Step 2: run `node --test test/scan-tools.test.js`; FAIL: cannot find module
-- [ ] Step 3: implement. `readSemgrep(report, linesOf)` maps each result to the hit shape, sorted by file and
+- [x] Step 2: run `node --test test/scan-tools.test.js`; FAIL: cannot find module
+- [x] Step 3: implement. `readSemgrep(report, linesOf)` maps each result to the hit shape, sorted by file and
   line, merging overlapping hits that share a CWE, taking only the listed fields; rule ids and CWEs are matched against `^[\w.-]+` and `CWE-\d+`.
   `semgrep()` spawns the binary without a shell from a `mkdtemp` folder, 200 files a call, and returns
   `{ ran: false, reason: 'exit <code>' }` on any non-zero exit, never its stderr
-- [ ] Step 4: add tests for `readOsv` on the saved report (package, version, id, severity, else
+- [x] Step 4: add tests for `readOsv` on the saved report (package, version, id, severity, else
   `no severity`), then implement it and `osv()` with exit 0 and 1 as results, 128 and others as not scanned
-- [ ] Step 5: run, confirm PASS, commit
+- [x] Step 5: run, confirm PASS, commit
 
 ## Task 8: the `rules` and `deps` commands
 
@@ -868,18 +868,18 @@ Files: modify `templates/slashforge-scan.cjs`, `test/scan-tools.test.js`, `bin/i
 Consumes: Task 7
 Produces: the commands in plan.md Part 2 § Interfaces
 
-- [ ] Step 1: failing tests (`status` also prints `platform`), each with a stand-in `semgrep` on `PATH` that prints a saved report:
+- [x] Step 1: failing tests (`status` also prints `platform`), each with a stand-in `semgrep` on `PATH` that prints a saved report:
   no tool gives `ran: false`; a binary inside the project is not run; a hit with a finding's fingerprint
   names that finding; `findings` shows `matched` true, then false after a run without the hit, and null
   before any run, after a failed run, without the tool and for a file a `--path` run left out; a file not in
   `paths.scanned` is listed in `notChecked` and gets no `matched` entry; `status` lists a hit with no
   finding in `unsavedHits`; a refused or unignored state writes nothing; `deps 9` with no such entry exits 2;
   `status` prints `semgrep` and `osvScanner`
-- [ ] Step 2: run, confirm FAIL: `usage:` for `rules`
-- [ ] Step 3: implement, reusing `inventory()` (add files over `MAX_BYTES` and up to 5 MB to the rule scan's
+- [x] Step 2: run, confirm FAIL: `usage:` for `rules`
+- [x] Step 3: implement, reusing `inventory()` (add files over `MAX_BYTES` and up to 5 MB to the rule scan's
   list), `scope()`, `requireTrusted()` and `isIgnored()`
-- [ ] Step 4: run, confirm PASS; run `npm test`
-- [ ] Step 5: commit
+- [x] Step 4: run, confirm PASS; run `npm test`
+- [x] Step 5: commit
 
 ## Task 9: the guide, labels and second check
 

@@ -70,3 +70,144 @@ test('file lists are split by count and by command length', () => {
   assert.deepEqual(chunks(Array(450).fill('a')).map((c) => c.length), [200, 200, 50]);
   assert.ok(chunks(Array(300).fill('x'.repeat(500))).every((c) => c.join(' ').length <= 20000));
 });
+
+// The commands, run against stand-in programs. Windows cannot run a script as a program.
+const os = require('node:os');
+const { execFileSync, spawnSync } = require('node:child_process');
+
+const SCRIPT = path.join(__dirname, '..', 'templates', 'slashforge-scan.cjs');
+const unix = { skip: process.platform === 'win32' && 'the stand-ins are shell scripts' };
+
+// A semgrep that reports each line holding BAD, and obeys SKIPME, BROKEN and FAIL.
+const FAKE_SEMGREP = `#!/usr/bin/env node
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+if (args[0] === '--version') { console.log('1.2.3'); process.exit(0); }
+const files = args.slice(1).filter((a) => a.startsWith('/'));
+const read = (f) => fs.readFileSync(f, 'utf8');
+if (files.some((f) => read(f).includes('FAIL'))) process.exit(7);
+const results = files.flatMap((f) => read(f).split('\\n').flatMap((l, i) => (l.includes('BAD')
+  ? [{ check_id: 'fake.rule', path: f, start: { line: i + 1 }, end: { line: i + 1 }, extra: { severity: 'ERROR', metadata: { cwe: ['CWE-89: x'] } } }] : [])));
+console.log(JSON.stringify({ results,
+  errors: files.filter((f) => read(f).includes('BROKEN')).map((f) => ({ path: f })),
+  paths: { scanned: files.filter((f) => !read(f).includes('SKIPME')) } }));
+`;
+const FAKE_OSV = `#!/usr/bin/env node
+const args = process.argv.slice(2);
+const file = args[args.indexOf('-L') + 1];
+if (!file.startsWith(':') || !args.includes('--config')) process.exit(127);
+console.log(JSON.stringify({ results: [{ packages: [{ package: { name: 'left-pad', version: '1.0.0' }, groups: [{ ids: ['GHSA-aaaa'], max_severity: '9.8' }] }] }] }));
+process.exit(1);
+`;
+
+function temp(t, prefix) {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+const write = (dir, file, text, mode) => {
+  fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+  fs.writeFileSync(path.join(dir, file), text, { mode });
+};
+
+// A PATH holding git, node and only the stand-ins asked for, so a real tool is never found.
+function bin(t, programs = {}) {
+  const dir = temp(t, 'sf-bin-');
+  fs.symlinkSync(execFileSync('which', ['git'], { encoding: 'utf8' }).trim(), path.join(dir, 'git'));
+  fs.symlinkSync(process.execPath, path.join(dir, 'node'));
+  for (const [name, text] of Object.entries(programs)) write(dir, name, text, 0o755);
+  return dir;
+}
+
+function project(t, files, { ignore = true } = {}) {
+  const dir = temp(t, 'sf-tools-');
+  execFileSync('git', ['init', '-q'], { cwd: dir });
+  if (ignore) write(dir, '.gitignore', '.slashforge/\n');
+  for (const [file, text] of Object.entries(files)) write(dir, file, text);
+  return dir;
+}
+
+function run(dir, PATH, ...args) {
+  const r = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: dir, encoding: 'utf8', env: { ...process.env, PATH } });
+  return { code: r.status, err: r.stderr, out: /^[[{]/.test(r.stdout) ? JSON.parse(r.stdout) : null };
+}
+
+const finding = (dir, id, lines) => write(dir, `.slashforge/security/findings/${id}.md`, `# ${id}: x\n\n${lines.map((l) => `- ${l}`).join('\n')}\n`);
+const ruleFinding = (dir, hit, status = 'open') => finding(dir, 'SEC-001', ['Severity: High', `Status: ${status}`, 'Source: code',
+  `File: ${hit.file}:${hit.line}`, 'Found by: rule', `Rule: ${hit.rules.join(', ')}`, `Fingerprint: ${hit.fingerprints.join(', ')}`]);
+
+test('without Semgrep the rule scan says so', unix, (t) => {
+  const dir = project(t, { 'a.js': 'BAD' });
+  const PATH = bin(t);
+  assert.deepEqual(run(dir, PATH, 'rules').out, { ran: false, reason: 'Semgrep is not installed', hits: [] });
+  const status = run(dir, PATH, 'status').out;
+  assert.deepEqual([status.semgrep, status.osvScanner, status.platform], [false, false, process.platform]);
+});
+
+test('a scanner planted in the project is never run', unix, (t) => {
+  const dir = project(t, { 'a.js': 'BAD' });
+  write(dir, 'node_modules/.bin/semgrep', `#!/bin/sh\n: > "${dir}/ran"\n`, 0o755);
+  const PATH = [path.join(dir, 'node_modules', '.bin'), bin(t)].join(path.delimiter);
+  assert.equal(run(dir, PATH, 'rules').out.ran, false);
+  assert.ok(!fs.existsSync(path.join(dir, 'ran')));
+});
+
+test('a hit stays open while its rule matches, whatever its status says', unix, (t) => {
+  const dir = project(t, { 'a.js': 'ok\nBAD', 'b.js': 'SKIPME', 'c.js': 'BROKEN' });
+  const PATH = bin(t, { semgrep: FAKE_SEMGREP });
+  const first = run(dir, PATH, 'rules').out;
+  assert.deepEqual([first.ran, first.version, first.scanned, first.notChecked], [true, '1.2.3', 2, ['b.js', 'c.js']]);
+  const [hit] = first.hits;
+  assert.deepEqual([hit.file, hit.line, hit.finding], ['a.js', 2, null]);
+  assert.equal(run(dir, PATH, 'status').out.unsavedHits.length, 1);
+  ruleFinding(dir, hit);
+  assert.equal(run(dir, PATH, 'rules').out.hits[0].finding, 'SEC-001');
+  assert.deepEqual(run(dir, PATH, 'status').out.unsavedHits, []);
+  const [open] = run(dir, PATH, 'findings').out;
+  assert.deepEqual([open.matched, open.action, open.foundBy, open.rules], [true, 'matched', 'rule', ['fake.rule']]);
+  ruleFinding(dir, hit, 'fixed');
+  assert.equal(run(dir, PATH, 'findings').out[0].action, 'matched');
+  // A rule scan is not a review: the files are still to be read.
+  assert.equal(run(dir, PATH, 'status').out.record, 'none');
+});
+
+test('only a checked file whose rule no longer matches is read again', unix, (t) => {
+  const dir = project(t, { 'a.js': 'BAD', 'sub/z.js': 'ok' });
+  const PATH = bin(t, { semgrep: FAKE_SEMGREP });
+  const matched = () => run(dir, PATH, 'findings').out[0].matched;
+  const [hit] = run(dir, PATH, 'rules').out.hits;
+  ruleFinding(dir, hit);
+  write(dir, 'a.js', 'fine');
+  run(dir, PATH, 'rules');
+  assert.deepEqual([matched(), run(dir, PATH, 'findings').out[0].action], [false, 'recheck']);
+  run(dir, PATH, 'rules', '--path', 'sub');
+  assert.equal(matched(), null);
+  run(dir, PATH, 'rules');
+  write(dir, 'sub/z.js', 'FAIL');
+  assert.equal(run(dir, PATH, 'rules').out.reason, 'exit 7');
+  assert.equal(matched(), null);
+  write(dir, 'sub/z.js', 'ok');
+  run(dir, PATH, 'rules');
+  run(dir, bin(t), 'rules');
+  assert.equal(matched(), null);
+});
+
+test('a large file is checked by rules, and nothing is saved when nothing may be', unix, (t) => {
+  const dir = project(t, { 'big.js': `BAD\n${'x'.repeat(600000)}` }, { ignore: false });
+  const out = run(dir, bin(t, { semgrep: FAKE_SEMGREP }), 'rules').out;
+  assert.deepEqual(out.hits.map((h) => h.file), ['big.js']);
+  assert.ok(!fs.existsSync(path.join(dir, '.slashforge')));
+});
+
+test('deps checks a file by its number, only where OSV-Scanner reads it', unix, (t) => {
+  const dir = project(t, { 'composer.lock': '{}', 'requirements.txt': 'flask' });
+  const PATH = bin(t, { 'osv-scanner': FAKE_OSV });
+  const files = run(dir, PATH, 'status').out.dependencyFiles;
+  assert.deepEqual(files, ['composer.lock', 'requirements.txt']);
+  const [lock, text] = run(dir, PATH, 'deps', '1', '2').out;
+  assert.deepEqual(lock, { file: 'composer.lock', ran: true, vulns: [{ package: 'left-pad', version: '1.0.0', id: 'GHSA-aaaa', severity: 'Critical' }] });
+  assert.deepEqual([text.ran, text.reason], [false, 'OSV-Scanner does not read this file']);
+  assert.equal(run(dir, bin(t), 'deps', '1').out[0].reason, 'OSV-Scanner is not installed');
+  assert.equal(run(dir, PATH, 'deps', '9').code, 2);
+});
