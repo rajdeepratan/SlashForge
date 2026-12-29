@@ -159,7 +159,7 @@ flow, the labels and the second check.
 | Command | Does | Writes |
 |---|---|---|
 | `status` | Also prints `semgrep` and `osvScanner`, true or false, beside `gitleaks` | nothing |
-| `rules [--path p]` | Runs Semgrep on every in-scope file. Prints `{ ran, reason, version, scanned, notChecked, errors, projectIgnore, hits }`, a hit being `{ rules, file, line, end, severity, cwe, fingerprints, finding }`, already merged by file, overlapping lines and CWE | record (`matched`) |
+| `rules [--path p]` | Runs Semgrep on every in-scope file. Prints `{ ran, reason, version, scanned, notChecked, errors, hits }`, a hit being `{ rules, file, line, end, severity, cwe, fingerprints, finding }`, already merged by file, overlapping lines and CWE | record (`matched`) |
 | `deps <numbers>` | Runs OSV-Scanner on those entries of `status`'s `dependencyFiles`, counted from 1. Prints `[{ file, ran, reason, vulns: [{ package, version, id, severity }] }]` | nothing |
 | `findings` | Also prints `foundBy`, `rules` and `matched`. An open finding with `matched: true` has action `matched` (leave it open); `false` gives `recheck` | nothing |
 | `status` after a rule scan | Also prints `unsavedHits`: matched fingerprints no finding lists. The report waits until it is empty | nothing |
@@ -237,9 +237,16 @@ Modify: `templates/slashforge-scan.cjs`, `templates/slashforge-workflow-scan.md`
 
 ## Risks & edge cases
 
-- **Unverified tool behaviour.** The docs do not say whether the three rule set names exist, whether a
-  project's `.semgrepignore` applies to files named on the command line, or what an empty OSV-Scanner config
-  does. Task 6 checks each with the real tools before code relies on it.
+- **Checked with the real tools** (Semgrep 1.190.0, OSV-Scanner 2.8.1, gitleaks 8.30.1, macOS):
+  - The three rule sets load. Findings exit 0, a bad rule set exits 7.
+  - Files named on the command line are scanned even under `test/` or `build/`, and a project's
+    `.semgrepignore` does not hide them, so `rules` reports no `projectIgnore`.
+  - A file that fails to parse exits 0, is listed in `paths.scanned` and has an entry in `errors`: a file
+    with an error counts as not checked.
+  - An empty `--config` file overrides a project's `osv-scanner.toml`. Severity is
+    `groups[].max_severity` (a CVSS score) with `database_specific.severity` beside it; one finding per
+    group. A path containing `:` needs a `:` prefix on `-L`.
+  - Semgrep missed a planted SQL injection built by string joining.
 - **No network or a registry error** means the rule scan did not run, and the report says so.
 - **A large project** gives many hits. They are saved in full and listed by severity.
 - **A second check can be talked round** by a comment in the code. A disproof must cite code, and disproved

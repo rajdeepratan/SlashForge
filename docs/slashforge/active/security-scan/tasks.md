@@ -804,18 +804,18 @@ Needs a yes to install `semgrep`, `osv-scanner` and `gitleaks` with Homebrew.
 Consumes: nothing
 Produces: the answers the tools gave, written into plan.md § Risks; two saved JSON reports as test fixtures
 
-- [ ] Step 1: run the Semgrep command in plan.md § Interfaces as the script will, from a temp folder with
+- [x] Step 1: run the Semgrep command in plan.md § Interfaces as the script will, from a temp folder with
   absolute file paths; confirm the three rule sets load, hits exit 0, and `results[].check_id`, `path`,
   `start.line`, `extra.metadata.cwe` are present. Include files under `test/` and `build/` and compare the
   files asked for with `paths.scanned`
-- [ ] Step 2: add `.semgrepignore` naming the vulnerable file and a `// nosemgrep` comment; record whether
+- [x] Step 2: add `.semgrepignore` naming the vulnerable file and a `// nosemgrep` comment; record whether
   each hides the hit when the file is named on the command line
-- [ ] Step 3: run `osv-scanner scan source --format json --config <empty file> -L composer.lock` with an
+- [x] Step 3: run `osv-scanner scan source --format json --config <empty file> -L composer.lock` with an
   `osv-scanner.toml` beside the lockfile that ignores the advisory; record whether it is still reported,
   the exit code and where the severity is. Repeat for `pom.xml`
-- [ ] Step 4: save both reports to `test/fixtures/scan-tools/`, made only from made-up code and trimmed to
+- [x] Step 4: save both reports to `test/fixtures/scan-tools/`, made only from made-up code and trimmed to
   the fields that are read: no local paths, no rule text (this repo is public)
-- [ ] Step 5: commit
+- [x] Step 5: commit
 
 ## Task 7: run and read the tools
 
