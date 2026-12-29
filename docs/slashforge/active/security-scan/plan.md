@@ -58,11 +58,11 @@ its state is committed, or it holds a symbolic link.
 All under `.slashforge/security/`, on the user's machine only.
 
 ```json
-{ "version": 1, "checks": 1, "files": { "src/a.js": "<sha256>", "src/b.js": null }, "handed": [], "unfinished": [] }
+{ "version": 1, "checks": 1, "files": { "src/a.js": "<sha256>", "src/b.js": null }, "handed": [], "unfinished": [], "gone": [] }
 ```
 
 `null` is pending. `unfinished` is the queue of files handed out and never marked, longest-waiting first.
-A finding in a file that cannot be reached is left as it is. A finding is `findings/SEC-001.md`:
+`gone` lists deleted files the scan had seen. A finding in a file that cannot be reached is left as it is. A finding is `findings/SEC-001.md`:
 
 ```markdown
 # SEC-001: <title>
