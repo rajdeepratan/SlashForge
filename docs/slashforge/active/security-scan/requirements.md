@@ -11,6 +11,9 @@ SlashForge audits only the files changed in a `/slashforge-code`, `/slashforge-f
 `/slashforge-review-pr` run. Code that existed before SlashForge was added, or that nobody has touched
 since, is never looked at. Nothing records what has been checked.
 
+A review by the model alone is not reliable enough to release: nothing outside the model's judgement backs
+a code finding, no standard is named, and its accuracy has never been measured.
+
 ## Behaviour
 
 ### The command
@@ -77,6 +80,37 @@ Changed and new files are "recent changes". Uncovered files are "older".
     again.
 - A `full` run keeps accepted findings accepted, and says how many there are.
 
+### Rule-based scanners
+
+- When Semgrep is installed, every run also runs it over **every** in-scope file, covered or not, and over
+  files up to 5 MB. It uses the registry's security audit, OWASP Top Ten and secrets rule sets, with usage
+  metrics off.
+- A `nosemgrep` comment does not hide a hit. A scanner that sits inside the project is never run.
+- Only the rule, file, line, severity, CWE and OWASP category of a hit reach the chat or a file. No source
+  text and no tool message does.
+- A rule hit becomes a finding and is never dropped by the model. If the model disagrees, it says so on the
+  finding. It closes when the rule no longer matches, and the user can accept it.
+- When OSV-Scanner is installed, a dependency file the audit reports "not scanned" is checked with it, if it
+  supports the file. An ignore file in the project does not hide results.
+- The report starts with which tools ran. For a missing one it says what is therefore not checked and the
+  command that installs it. SlashForge never installs one.
+
+### Labels and the second check
+
+- Every finding names a CWE, an OWASP Top 10:2025 category, and who found it: `rule`,
+  `rule and AI review` or `AI review`.
+- A rule hit and a model finding in the same file, on overlapping lines, with the same CWE are one finding.
+- Before a finding from the model alone is saved, a second check with a fresh context tries to disprove it.
+  It gets only the file, line and claim.
+- A disproved Critical or High finding is still saved, marked disputed with the reason. A disproved Medium or
+  Low one is listed in the report with the reason and not saved.
+
+### Stated limitations
+
+The README, the command's docs page and the trust page say what the scan can miss, what leaves the machine
+(rule downloads by Semgrep; package names, versions and file hashes sent by OSV-Scanner to osv.dev), and
+that a clean report does not mean the code is secure.
+
 ### Git history
 
 - If `gitleaks` is already installed, every run also searches past commits, with secrets masked.
@@ -113,6 +147,8 @@ Changed and new files are "recent changes". Uncovered files are "older".
 - A fix's own plan and PR describe the hole; they are published with the fix, as any fix is.
 - Out of scope: fixing from inside the scan, testing a running app, sharing findings across a team, CI
   integration, report export formats, Antigravity, and the acceptance and performance checks.
+- Also out of scope: Opengrep, CodeQL, analysis across files beyond what the free tools do, and any change to
+  the audit that `/slashforge-code` and `/slashforge-review-pr` run.
 - No version bump and no release.
 
 ## Success criteria
@@ -134,3 +170,18 @@ Changed and new files are "recent changes". Uncovered files are "older".
 - Setup announces the scan with a file count, runs it last, and skipping it works.
 - The README and docs site list ten commands, the pinned render is regenerated, and `npm test` and the docs
   checks pass.
+- With Semgrep installed, each planted problem it matches is saved with its rule and marked as a rule match,
+  and a second run adds no duplicate. Removing the problem closes the finding.
+- A test shows that no source text or tool message from a scanner is printed, a `nosemgrep` comment hides
+  nothing, and a scanner planted in the project is not run.
+- Without Semgrep the report starts by saying so, gives the install command and marks code findings
+  `AI review`.
+- Every finding carries a CWE, an OWASP 2025 category and who found it.
+- A disproved finding is shown with its reason, and a disproved Critical or High one is saved as disputed.
+- With OSV-Scanner installed, a known-vulnerable package in a `composer.lock` is reported; without it the
+  file is "not scanned".
+- A real `gitleaks` run finds a made-up key that was committed and then removed.
+- On 100 test cases of the OWASP Benchmark, found, missed and false alarms are recorded, with and without
+  Semgrep. The figures are quoted in the docs only after a yes.
+- The scan's tests pass on Windows in CI.
+- The README, the command's docs page and the trust page state the limitations.

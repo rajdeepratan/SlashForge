@@ -119,3 +119,104 @@ Modify:
 - Docs: build plus the five `check-docs-*` scripts.
 - Live: a practice project with four planted issues, run headless with the test config folder, for the
   success criteria a unit test cannot show. `gitleaks` history stays `not proven` unless you install it.
+
+# Part 2: rule-based scanners, labels and a second check
+
+## Approach
+
+The model stays the reviewer, but no longer the only source. The shipped script runs Semgrep and
+OSV-Scanner itself when they are installed, and hands the model only safe fields. A new guide adds the
+labels and a second check that tries to disprove the model's own findings.
+
+## Global constraints
+
+- Nothing is bundled or installed: no tool, no rules. `package.json` keeps no dependencies.
+- A scanner's source text and messages are never printed or written (a message can quote a secret).
+- A file name from the project never reaches a shell: the script passes arguments without one.
+- `slashforge-workflow-scan.md` is at 183 lines, so the new flow gets its own guide.
+- No version bump in this change.
+
+## Design
+
+### Options considered
+
+- **The script runs the tools (chosen).** Fixed flags, safe output, testable with a stand-in program.
+- **The model runs them and reads the reports.** No code, but flags can drift and a report can put a secret
+  or an instruction from the repo into the conversation.
+- **Ship our own rules.** Works with nothing installed, but it is a scanner we would have to maintain, and
+  Semgrep's rules may not be redistributed.
+
+Semgrep only, not Opengrep as well: one tool to test properly.
+
+### Decision
+
+A new asset `slashforge-scan-tools.cjs` runs and reads the tools; `slashforge-scan.cjs` stays the owner of
+the record and findings and gains two commands. A new guide `slashforge-workflow-scan-tools.md` holds the
+flow, the labels and the second check.
+
+### Interfaces
+
+| Command | Does | Writes |
+|---|---|---|
+| `status` | Also prints `semgrep` and `osvScanner`, true or false, beside `gitleaks` | nothing |
+| `rules [--path p]` | Runs Semgrep on every in-scope file. Prints `{ ran, reason, version, scanned, errors, projectIgnore, hits }`, a hit being `{ rule, file, line, end, severity, cwe, owasp, fingerprint, finding }` | record (`matched`) |
+| `deps <numbers>` | Runs OSV-Scanner on those entries of `status`'s `dependencyFiles`, counted from 1. Prints `[{ file, ran, reason, vulns: [{ package, version, id, severity }] }]` | nothing |
+| `findings` | Also prints `foundBy`, `rule` and `matched` (true, false, or null when the rule scan has not run) | nothing |
+
+`rules` and `deps` also work when nothing may be saved, and then write nothing.
+
+Semgrep is called as `semgrep scan --config p/security-audit --config p/owasp-top-ten --config p/secrets
+--json --metrics=off --disable-nosem --disable-version-check --max-target-bytes=5000000 <files>`, from a
+temporary folder, in groups of 200 files. Severity `ERROR` is High, `WARNING` Medium, `INFO` Low; other names
+are kept. The second check may raise a severity, never lower it.
+
+A tool is used only when `find()` returns it and its real path is outside the project.
+
+`fingerprint` is the SHA-256 of rule, file, the matched lines without surrounding space, and which repeat of
+those lines it is, so it survives a line moving.
+
+### Data changes
+
+The record gains `matched`: the fingerprints of the last rule scan that ran, or `null`. A finding gains:
+
+```markdown
+- CWE: CWE-89
+- OWASP: A05:2025 Injection
+- Found by: rule and AI review
+- Rule: <rule id>
+- Fingerprint: <hex>
+```
+
+`Rule` and `Fingerprint` only on a rule match. A disputed one adds a `## Disputed` section.
+
+## Files
+
+Create: `templates/slashforge-scan-tools.cjs`, `templates/slashforge-workflow-scan-tools.md`,
+`test/scan-tools.test.js`, `docs/slashforge/active/security-scan/accuracy.md`.
+
+Modify: `templates/slashforge-scan.cjs`, `templates/slashforge-workflow-scan.md`,
+`templates/slashforge/security.md`, `bin/install.js`, `test/{scan,install}.test.js`,
+`.github/workflows/ci.yml` (a `scan-windows` job), `.claude/rules/templates.md`, `README.md`,
+`CHANGELOG.md`, `docs/src/content/docs/{commands/slashforge-security,guides/trust}.md`,
+`docs/slashforge/architecture.md`, `test/fixtures/claude-render/` (regenerated).
+
+## Risks & edge cases
+
+- **Unverified tool behaviour.** The docs do not say whether the three rule set names exist, whether a
+  project's `.semgrepignore` applies to files named on the command line, or what an empty OSV-Scanner config
+  does. Task 6 checks each with the real tools before code relies on it.
+- **No network or a registry error** means the rule scan did not run, and the report says so.
+- **A large project** gives many hits. They are saved in full and listed by severity.
+- **A second check can be talked round** by a comment in the code. A disproof must cite code, and disproved
+  Critical and High findings are kept.
+- **Windows** may fail existing scan tests. Fix those in the scan; report anything else before going on.
+- **Token cost** rises with the second check and with the accuracy run.
+
+## Test strategy
+
+- `test/scan-tools.test.js` puts stand-in `semgrep` and `osv-scanner` programs on `PATH` (skipped on
+  Windows, where the parsing tests still run).
+- Real `semgrep`, `osv-scanner` and `gitleaks` on the practice project, headless.
+- 100 OWASP Benchmark Java cases, the answer file kept out of the scanned folder. Java only, and public
+  code the model may have seen, so read the figures with that in mind.
+- Not covered: live Cursor and Codex.

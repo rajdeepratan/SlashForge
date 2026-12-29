@@ -797,3 +797,117 @@ Produces: rows for `proof.md`
   Then edit that file and run again. Check: it is raised again and the user is asked.
 - [x] Step 9: run `/slashforge-setup` on a fresh copy. Check: it states the file count, offers to skip,
   and scans last.
+
+## Task 6: check the real tools
+
+Needs a yes to install `semgrep`, `osv-scanner` and `gitleaks` with Homebrew.
+Consumes: nothing
+Produces: the answers the tools gave, written into plan.md § Risks; two saved JSON reports as test fixtures
+
+- [ ] Step 1: in a practice folder, run the Semgrep command in plan.md § Interfaces; confirm the three rule
+  sets load, hits exit 0, and `results[].check_id`, `path`, `start.line`, `extra.metadata.cwe` are present
+- [ ] Step 2: add `.semgrepignore` naming the vulnerable file and a `// nosemgrep` comment; record whether
+  each hides the hit when the file is named on the command line
+- [ ] Step 3: run `osv-scanner scan source --format json --config <empty file> -L composer.lock` with an
+  `osv-scanner.toml` beside the lockfile that ignores the advisory; record whether it is still reported,
+  the exit code and where the severity is
+- [ ] Step 4: copy the two reports, made only from made-up code, to `test/fixtures/scan-tools/`
+- [ ] Step 5: commit
+
+## Task 7: run and read the tools
+
+Files: create `templates/slashforge-scan-tools.cjs`, `test/scan-tools.test.js`
+Consumes: the fixtures from Task 6
+Produces: `semgrep(bin, root, files)`, `osv(bin, root, file)`, `fingerprint(rule, file, lines, repeat)`
+
+- [ ] Step 1: write the failing tests
+
+```js
+const { readSemgrep, readOsv, fingerprint } = require('../templates/slashforge-scan-tools.cjs');
+
+test('a hit keeps no source text and no message', () => {
+  const report = { results: [{ check_id: 'r', path: 'a.js', start: { line: 2 }, end: { line: 2 },
+    extra: { severity: 'ERROR', message: 'key AKIA-PLANTED', lines: 'AKIA-PLANTED',
+      metadata: { cwe: ['CWE-798: x'], owasp: ['A07:2021'] } } }] };
+  const hits = readSemgrep(report, () => ['', 'const k = "AKIA-PLANTED"']);
+  assert.ok(!JSON.stringify(hits).includes('AKIA'));
+  assert.deepEqual([hits[0].severity, hits[0].cwe], ['High', ['CWE-798']]);
+});
+
+test('a fingerprint survives a line moving and differs for a repeat', () => {
+  assert.equal(fingerprint('r', 'a.js', ['x'], 0), fingerprint('r', 'a.js', ['  x  '], 0));
+  assert.notEqual(fingerprint('r', 'a.js', ['x'], 0), fingerprint('r', 'a.js', ['x'], 1));
+});
+```
+
+- [ ] Step 2: run `node --test test/scan-tools.test.js`; FAIL: cannot find module
+- [ ] Step 3: implement. `readSemgrep(report, linesOf)` maps each result to the hit shape, sorted by file and
+  line, taking only the listed fields; `rule` and `cwe` are matched against `^[\w.-]+` and `CWE-\d+`.
+  `semgrep()` spawns the binary without a shell from a `mkdtemp` folder, 200 files a call, and returns
+  `{ ran: false, reason: 'exit <code>' }` on any non-zero exit, never its stderr
+- [ ] Step 4: add tests for `readOsv` on the saved report (package, version, id, severity, else
+  `no severity`), then implement it and `osv()` with exit 0 and 1 as results, 128 and others as not scanned
+- [ ] Step 5: run, confirm PASS, commit
+
+## Task 8: the `rules` and `deps` commands
+
+Files: modify `templates/slashforge-scan.cjs`, `test/scan-tools.test.js`, `bin/install.js` (`ASSET_FILES`),
+`test/install.test.js`
+Consumes: Task 7
+Produces: the commands in plan.md Part 2 § Interfaces
+
+- [ ] Step 1: failing tests, each with a stand-in `semgrep` on `PATH` that prints a saved report:
+  no tool gives `ran: false`; a binary inside the project is not run; a hit with a finding's fingerprint
+  names that finding; `findings` shows `matched` true, then false after a run without the hit, and null
+  before any run; a refused or unignored state writes nothing; `deps 9` with no such entry exits 2;
+  `status` prints `semgrep` and `osvScanner`
+- [ ] Step 2: run, confirm FAIL: `usage:` for `rules`
+- [ ] Step 3: implement, reusing `inventory()` (add files over `MAX_BYTES` and up to 5 MB to the rule scan's
+  list), `scope()`, `requireTrusted()` and `isIgnored()`
+- [ ] Step 4: run, confirm PASS; run `npm test`
+- [ ] Step 5: commit
+
+## Task 9: the guide, labels and second check
+
+Files: create `templates/slashforge-workflow-scan-tools.md`; modify `templates/slashforge-workflow-scan.md`,
+`templates/slashforge/security.md`, `bin/install.js` (`GUIDE_FILES`), `.claude/rules/templates.md`,
+`test/scan.test.js`, `test/fixtures/claude-render/`
+Consumes: Task 8
+Produces: the flow of requirements.md § Rule-based scanners and § Labels and the second check
+
+- [ ] Step 1: failing test: the guides name `rules`, `deps`, the three `Found by` values, `A01:2025` to
+  `A10:2025`, the three install commands and `## Disputed`
+- [ ] Step 2: run, confirm FAIL: no such file
+- [ ] Step 3: follow `.claude/skills/add-guide-file/SKILL.md`; write the guide; in the scan guide point to it
+  from `status`, the batch loop, Dependencies, Findings and Report
+- [ ] Step 4: `node scripts/snapshot-claude-render.js`; `npm test` passes
+- [ ] Step 5: commit
+
+## Task 10: Windows in CI
+
+Files: modify `.github/workflows/ci.yml`, tests as needed
+- [ ] Step 1: add job `scan-windows` on `windows-latest`, Node 24:
+  `node --test test/scan.test.js test/scan-tools.test.js`
+- [ ] Step 2: push; read the result; fix scan failures with a test first
+- [ ] Step 3: commit
+
+## Task 11: limitations and docs
+
+Files: modify `README.md`, `docs/src/content/docs/commands/slashforge-security.md`,
+`docs/src/content/docs/guides/trust.md`, `CHANGELOG.md`, `docs/slashforge/architecture.md`
+- [ ] Step 1: add "What it can miss" to the docs page (model and rule errors, AI review only without Semgrep,
+  permission and business logic checks, cross-file problems, files not read, CWE labels not proof, nothing is
+  run, not tried live on Cursor or Codex), a short version in the README, and the network use in the trust page
+- [ ] Step 2: docs build, the five `check-docs-*` scripts and `test/docs-agent-only.test.js` pass
+- [ ] Step 3: commit
+
+## Task 12: prove it
+
+Files: create `accuracy.md`; modify `proof.md`
+Needs a yes to download `OWASP-Benchmark/BenchmarkJava` (GPL-2.0, run only, never committed).
+- [ ] Step 1: real tools on the practice project, `gitleaks` history included
+- [ ] Step 2: pick 100 cases with a fixed seed, across categories, half real and half not; scan with and
+  without Semgrep; record found, missed and false alarms
+- [ ] Step 3: check every success criterion again and write `proof.md`
+- [ ] Step 4: review by the `code-reviewer` agent; fix what it finds
+- [ ] Step 5: commit, push, update the PR body
