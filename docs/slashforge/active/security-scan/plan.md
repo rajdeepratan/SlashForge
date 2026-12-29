@@ -208,6 +208,22 @@ null if the file is not listed. A finding gains:
   `renv.lock`, `bun.lock`. Never an unpinned requirements file. `pom.xml` makes it look up what the listed
   packages pull in, over the network.
 
+### Installing on each system
+
+`status` prints `platform` (`darwin`, `linux` or `win32`), and the guide shows that column. The
+commands are the ones each tool documents:
+
+| Tool | macOS | Linux | Windows |
+|---|---|---|---|
+| Semgrep | `pipx install semgrep` | `pipx install semgrep` | `pipx install semgrep` (beta, Python 3.10+) |
+| OSV-Scanner | `brew install osv-scanner` | releases page (Arch `pacman -S`, Alpine `apk add`) | `winget install Google.OSVScanner` |
+| gitleaks | `brew install gitleaks` | releases page | releases page |
+
+Semgrep 1.183 and later do not support Intel Macs. gitleaks now takes security fixes only.
+
+A CI job run on demand installs pinned versions of the three tools on Ubuntu and Windows and scans the
+practice project. It is not run on every push, because the rules are downloaded and may change.
+
 ## Files
 
 Create: `templates/slashforge-scan-tools.cjs`, `templates/slashforge-workflow-scan-tools.md`,

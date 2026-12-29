@@ -868,7 +868,7 @@ Files: modify `templates/slashforge-scan.cjs`, `test/scan-tools.test.js`, `bin/i
 Consumes: Task 7
 Produces: the commands in plan.md Part 2 § Interfaces
 
-- [ ] Step 1: failing tests, each with a stand-in `semgrep` on `PATH` that prints a saved report:
+- [ ] Step 1: failing tests (`status` also prints `platform`), each with a stand-in `semgrep` on `PATH` that prints a saved report:
   no tool gives `ran: false`; a binary inside the project is not run; a hit with a finding's fingerprint
   names that finding; `findings` shows `matched` true, then false after a run without the hit, and null
   before any run, after a failed run, without the tool and for a file a `--path` run left out; a file not in
@@ -890,7 +890,7 @@ Consumes: Task 8
 Produces: the flow of requirements.md § Rule-based scanners and § Labels and the second check
 
 - [ ] Step 1: failing test: the guides name `rules`, `deps`, the six `Found by` values, `A01:2025` to
-  `A10:2025`, `unsavedHits`, the three install commands and `## Disputed`
+  `A10:2025`, `unsavedHits`, the install command for each tool on each system and `## Disputed`
 - [ ] Step 2: run, confirm FAIL: no such file
 - [ ] Step 3: follow `.claude/skills/add-guide-file/SKILL.md`; write the guide; in the scan guide point to it
   from `status`, the batch loop, Dependencies, Findings and Report; rewrite "What to check" by the ten
@@ -904,7 +904,10 @@ Files: modify `.github/workflows/ci.yml`, tests as needed
 - [ ] Step 1: add job `scan-windows` on `windows-latest`, Node 24:
   `node --test test/scan.test.js test/scan-tools.test.js`
 - [ ] Step 2: push; read the result; fix scan failures with a test first
-- [ ] Step 3: commit
+- [ ] Step 3: add job `scan-tools` (`if: github.event_name == 'workflow_dispatch'`, Ubuntu and Windows):
+  install pinned Semgrep, OSV-Scanner and gitleaks, scan the practice project, and fail if a planted
+  problem is missing. Run it with `gh workflow run ci.yml --ref feat/security-scan`
+- [ ] Step 4: commit
 
 ## Task 11: limitations and docs
 

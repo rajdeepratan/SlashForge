@@ -98,7 +98,8 @@ Changed and new files are "recent changes". Uncovered files are "older".
   supports the file. An ignore file in the project does not hide results. An unpinned requirements file stays
   "not scanned".
 - The report starts with which tools ran. For a missing one it says what is therefore not checked and the
-  command that installs it. SlashForge never installs one.
+  command that installs it on the user's system (macOS, Linux or Windows), or the download page where the
+  tool documents no command. SlashForge never installs one.
 
 ### Labels and the second check
 
@@ -197,4 +198,6 @@ that a clean report does not mean the code is secure.
   Semgrep. The figures are quoted in the docs only after a yes. This run can be declined on its own; the
   docs then say accuracy has not been measured.
 - The scan's tests pass on Windows in CI.
+- With the real tools installed, the practice project gives the same findings on Linux and Windows in CI.
+- The report shows the install command that matches the system it runs on.
 - The README, the command's docs page and the trust page state the limitations.
