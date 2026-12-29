@@ -62,3 +62,6 @@ Per category, as found/missed/false alarm/quiet:
 Resting only on a disputed finding: with Semgrep 1 found and 20 false alarms; without, 4 and 0. Without Semgrep the second check disputed four real LDAP injection holes. They stayed saved because they were High.
 
 The two misses without Semgrep were reported under CWE-454, which the fixed list does not count.
+
+The run with Semgrep ended with an error (usage limit) after it had saved every finding and left no file
+uncovered, so its final report was not produced. The figures come from the saved findings.
