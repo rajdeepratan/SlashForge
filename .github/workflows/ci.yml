@@ -150,7 +150,8 @@ jobs:
           curl -sSfLo "${{ matrix.leaks }}" "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/${{ matrix.leaks }}"
           printf '%s  %s\n' "${{ matrix.osv_sha }}" "${{ matrix.osv }}" "${{ matrix.leaks_sha }}" "${{ matrix.leaks }}" | sha256sum -c -
           case "${{ matrix.leaks }}" in
-            *.zip) unzip -oq "${{ matrix.leaks }}" ;;
+            # Git Bash has no unzip and its tar cannot read zip; the tar that ships with Windows can.
+            *.zip) /c/Windows/System32/tar.exe -xf "${{ matrix.leaks }}" ;;
             *) tar -xzf "${{ matrix.leaks }}" ;;
           esac
           case "${{ matrix.osv }}" in
