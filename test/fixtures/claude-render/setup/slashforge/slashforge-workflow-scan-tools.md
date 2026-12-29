@@ -20,7 +20,7 @@ the command for that platform:
 | gitleaks | `brew install gitleaks` | https://github.com/gitleaks/gitleaks/releases | https://github.com/gitleaks/gitleaks/releases |
 
 Do not check for a tool any other way. Semgrep downloads its rules from its registry, and OSV-Scanner sends
-package names, versions and file hashes to osv.dev. No source code leaves the machine.
+package names, versions and file hashes to osv.dev. The scanners send no source code.
 
 ## Rule scan
 

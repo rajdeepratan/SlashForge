@@ -63,6 +63,10 @@ before a push, pull request, review post or GitHub release. `slashforge-gate.md`
 user's `.slashforge/security/`. It hands files out by number, so a file name from the repo is never typed
 into a shell. `slashforge-workflow-scan.md` holds the flow, shared by the command and setup.
 
+`slashforge-scan-tools.cjs` runs Semgrep and OSV-Scanner when installed and passes on only rule, file, line,
+severity and CWE: a scanner's message or source text can quote a secret. A scanner inside the project is
+never run. `slashforge-workflow-scan-tools.md` holds the labels and the second check.
+
 ### The pinned render
 
 `test/fixtures/claude-render` is a byte-for-byte snapshot of a Claude install.

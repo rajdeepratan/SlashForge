@@ -40,9 +40,17 @@ stated before it starts. A large codebase costs many tokens on its first run.
 
 ## What it checks
 
-Secrets in code, injection, missing access checks, weak cryptography, unsafe deserialization,
-unbounded loops and requests, personal data in logs, and unsafe defaults in config and CI. Each
-finding is checked against the code and rated:
+Two things look at your code: your agent, which reads each file, and Semgrep's rules when Semgrep is
+installed. The agent works through the ten [OWASP Top 10:2025](https://owasp.org/Top10/2025/)
+categories.
+
+Every finding names its weakness ID (CWE), its OWASP category and who found it: `rule`,
+`rule and AI review`, `AI review`, `dependency audit`, `gitleaks` or `file check`.
+
+A finding that only the agent made is checked a second time, by a fresh agent where your host can start
+one, which tries to disprove it. A Critical or High finding it disproves is still saved, marked as
+disputed. A Medium or Low one is listed in the report with the reason. The agent cannot drop a rule
+match, or call it fixed while the rule still matches. You can accept it.
 
 | Severity | Meaning |
 | --- | --- |
@@ -53,12 +61,28 @@ finding is checked against the code and rated:
 
 For a changed file it also reads the code that calls it.
 
+## The scanners
+
+All three are free, and all are optional. SlashForge never installs one. The report starts by saying which
+ran, and gives the command for a missing one.
+
+| Tool | What it adds | macOS | Linux | Windows |
+| --- | --- | --- | --- | --- |
+| [Semgrep](https://semgrep.dev) | Rule matches in your code | `pipx install semgrep` | `pipx install semgrep` | `pipx install semgrep` (beta) |
+| [OSV-Scanner](https://google.github.io/osv-scanner/) | Dependency files the usual audit tools cannot check | `brew install osv-scanner` | [download](https://github.com/google/osv-scanner/releases) | `winget install Google.OSVScanner` |
+| [gitleaks](https://github.com/gitleaks/gitleaks) | Secrets in past commits | `brew install gitleaks` | [download](https://github.com/gitleaks/gitleaks/releases) | [download](https://github.com/gitleaks/gitleaks/releases) |
+
+Semgrep runs with its security audit, OWASP Top Ten and secrets rule sets, with usage metrics off. It
+ignores `nosemgrep` comments, and checks every file in scope on every run.
+
 ## Dependencies and git history
 
 Every run audits **every dependency file it recognises**, because new advisories appear for packages you have not
 touched. It uses your ecosystem's own audit tool, the same ones as the
-[review audit](/slashforge/commands/slashforge-code), and reports every severity. A file it could
-not audit is reported as `not scanned`. Check the report's list against your project: a dependency
+[review audit](/slashforge/commands/slashforge-code), and reports every severity. A file those cannot
+audit is given to OSV-Scanner if it reads that kind of file, such as `composer.lock`, `poetry.lock` or
+`pom.xml`. A file neither could audit is reported as `not scanned`, and an unpinned requirements file
+always is. Check the report's list against your project: a dependency
 file the scan does not recognise gets no line.
 
 Binary, generated and third-party files are not scanned. A file over 500 KB or one that cannot be read
@@ -97,7 +121,22 @@ is read without writing over it.
 [`/slashforge-setup`](/slashforge/commands/slashforge-setup) runs this scan as its last step. It
 tells you the file count in its questions, and you can skip it for now.
 
-## What it does not do
+## What it can miss
 
-It does not test a running app, share findings across a team or run in CI. A clean report means no
-finding in what was scanned. It does not mean the code is secure.
+A clean report means no finding in what was scanned. **It does not mean the code is secure.**
+
+- Rules and the agent both miss things and raise false alarms. Two runs can differ, and rule sets change
+  over time.
+- Missing permission checks and business logic flaws depend mostly on the agent. Rules rarely catch them.
+- Without Semgrep installed, findings in your code are the agent's review only.
+- The free version of Semgrep looks mostly within one file, so a flaw spread over several can slip through.
+- Files git ignores, third-party folders, build output and binaries are not scanned. A file over 500 KB is
+  checked by rules only, up to 5 MB.
+- The record of what was reviewed relies on the agent saying which files it read.
+- A CWE or OWASP label says what a finding claims, not that it is true.
+- Nothing is run or attacked. It is not a penetration test.
+- No accuracy figure is published.
+- Semgrep 1.183 and later do not run on Intel Macs, and its Windows support is beta. The command has not
+  been run live on Cursor or Codex.
+
+It does not share findings across a team or run in CI.

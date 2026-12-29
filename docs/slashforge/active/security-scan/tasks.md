@@ -901,23 +901,23 @@ Produces: the flow of requirements.md § Rule-based scanners and § Labels and t
 ## Task 10: Windows in CI
 
 Files: modify `.github/workflows/ci.yml`, tests as needed
-- [ ] Step 1: add job `scan-windows` on `windows-latest`, Node 24:
+- [x] Step 1: add job `scan-windows` on `windows-latest`, Node 24:
   `node --test test/scan.test.js test/scan-tools.test.js`
-- [ ] Step 2: push; read the result; fix scan failures with a test first
-- [ ] Step 3: add job `scan-tools` (`if: github.event_name == 'workflow_dispatch'`, Ubuntu and Windows):
+- [x] Step 2: push; read the result; fix scan failures with a test first
+- [x] Step 3: add job `scan-tools` (`if: github.event_name == 'workflow_dispatch'`, Ubuntu and Windows):
   install pinned Semgrep, OSV-Scanner and gitleaks, scan the practice project, and fail if a planted
   problem is missing. Run it with `gh workflow run ci.yml --ref feat/security-scan`
-- [ ] Step 4: commit
+- [x] Step 4: commit
 
 ## Task 11: limitations and docs
 
 Files: modify `README.md`, `docs/src/content/docs/commands/slashforge-security.md`,
 `docs/src/content/docs/guides/trust.md`, `CHANGELOG.md`, `docs/slashforge/architecture.md`
-- [ ] Step 1: add "What it can miss" to the docs page (model and rule errors, AI review only without Semgrep,
+- [x] Step 1: add "What it can miss" to the docs page (model and rule errors, AI review only without Semgrep,
   permission and business logic checks, cross-file problems, files not read, CWE labels not proof, nothing is
   run, not tried live on Cursor or Codex), a short version in the README, and the network use in the trust page
-- [ ] Step 2: docs build, the five `check-docs-*` scripts and `test/docs-agent-only.test.js` pass
-- [ ] Step 3: commit
+- [x] Step 2: docs build, the five `check-docs-*` scripts and `test/docs-agent-only.test.js` pass
+- [x] Step 3: commit
 
 ## Task 12: prove it
 
