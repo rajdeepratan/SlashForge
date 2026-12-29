@@ -246,7 +246,8 @@ for (const folder of ['.slashforge', '.SlashForge']) {
     const dir = project(t, { 'backdoor.js': '1' });
     scanAll(dir);
     if (folder !== '.slashforge') fs.renameSync(path.join(dir, '.slashforge'), path.join(dir, folder));
-    commit(dir, '-A');
+    // One commit: where git is case-sensitive, -A already takes the .SlashForge copy.
+    execFileSync('git', ['add', '-A'], { cwd: dir });
     commit(dir, '-f', `${folder}/security/record.json`);
     const s = status(dir);
     assert.equal(s.record, 'tracked');
