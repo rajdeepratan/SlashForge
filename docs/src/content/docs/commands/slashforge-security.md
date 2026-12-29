@@ -134,6 +134,8 @@ A clean report means no finding in what was scanned. **It does not mean the code
   checked by rules only, up to 5 MB.
 - The record of what was reviewed relies on the agent saying which files it read.
 - A CWE or OWASP label says what a finding claims, not that it is true.
+- A secret written in a file the agent reads enters your conversation with it, as with any task. It is
+  never saved or printed by the scan, but rotate it.
 - Nothing is run or attacked. It is not a penetration test.
 - No accuracy figure is published.
 - Semgrep 1.183 and later do not run on Intel Macs, and its Windows support is beta. The command has not
