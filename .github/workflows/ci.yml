@@ -149,7 +149,10 @@ jobs:
           curl -sSfLo "${{ matrix.osv }}" "https://github.com/google/osv-scanner/releases/download/v2.8.1/${{ matrix.osv }}"
           curl -sSfLo "${{ matrix.leaks }}" "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/${{ matrix.leaks }}"
           printf '%s  %s\n' "${{ matrix.osv_sha }}" "${{ matrix.osv }}" "${{ matrix.leaks_sha }}" "${{ matrix.leaks }}" | sha256sum -c -
-          tar -xf "${{ matrix.leaks }}"
+          case "${{ matrix.leaks }}" in
+            *.zip) unzip -oq "${{ matrix.leaks }}" ;;
+            *) tar -xzf "${{ matrix.leaks }}" ;;
+          esac
           case "${{ matrix.osv }}" in
             *.exe) mv "${{ matrix.osv }}" osv-scanner.exe ;;
             *) mv "${{ matrix.osv }}" osv-scanner && chmod +x osv-scanner ;;
