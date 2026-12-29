@@ -96,3 +96,64 @@ jobs:
       - name: Check documented facts match package.json
         working-directory: docs
         run: node ../.github/scripts/check-docs-facts.mjs
+
+  # The security scan runs programs and reads paths, which differ on Windows.
+  scan-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Run the security scan tests
+        run: node --test test/scan.test.js test/scan-tools.test.js
+
+  # The security scan with the real scanners, on demand only: Semgrep downloads its rules, which change,
+  # so this must not decide whether a push is green.
+  scan-tools:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            osv: osv-scanner_linux_amd64
+            osv_sha: 57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f
+            leaks: gitleaks_8.30.1_linux_x64.tar.gz
+            leaks_sha: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          - os: windows-latest
+            osv: osv-scanner_windows_amd64.exe
+            osv_sha: aa70d283726977941ff7a0f227601f763b359b68d81f24e8514e7fe7b90809af
+            leaks: gitleaks_8.30.1_windows_x64.zip
+            leaks_sha: d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Semgrep
+        run: pipx install semgrep==1.190.0
+      - name: Install OSV-Scanner and gitleaks, checked against pinned hashes
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          curl -sSfLo "${{ matrix.osv }}" "https://github.com/google/osv-scanner/releases/download/v2.8.1/${{ matrix.osv }}"
+          curl -sSfLo "${{ matrix.leaks }}" "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/${{ matrix.leaks }}"
+          printf '%s  %s\n' "${{ matrix.osv_sha }}" "${{ matrix.osv }}" "${{ matrix.leaks_sha }}" "${{ matrix.leaks }}" | sha256sum -c -
+          tar -xf "${{ matrix.leaks }}"
+          case "${{ matrix.osv }}" in
+            *.exe) mv "${{ matrix.osv }}" osv-scanner.exe ;;
+            *) mv "${{ matrix.osv }}" osv-scanner && chmod +x osv-scanner ;;
+          esac
+          if command -v cygpath >/dev/null; then cygpath -w "$PWD" >> "$GITHUB_PATH"; else echo "$PWD" >> "$GITHUB_PATH"; fi
+      - name: Scan the made-up project with the real tools
+        run: node evals/security-tools.js

@@ -113,9 +113,10 @@ function semgrep(bin, files) {
     for (const chunk of chunks(files)) {
       const out = call(bin, ['scan', ...options, ...chunk], cwd, [0]);
       if (!out.report) return { ran: false, reason: out.reason };
-      report.results.push(...(out.report.results || []));
-      for (const file of out.report.paths?.scanned || []) scanned.add(file);
-      for (const error of out.report.errors || []) if (error.path) failed.add(error.path);
+      // Normalised, so a report written with other slashes still matches the files asked for.
+      report.results.push(...(out.report.results || []).map((r) => ({ ...r, path: path.normalize(r.path) })));
+      for (const file of out.report.paths?.scanned || []) scanned.add(path.normalize(file));
+      for (const error of out.report.errors || []) if (error.path) failed.add(path.normalize(error.path));
     }
     const version = spawnSync(bin, ['--version'], { cwd, encoding: 'utf8' }).stdout?.match(/\d+\.\d+\.\d+/)?.[0];
     return { ran: true, version: version || 'unknown', report, scanned, failed };
