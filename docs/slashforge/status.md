@@ -4,12 +4,11 @@ The current state of the spec home. See `slashforge-spec-home.md` for the layout
 
 ## Active
 
-Nothing is in progress.
+- **security-scan**: `/slashforge-security`, a whole-codebase security scan, also run by setup. See
+  `active/security-scan/`.
 
 ## Recently archived
 
-- **security-scan** — `/slashforge-security`, a whole-codebase security scan, also run by setup. Merged
-  2026-12-29 (PR #153). See `archive/security-scan/`.
 - **review-rules** — a repeated review finding proposes a project rule (R8). Merged
   2026-12-23 (PR #149), released in 5.4.0. See `archive/review-rules/`.
 - **release-withdraw** — `/slashforge-release withdraw <version>` records a pulled release. Merged
@@ -82,7 +81,7 @@ Nothing is in progress.
 
 ## To discuss later
 
-- **Acceptance, performance and load checks**: next.
+- **Acceptance, performance and load checks**: next, after security-scan.
 - **Antigravity CLI as a host**: after that. Observed on `agy` 1.6.4: it reads `~/.agents/skills`, keeps a
   `disable-model-invocation` skill out of the model's list and runs it when typed. Needs its own guide folder
   and target blocks; its hook contract differs, so the gate is a separate change.

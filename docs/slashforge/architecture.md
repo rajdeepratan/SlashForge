@@ -73,7 +73,7 @@ regenerates it when a change to Claude output is intended.
 
 `node:test` files cover frontmatter parsing, target-block integrity, line limits,
 atomicity, version comparison, upgrade/uninstall, the pinned render, the
-shipped command set, the workflow's wording per host, the gate hook, the security scan script and the evals scorer. Docs-only tests (needing `unist-util-visit`) run from the
+shipped command set, the workflow's wording per host, the gate hook and the evals scorer. Docs-only tests (needing `unist-util-visit`) run from the
 `docs/` workspace in CI.
 
 ## Docs site (`docs/`)
@@ -119,7 +119,6 @@ node scripts/evals.js compare <old.json> <new.json>
 | `run_<id>.ckpt.json` | Run checkpoint and metrics, read by `/slashforge-resume` |
 | `latest_investigation.json` | Hand-off from investigate (or test) to `/slashforge-fix` |
 | `npm-audit.json` | Audit output used by the security review |
-| `security/` | The security scan's record of reviewed files and its findings |
 
 **`docs/slashforge/`** is committed. It holds `constitution.md`, this file and `status.md`, plus one folder
 per change: `active/<change-slug>/` while it is being built, moved to `archive/<change-slug>/` on merge.
@@ -152,6 +151,3 @@ Lasting decisions copied from each merged change's plan (see `slashforge-spec-ho
 - **non-npm-audit** (2026-12-23) — the audit is a table in the security guide, not a parser per tool; anything not in it is "not scanned". A PR review audits a lockfile copy with a trimmed manifest. Why: a PR must not silence or run code during its own review.
 - **release-withdraw** (2026-12-23) — a withdrawn release is a dated note in the changelog, not a separate log file, and tags never move. Why: tags and the changelog already record releases.
 - **review-rules** (2026-12-23) — learned rules come from findings saved in each archived `summary.md`, and only a `yes` writes one. Why: no new store, and a rule changes how every later run behaves.
-- **security-scan** (2026-12-29) — a shipped script keeps a content hash for each reviewed file, not the last scanned commit. Why: a commit diff cannot say which files are still uncovered, and a rebase loses it.
-- **security-scan** (2026-12-29) — one file per finding, under `.slashforge/security/findings/`. Why: its path is what `/slashforge-code` already takes, so fixing needs no new parsing.
-- **security-scan** (2026-12-29) — the record and findings stay on the user's machine, and committed or symlinked state is refused. Why: findings describe open holes, and a planted record could hide files from the scan.
