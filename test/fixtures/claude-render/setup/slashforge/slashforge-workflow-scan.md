@@ -58,7 +58,7 @@ Before the first batch, say how many files will be scanned, run `findings` and s
 (**Old findings**). Then repeat until `remaining` is 0: take a batch, read **each file in full** (a large one
 in parts), check it, record its findings, and run `done` with the numbers of the files you read in full
 (`done all` when you read every one). A file you could not read in full stays unmarked: name it as not
-reviewed, and stop once a take returns only such files. For a `changed` file, also read the code that calls
+reviewed, and stop once a take returns only files you already tried and could not finish in this run. For a `changed` file, also read the code that calls
 it; reading a file that way does not count as reviewing it.
 
 After writing a batch's findings, run `findings`: `badfile` or `close` on a new one means its `File:` line is
@@ -93,7 +93,8 @@ On every run, audit **every** file in `dependencyFiles` with Track A of
 `/HOME/.claude/setup/slashforge/slashforge-workflow-security.md`: the same commands, "not scanned" rules and one
 `Dependencies:` line per file. Its gate does not apply here. Whatever folder an audit runs in, its output
 goes to `<root>/.slashforge/npm-audit.json`, written as that full path in single quotes. When **Saving
-nothing**, write no file: run the audit and read what it prints.
+nothing**, or `status` printed `auditTracked: true` (say that file is committed to git), write no file: run
+the audit and read what it prints.
 
 This scan reports every severity, not only what blocks a code run. For npm the helper prints only High and
 Critical and no ID, so read the audit JSON too: each advisory's ID is the last part of its `via[].url`, and

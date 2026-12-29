@@ -377,6 +377,83 @@ test('a file handed out and not marked goes behind the rest', (t) => {
   assert.deepEqual(next, ['.gitignore', 'z.js']);
 });
 
+const paths = (dir, ...args) => run(dir, 'take', 'all', ...args).out.files.map((f) => f.path);
+const BIG = 'x'.repeat(450000);
+const smalls = (n, folder = '') => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${folder}s${String(i).padStart(2, '0')}.js`, 'x']));
+
+// The guide's loop, for an agent that can never finish a file ending in .big.
+function scanAsAgent(dir) {
+  const tried = new Set();
+  for (let takes = 0; takes < 50; takes += 1) {
+    const { files, remaining } = run(dir, 'take', 'all').out;
+    if (files.every((f) => tried.has(f.path))) return;
+    const read = files.filter((f) => !f.path.endsWith('.big'));
+    if (read.length) run(dir, 'done', ...read.map((f) => String(f.n)));
+    for (const f of files) if (f.path.endsWith('.big')) tried.add(f.path);
+    if (!remaining) return;
+  }
+  assert.fail('the scan never stopped');
+}
+
+test('files that are never finished do not stop the others from being scanned', (t) => {
+  const dir = project(t, { '.a.big': BIG, '.b.big': BIG, ...smalls(60) });
+  scanAsAgent(dir);
+  assert.deepEqual(status(dir).uncovered, ['.a.big', '.b.big']);
+});
+
+test('files left by an interrupted run are handed out after a file that was never finished', (t) => {
+  const dir = project(t, { '.a.big': BIG, ...smalls(24) });
+  assert.deepEqual(paths(dir), ['.a.big']);
+  assert.equal(paths(dir).length, 25);
+  // The session ends here, so nothing from that batch was marked.
+  scanAsAgent(dir);
+  assert.deepEqual(status(dir).uncovered, ['.a.big']);
+});
+
+test('an unfinished file is still remembered after a take of another folder', (t) => {
+  const dir = project(t, { 'a/x.big': BIG, 'b/y.js': '1', 'c/z.js': '2' });
+  assert.deepEqual(paths(dir, '--path', 'a'), ['a/x.big']);
+  assert.deepEqual(paths(dir, '--path', 'b'), ['b/y.js']);
+  // Fresh files first, then the one that has waited longest.
+  assert.deepEqual(paths(dir), ['.gitignore', 'c/z.js']);
+  assert.deepEqual(paths(dir), ['a/x.big']);
+});
+
+test('a finding in an unfinished new file that is later deleted is closed', (t) => {
+  const dir = project(t, { 'b.js': '1' });
+  scanAll(dir);
+  write(dir, '.a.big', BIG);
+  write(dir, 'c.js', '2');
+  assert.deepEqual(paths(dir), ['.a.big']);
+  assert.deepEqual(paths(dir), ['c.js']);
+  finding(dir, 'SEC-001', { Status: 'open', Source: 'code', File: '.a.big:1' });
+  fs.rmSync(path.join(dir, '.a.big'));
+  assert.deepEqual(actions(dir), { 'SEC-001': 'close' });
+  run(dir, 'take', 'all');
+  assert.deepEqual(actions(dir), { 'SEC-001': 'close' });
+});
+
+test('a finding in a folder that cannot be searched stays open', (t) => {
+  if (process.platform === 'win32' || process.getuid?.() === 0) return t.skip('needs folder permissions');
+  const dir = project(t, { 'locked/a.js': '1', 'locked/.env': 'K=1' });
+  scanAll(dir);
+  finding(dir, 'SEC-001', { Status: 'open', Source: 'code', File: 'locked/a.js:1' });
+  finding(dir, 'SEC-002', { Status: 'open', Source: 'code', File: 'locked/.env' });
+  fs.chmodSync(path.join(dir, 'locked'), 0);
+  const got = actions(dir);
+  fs.chmodSync(path.join(dir, 'locked'), 0o755);
+  assert.deepEqual(got, { 'SEC-001': 'none', 'SEC-002': 'none' });
+});
+
+test('a committed audit output file is reported, and the record is still trusted', (t) => {
+  const dir = project(t, { 'a.js': '1', '.slashforge/npm-audit.json': '{}' });
+  assert.equal(status(dir).auditTracked, false);
+  commit(dir, '-f', '.slashforge/npm-audit.json');
+  const s = status(dir);
+  assert.deepEqual([s.auditTracked, s.record], [true, 'none']);
+  assert.match(fs.readFileSync(GUIDE, 'utf8'), /auditTracked: true/);
+});
+
 test('an unreadable file does not crash findings or accept', (t) => {
   const dir = project(t, { 'a.js': '1' });
   scanAll(dir);

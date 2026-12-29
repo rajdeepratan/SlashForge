@@ -79,13 +79,8 @@ function refuseLinks() {
 }
 
 // State that came with the repository could hide files from the scan or accept its own holes.
-function isTracked() {
-  if (!ctx.git) return false;
-  return git(ctx.root, ['ls-files', '-z', '--', ':(icase).slashforge']).split('\0').some((file) => {
-    const name = file.toLowerCase();
-    return name === '.slashforge' || name === '.slashforge/security' || name.startsWith('.slashforge/security/');
-  });
-}
+const committed = () => (ctx.git ? git(ctx.root, ['ls-files', '-z', '--', ':(icase).slashforge']).toLowerCase().split('\0') : []);
+const isTracked = () => committed().some((name) => name === '.slashforge' || name === '.slashforge/security' || name.startsWith('.slashforge/security/'));
 
 // Everything the scan writes, since a rule can cover one of these and not another.
 const WRITTEN = ['security/record.json', 'security/record.json.tmp', 'security/findings/SEC-001.md', 'npm-audit.json'];
@@ -112,6 +107,15 @@ function requireIgnored() {
 const hash = (file) => crypto.createHash('sha256').update(fs.readFileSync(path.join(ctx.root, file))).digest('hex');
 const tryHash = (file) => { try { return hash(file); } catch { return null; } };
 const isFile = (file) => { try { return fs.lstatSync(path.join(ctx.root, file)).isFile(); } catch { return false; } };
+// A file that cannot be reached is not a deleted one.
+function unreachable(file) {
+  try {
+    fs.lstatSync(path.join(ctx.root, file));
+    return false;
+  } catch (error) {
+    return error.code !== 'ENOENT' && error.code !== 'ENOTDIR';
+  }
+}
 
 function isBinary(file) {
   const fd = fs.openSync(path.join(ctx.root, file), 'r');
@@ -187,12 +191,13 @@ function inventory() {
 }
 
 function load() {
-  const empty = () => ({ version: 1, checks: CHECKS_VERSION, files: {}, handed: [] });
+  const empty = () => ({ version: 1, checks: CHECKS_VERSION, files: {}, handed: [], unfinished: [] });
+  const list = (value) => (Array.isArray(value) ? value : []);
   if (!fs.existsSync(RECORD)) return { state: 'none', record: empty() };
   try {
     const record = JSON.parse(fs.readFileSync(RECORD, 'utf8'));
     if (record.version !== 1 || typeof record.files !== 'object' || !record.files) throw new Error('shape');
-    return { state: 'ok', record: { ...record, handed: Array.isArray(record.handed) ? record.handed : [] } };
+    return { state: 'ok', record: { ...record, handed: list(record.handed), unfinished: list(record.unfinished) } };
   } catch {
     return { state: 'damaged', record: empty() };
   }
@@ -234,6 +239,8 @@ function register(record, files) {
     delete record.files[file];
     gone.add(file);
   }
+  for (const file of record.unfinished) if (!present.has(file)) gone.add(file);
+  record.unfinished = record.unfinished.filter((file) => present.has(file));
   // Remembered so a finding in a deleted file can still be told from a mistyped one.
   record.gone = [...gone].filter((f) => !present.has(f)).sort();
 }
@@ -251,6 +258,7 @@ function status(args) {
     ...(args.includes('--path') ? { matched: inv.files.filter(inScope).length } : {}),
     notScanned: inv.notScanned,
     record: state,
+    auditTracked: committed().includes('.slashforge/npm-audit.json'),
     checks: state === 'ok' && record.checks !== CHECKS_VERSION ? 'changed' : 'current',
     git: ctx.git,
     ignored: isIgnored(),
@@ -270,13 +278,15 @@ function take(args) {
   requireIgnored();
   const { record } = load();
   const { files } = inventory();
+  // Files handed out and never marked wait in a queue, longest-waiting first, so they cannot hold up the rest.
+  const unmarked = record.handed.filter(Boolean).map((h) => h.path);
+  record.unfinished = [...record.unfinished.filter((f) => !unmarked.includes(f)), ...unmarked];
   register(record, files);
   const g = classify(files, record);
   const pool = { recent: [...g.changed, ...g.new], older: g.uncovered, all: [...g.changed, ...g.new, ...g.uncovered] }[group]
     .filter(under(scope(args))).sort();
-  // A file handed out last time and not marked goes to the back, so it cannot hold up the rest.
-  const left = new Set(record.handed.filter(Boolean).map((h) => h.path));
-  pool.sort((a, b) => left.has(a) - left.has(b));
+  const turn = new Map(record.unfinished.map((file, i) => [file, i]));
+  pool.sort((a, b) => (turn.get(a) ?? -1) - (turn.get(b) ?? -1));
   const batch = [];
   let bytes = 0;
   for (const file of pool) {
@@ -287,6 +297,7 @@ function take(args) {
   }
   // Each take replaces the list, so a number always means a file of the latest batch.
   record.handed = batch.map((file) => ({ path: file, hash: hash(file) }));
+  record.unfinished = record.unfinished.filter((file) => !batch.includes(file));
   save(record);
   print({ files: batch.map((file, i) => ({ n: i + 1, path: file })), remaining: pool.length - batch.length });
 }
@@ -332,7 +343,7 @@ function findingFile(text) {
 // A file the scan has seen. A File line naming none of these is mistyped, not deleted.
 function known(record, file, source) {
   return Object.hasOwn(record.files, file) || Boolean(record.gone?.includes(file))
-    || record.handed.some((h) => h?.path === file)
+    || record.handed.some((h) => h?.path === file) || Boolean(record.unfinished?.includes(file))
     || (source === 'dependency' && (LOCKFILE.test(file) || MANIFEST.test(file)));
 }
 
@@ -369,6 +380,7 @@ function action(text, record) {
   } else if (status !== 'open') return 'none';
   if (source === 'history') return 'rotate';
   if (!file) return 'badfile';
+  if (unreachable(file)) return 'none';
   if (source === 'code' && isEnv(file)) return 'env';
   if (exists) return source === 'dependency' ? 'audit' : 'recheck';
   return known(record, file, source) ? 'close' : 'badfile';

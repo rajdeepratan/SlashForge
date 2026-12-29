@@ -62,7 +62,8 @@ not audit is reported as `not scanned`. Check the report's list against your pro
 file the scan does not recognise gets no line.
 
 Binary, generated and third-party files are not scanned. A file over 500 KB or one that cannot be read
-is not scanned either, and the report names it.
+is not scanned either, and the report names it. A file the agent cannot read to the end is not counted as
+covered: the report names it, and it is tried again after the other files.
 
 If [gitleaks](https://github.com/gitleaks/gitleaks) is already installed, past commits are searched
 too. SlashForge never installs it; without it the report says history was not scanned. A secret
@@ -88,7 +89,8 @@ never reach git. A record that was committed to the repository is not trusted, a
 that already holds a record cannot be told apart from your own, so delete `.slashforge/security/` in
 code you did not scan yourself. If git does not ignore `.slashforge/`, the command asks to add that line to
 `.gitignore`; if you say no, it shows the findings and saves nothing. A teammate or a fresh clone
-starts with a full scan of their own.
+starts with a full scan of their own. If `.slashforge/npm-audit.json` is committed, the dependency audit
+is read without writing over it.
 
 ## In setup
 

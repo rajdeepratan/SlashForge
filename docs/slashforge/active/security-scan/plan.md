@@ -36,8 +36,8 @@ dependency table in `slashforge-workflow-security.md` instead of copying it.
 
 | Command | Does | Writes |
 |---|---|---|
-| `status [--path p] [--list]` | Reports the project root, record and checks state, counts, env and dependency files | nothing |
-| `take <recent\|older\|all> [--path p]` | Hands out the next batch (25 files or 150 KB), numbered, and notes each content hash | record |
+| `status [--path p] [--list]` | Reports the project root, record and checks state, counts, env and dependency files, and `auditTracked` | nothing |
+| `take <recent\|older\|all> [--path p]` | Hands out the next batch (25 files or 150 KB), numbered, and notes each content hash. Files handed out and never marked wait in a queue behind the rest | record |
 | `done <numbers\|all>` | Marks handed-out files reviewed with the noted hash | record |
 | `reset [--path p]` | Marks files pending again, for `full` and path runs | record |
 | `accept <id>` | Marks a finding accepted, with its file's current hash | finding |
@@ -58,10 +58,11 @@ its state is committed, or it holds a symbolic link.
 All under `.slashforge/security/`, on the user's machine only.
 
 ```json
-{ "version": 1, "checks": 1, "files": { "src/a.js": "<sha256>", "src/b.js": null }, "handed": [] }
+{ "version": 1, "checks": 1, "files": { "src/a.js": "<sha256>", "src/b.js": null }, "handed": [], "unfinished": [] }
 ```
 
-`null` is pending. A finding is `findings/SEC-001.md`:
+`null` is pending. `unfinished` is the queue of files handed out and never marked, longest-waiting first.
+A finding in a file that cannot be reached is left as it is. A finding is `findings/SEC-001.md`:
 
 ```markdown
 # SEC-001: <title>
