@@ -24,33 +24,39 @@ package names, versions and file hashes to osv.dev. The scanners send no source 
 
 ## Rule scan
 
-On every run, after the batches, run `rules`, with `--path <path>` when the user named one. It checks every
-file in scope, reviewed or not. Never call Semgrep yourself: its output can quote source code and secrets.
+On every run, before old findings are settled, run `rules`, with `--path <path>` when the user named one. It
+checks every file in scope, reviewed or not. Never call Semgrep yourself: its output can quote source code and
+secrets. `ran: false` → keep its `reason` for the report and go on.
 
-`ran: false` → keep its `reason` for the report and go on.
+Each of `hits` is one hole: `rules`, `file`, `line`, `end`, `severity`, `cwe`, `fingerprints`, `finding` and
+`status`.
 
-Each of `hits` is one hole: `rules`, `file`, `line`, `end`, `severity`, `cwe`, `fingerprints` and `finding`.
-
-- `finding` is set → add any of its rules or fingerprints that the finding lacks.
+- `finding` is set → add any of its rules or fingerprints that the finding lacks. If its `status` is `fixed`
+  or closed, the hole is back: set `Status: open`.
 - A finding of yours covers the same hole (same file, overlapping lines, same CWE) → add `Rule:` and
   `Fingerprint:` to it, and make it `rule and AI review`.
-- Otherwise read the code and write a finding, `Found by: rule`, with the hit's severity. Raise the severity
-  if the code shows more; never lower it.
+- Otherwise, after the batches, read the code and write a finding, `Found by: rule`, with the hit's severity.
+  Raise the severity if the code shows more; never lower it.
 
 **Every hit gets a finding.** If you think one is wrong, save it all the same and say why under
 `## Disputed`. Only the user can accept it.
 
-`notChecked` lists files the scanner did not check: report how many, and name the source code among them.
+`notChecked` lists files the scanner did not check whole: report how many, and name the source code among them.
 
-Before the report, run `status`. While `unsavedHits` is not empty, run `rules` again and save what is missing.
-(When nothing may be saved there is no record of hits: show every one.)
+Before the report, while `status` prints any `unsavedHits`, save or reopen what they name. (When nothing may
+be saved there is no record of hits: show every one.)
 
 ## Other dependency files
 
-After **Dependencies**, take each file reported "not scanned" and run `deps <numbers>`, the numbers being its
-place in `status`'s `dependencyFiles`, counted from 1. `ran: true` → it was audited: report
+After **Dependencies**, run `deps <numbers>` for each file that could not be audited, the numbers being its
+place in `status`'s `dependencyFiles`, counted from 1. It reads a copy. `ran: true` → it was audited: report
 `Dependencies: passed (<file>, OSV-Scanner)` or one finding per entry of `vulns`. `ran: false` → it stays
 "not scanned", with the reason. An unpinned requirements file is never given a pass.
+
+## Disputed findings in the report
+
+`findings` prints `disputed: true` for one with a `## Disputed` note. List those last, under **Disputed**,
+each with the reason in one line, so it is not read as confirmed. They stay open until the user decides.
 
 ## Labels
 

@@ -30,7 +30,7 @@ function run(dir, ...args) {
 function scanAll(dir) {
   for (;;) {
     const { out } = run(dir, 'take', 'all');
-    if (out.files.length) run(dir, 'done', 'all');
+    if (out.files.length) run(dir, 'done', out.batch, 'all');
     if (!out.remaining) return;
   }
 }
@@ -70,7 +70,7 @@ test('a stopped scan leaves the rest uncovered and continues', (t) => {
   const dir = project(t, files);
   const first = run(dir, 'take', 'all').out;
   assert.equal(first.files.length, 25);
-  run(dir, 'done', 'all');
+  run(dir, 'done', first.batch, 'all');
   assert.equal(status(dir).counts.uncovered, 6);
   scanAll(dir);
   assert.equal(status(dir).counts.covered, 31);
@@ -78,40 +78,26 @@ test('a stopped scan leaves the rest uncovered and continues', (t) => {
 
 test('a file edited after it was handed out is not covered', (t) => {
   const dir = project(t, { 'a.js': '1' });
-  run(dir, 'take', 'all');
+  const { batch } = run(dir, 'take', 'all').out;
   write(dir, 'a.js', 'edited while being reviewed');
-  run(dir, 'done', 'all');
+  run(dir, 'done', batch, 'all');
   assert.deepEqual(status(dir).changed, ['a.js']);
 });
 
 test('files are marked by number, and only after being handed out', (t) => {
   const dir = project(t, { 'a.js': '1', '$(touch pwned).js': '2' });
-  assert.equal(run(dir, 'done', '1').code, 2);
-  const { files } = run(dir, 'take', 'all').out;
+  assert.equal(run(dir, 'done', 'x', '1').code, 2);
+  const { files, batch } = run(dir, 'take', 'all').out;
   assert.deepEqual(files.map((f) => f.n), [1, 2, 3]);
-  run(dir, 'done', '1');
+  run(dir, 'done', batch, '1');
   assert.equal(status(dir).counts.covered, 1);
-  assert.equal(run(dir, 'done', 'a.js').code, 2);
+  assert.equal(run(dir, 'done', batch, 'a.js').code, 2);
 });
 
 test('a named path with nothing to scan is reported as not matched', (t) => {
   const dir = project(t, { 'src/a.js': '1', 'vendor/b.js': '2' });
   const matched = (p) => run(dir, 'status', '--path', p).out.matched;
   assert.deepEqual([matched('src'), matched('vendor'), matched('nope')], [1, 0, 0]);
-});
-
-test('the history report is cut down to locations and removed', (t) => {
-  const dir = project(t, { 'a.js': '1' });
-  const tmp = run(dir, 'tmp').out.dir;
-  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
-  const report = path.join(tmp, 'gitleaks.json');
-  fs.writeFileSync(report, JSON.stringify([{ RuleID: 'r', File: 'a.js', StartLine: 3, Commit: 'abc', Fingerprint: 'abc:a.js:r:3', Secret: 'S3CRET', Match: 'S3CRET' }]));
-  const r = run(dir, 'history', report);
-  assert.deepEqual(r.out, [{ rule: 'r', file: 'a.js', line: 3, commit: 'abc', fingerprint: 'abc:a.js:r:3' }]);
-  assert.equal(fs.existsSync(report), false);
-  assert.equal(run(dir, 'history', report).code, 2);
-  assert.equal(run(dir, 'history', path.join(dir, 'a.js')).code, 2);
-  assert.ok(fs.existsSync(path.join(dir, 'a.js')), 'a project file is never deleted');
 });
 
 test('a damaged record is reported and treated as a first run', (t) => {
@@ -150,7 +136,7 @@ test('env files are flagged and never handed out; examples are reviewed', (t) =>
 test('third-party code, binaries, generated files and lockfiles are not handed out', (t) => {
   const dir = project(t, { 'a.js': '1', 'node_modules/x/i.js': '1', 'logo.bin': 'a\0b', 'x.min.js': '1', 'package-lock.json': '{}' });
   const s = status(dir);
-  assert.deepEqual(s.notScanned, { generated: 1, binary: 1, large: [], unreadable: [] });
+  assert.deepEqual(s.notScanned, { generated: 1, binary: 1, large: [], unreadable: [], binaryCode: [] });
   assert.deepEqual(s.new, ['.gitignore', 'a.js']);
   assert.deepEqual(s.dependencyFiles, ['package-lock.json']);
   assert.ok(s.skipped.includes('node_modules'));
@@ -254,7 +240,7 @@ for (const folder of ['.slashforge', '.SlashForge']) {
     assert.equal(s.record, 'tracked');
     assert.equal(s.counts.covered, 0);
     assert.equal(s.ignored, true);
-    for (const args of [['take', 'all'], ['done', 'all'], ['reset'], ['findings'], ['accept', 'SEC-001']]) {
+    for (const args of [['take', 'all'], ['done', 'x', 'all'], ['reset'], ['findings'], ['accept', 'SEC-001']]) {
       const r = run(dir, ...args);
       assert.equal(r.code, 3, args[0]);
       assert.match(r.err, /delete \.slashforge\/security/);
@@ -390,10 +376,10 @@ const smalls = (n, folder = '') => Object.fromEntries(Array.from({ length: n }, 
 function scanAsAgent(dir) {
   const tried = new Set();
   for (let takes = 0; takes < 50; takes += 1) {
-    const { files, remaining } = run(dir, 'take', 'all').out;
+    const { files, remaining, batch } = run(dir, 'take', 'all').out;
     if (files.every((f) => tried.has(f.path))) return;
     const read = files.filter((f) => !f.path.endsWith('.big'));
-    if (read.length) run(dir, 'done', ...read.map((f) => String(f.n)));
+    if (read.length) run(dir, 'done', batch, ...read.map((f) => String(f.n)));
     for (const f of files) if (f.path.endsWith('.big')) tried.add(f.path);
     if (!remaining) return;
   }
@@ -498,6 +484,96 @@ test('a changed accepted env file is settled without opening it, and an example 
   finding(dir, 'SEC-001', { Status: 'accepted', Source: 'code', File: '.env', 'Accepted at': 'x' });
   assert.deepEqual(actions(dir), { 'SEC-001': 'env' });
   assert.deepEqual(status(dir).envFiles, ['.env']);
+});
+
+test('a batch replaced by another take marks nothing', (t) => {
+  const dir = project(t, { 'a.js': '1' });
+  const first = run(dir, 'take', 'all').out;
+  const second = run(dir, 'take', 'all').out;
+  const stale = run(dir, 'done', first.batch, 'all');
+  assert.equal(stale.code, 2);
+  assert.match(stale.err, /take again/);
+  assert.equal(status(dir).counts.covered, 0);
+  run(dir, 'done', second.batch, 'all');
+  assert.equal(status(dir).counts.covered, 2);
+});
+
+const listing = (dir) => fs.readdirSync(dir).sort();
+
+test('an audit folder holds the lockfile and a trimmed manifest, and nothing else of the project', (t) => {
+  const manifest = { name: 'a', version: '1.0.0', scripts: { preinstall: 'x' }, pnpm: { auditConfig: { ignoreGhsas: ['G'] } },
+    packageManager: 'pnpm@1', workspaces: ['*'], dependencies: { lodash: '4.17.15' }, devDependencies: { left: '1' } };
+  const dir = project(t, { 'web/package.json': JSON.stringify(manifest), 'web/pnpm-lock.yaml': 'lock', 'web/.npmrc': 'registry=x', 'web/.pnpmfile.cjs': 'x' });
+  const files = status(dir).dependencyFiles;
+  const [got] = run(dir, 'copy', String(files.indexOf('web/pnpm-lock.yaml') + 1)).out;
+  t.after(() => fs.rmSync(got.dir, { recursive: true, force: true }));
+  assert.equal(got.name, 'pnpm-lock.yaml');
+  assert.ok(path.relative(fs.realpathSync.native(dir), fs.realpathSync.native(got.dir)).startsWith('..'));
+  assert.deepEqual(listing(got.dir), ['package.json', 'pnpm-lock.yaml']);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(got.dir, 'package.json'), 'utf8')),
+    { name: 'a', version: '1.0.0', dependencies: { lodash: '4.17.15' }, devDependencies: { left: '1' } });
+  assert.equal(run(dir, 'copy', '99').code, 2);
+});
+
+test('only a fully pinned requirements file is copied, and a source-reading audit is refused', (t) => {
+  const dir = project(t, {
+    'requirements.txt': '# pinned\nflask==3.0.0 \\\n    --hash=sha256:abc\nDjango[argon2]==5.0 ; python_version >= "3.10"  # via x\n',
+    'requirements-a.txt': 'flask>=3\n', 'requirements-b.txt': '-r other.txt\n', 'requirements-c.txt': 'flask==3.*\n',
+    'requirements-d.txt': '-e .\n', 'go.mod': 'module a\n',
+  });
+  const files = status(dir).dependencyFiles;
+  const got = run(dir, 'copy', ...files.map((_, i) => String(i + 1))).out;
+  for (const g of got.filter((x) => x.dir)) t.after(() => fs.rmSync(g.dir, { recursive: true, force: true }));
+  assert.deepEqual(got.filter((x) => x.dir).map((x) => x.file), ['requirements.txt']);
+  assert.match(got.find((x) => x.file === 'go.mod').reason, /OSV-Scanner/);
+  for (const x of got.filter((g) => g.file.startsWith('requirements-'))) assert.match(x.reason, /not fully pinned/, x.file);
+});
+
+test('a manifest that is a link is not copied', (t) => {
+  if (process.platform === 'win32') return t.skip('needs symlinks');
+  const dir = project(t, { 'package-lock.json': '{}' });
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'sf-out-'));
+  t.after(() => fs.rmSync(outside, { recursive: true, force: true }));
+  write(outside, 'secret.json', '{"name":"leak"}');
+  fs.symlinkSync(path.join(outside, 'secret.json'), path.join(dir, 'package.json'));
+  const files = status(dir).dependencyFiles;
+  const [got] = run(dir, 'copy', String(files.indexOf('package-lock.json') + 1)).out;
+  assert.equal(got.dir, undefined);
+  assert.match(got.reason, /not a regular file/);
+});
+
+test('a status or a file written another way still settles its finding', (t) => {
+  const dir = project(t, { 'a.js': '1' });
+  scanAll(dir);
+  finding(dir, 'SEC-001', { Status: 'Open', Source: 'code', File: './a.js:1' });
+  assert.deepEqual(actions(dir), { 'SEC-001': 'recheck' });
+});
+
+test('findings say which are disputed', (t) => {
+  const dir = project(t, { 'a.js': '1' });
+  finding(dir, 'SEC-001', { Status: 'open', Source: 'code', File: 'a.js:1' });
+  finding(dir, 'SEC-002', { Status: 'open', Source: 'code', File: 'a.js:1' });
+  fs.appendFileSync(path.join(dir, '.slashforge/security/findings/SEC-002.md'), '\n## Disputed\n\nSafe.\n');
+  assert.deepEqual(run(dir, 'findings').out.map((f) => f.disputed), [false, true]);
+});
+
+test('source code that reads as binary is named, not only counted', (t) => {
+  const dir = project(t, { 'a.js': 'x // \0', 'logo.png': '\0' });
+  const s = status(dir);
+  assert.deepEqual([s.notScanned.binary, s.notScanned.binaryCode], [2, ['a.js']]);
+});
+
+test('the guides run audits on a copy and settle rules before old findings', () => {
+  const scan = fs.readFileSync(GUIDE, 'utf8');
+  assert.match(scan, /copy <numbers>/);
+  assert.match(scan, /never in the project/i);
+  assert.doesNotMatch(scan, /Run each command in the file's own/);
+  assert.match(scan, /done <batch>/);
+  assert.ok(scan.indexOf('run `rules`') < scan.indexOf('run `findings`'), 'rules first');
+  assert.match(scan, /unchecked/);
+  const tools = fs.readFileSync(path.join(path.dirname(GUIDE), 'slashforge-workflow-scan-tools.md'), 'utf8');
+  assert.match(tools, /disputed: true/);
+  assert.doesNotMatch(scan + tools, /tmp>|`tmp`|gitleaks git/);
 });
 
 test('the guides cover the tools, the labels and the second check', () => {

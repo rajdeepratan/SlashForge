@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 // SlashForge scan record: which files /slashforge-security has reviewed.
-// Usage: node slashforge-scan.cjs <status|take|done|reset|accept|findings|rules|deps|tmp|history> [args]
+// Usage: node slashforge-scan.cjs <status|take|done|reset|accept|findings|rules|copy|deps|history> [args]
 // It stores content hashes, rule fingerprints and paths, never file contents.
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync, spawnSync } = require('node:child_process');
@@ -24,7 +23,9 @@ const MANIFEST = /(^|\/)(package\.json|deno\.jsonc?|requirements[^/]*\.txt|requi
 const ENV_FILE = /(^|\/)(\.env(\.[^/]+)?|[^/]+\.env)$/;
 const ENV_EXAMPLE = /(\.(example|sample|template|dist)|(^|[./])(example|sample|template)\.env)$/;
 // The dependency files OSV-Scanner reads. An unpinned requirements file is left "not scanned".
-const OSV_READS = /(^|\/)(composer\.lock|poetry\.lock|Pipfile\.lock|uv\.lock|pdm\.lock|pylock\.toml|gradle\.lockfile|pom\.xml|mix\.lock|pubspec\.lock|packages\.lock\.json|conan\.lock|renv\.lock|bun\.lock)$/;
+const OSV_READS = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|Cargo\.lock|Gemfile\.lock|go\.mod|requirements[^/]*\.txt|requirements\/[^/]+\.txt|composer\.lock|poetry\.lock|Pipfile\.lock|uv\.lock|pdm\.lock|pylock\.toml|gradle\.lockfile|pom\.xml|mix\.lock|pubspec\.lock|packages\.lock\.json|conan\.lock|renv\.lock|bun\.lock)$/;
+// A file with one of these ends that reads as binary is named: it may still be run.
+const SOURCE = /\.(c|cc|cjs|cpp|cs|go|h|html|java|js|json|jsx|kt|mjs|php|ps1|py|rb|rs|sh|sql|svelte|swift|tf|ts|tsx|vue|xml|ya?ml)$/i;
 const isEnv = (file) => ENV_FILE.test(file) && !ENV_EXAMPLE.test(file);
 
 const die = (code, message) => { console.error(`slashforge-scan: ${message}`); process.exit(code); };
@@ -43,10 +44,12 @@ function find(name, allowed = () => true) {
   return null;
 }
 
-const GIT = find('git');
+let GIT;
 // The real, native form: on Windows git prints forward slashes and a shell can give short names.
 const real = (p) => { try { return fs.realpathSync.native(p); } catch { return p; } };
-const git = (cwd, args) => execFileSync(GIT, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
+// A project's git settings can name a program for git to run while listing files.
+const SAFE_GIT = ['-c', 'core.fsmonitor=false'];
+const git = (cwd, args) => execFileSync(GIT, [...SAFE_GIT, ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
 
 // "No git" means no .git at or above the folder. A repository git cannot read is an error,
 // or the record would be written where nothing ignores it.
@@ -56,6 +59,7 @@ function context() {
     if (path.dirname(dir) === dir) return { git: false, root: real(process.cwd()) };
     dir = path.dirname(dir);
   }
+  GIT = find('git', outside(dir));
   if (!GIT) die(2, 'this is a git repository, but git was not found on PATH');
   try {
     return { git: true, root: real(git(process.cwd(), ['rev-parse', '--show-toplevel']).trim()) };
@@ -78,11 +82,12 @@ function locate() {
   FINDINGS = path.join(STATE, 'findings');
 }
 
-// A scanner that sits inside the project came with it, so it is not run.
-function tool(name) {
-  const roots = [ctx.root, real(ctx.root)].map((root) => `${root}${path.sep}`);
-  return find(name, (file) => [file, real(file)].every((p) => !roots.some((root) => p.startsWith(root))));
+// A program that sits inside the project came with it, so it is not run.
+function outside(dir) {
+  const roots = [dir, real(dir)].map((root) => `${root}${path.sep}`);
+  return (file) => [file, real(file)].every((p) => !roots.some((root) => p.startsWith(root)));
 }
+const tool = (name) => find(name, outside(ctx.root));
 
 // A link in the state folder would let a repository write anywhere on the machine.
 function refuseLinks() {
@@ -159,7 +164,7 @@ function walk(dir, skip, skipped, unreadable, out) {
 }
 
 function gitFiles(unreadable) {
-  const run = spawnSync(GIT, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+  const run = spawnSync(GIT, [...SAFE_GIT, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
     { cwd: ctx.root, encoding: 'utf8', maxBuffer: 1 << 28, env: { ...process.env, LC_ALL: 'C' } });
   if (run.status !== 0) die(2, `git failed: ${String(run.stderr || run.error).trim()}`);
   for (const [, dir] of run.stderr.matchAll(/could not open directory '(.+?)'/g)) unreadable.push(dir);
@@ -169,7 +174,7 @@ function gitFiles(unreadable) {
 function inventory() {
   const skip = new Set(ctx.git ? SKIP : [...SKIP, ...SKIP_WITHOUT_GIT]);
   const skipped = new Set();
-  const notScanned = { generated: 0, binary: 0, large: [], unreadable: [] };
+  const notScanned = { generated: 0, binary: 0, large: [], unreadable: [], binaryCode: [] };
   const listed = ctx.git ? gitFiles(notScanned.unreadable) : walk('', skip, skipped, notScanned.unreadable, []);
   const files = [];
   const envFiles = [];
@@ -195,8 +200,11 @@ function inventory() {
     else if (stat.size > MAX_BYTES) notScanned.large.push(file);
     else {
       try {
-        if (isBinary(file)) notScanned.binary += 1;
-        else files.push(file);
+        if (!isBinary(file)) files.push(file);
+        else {
+          notScanned.binary += 1;
+          if (SOURCE.test(file)) notScanned.binaryCode.push(file);
+        }
       } catch {
         notScanned.unreadable.push(file);
       }
@@ -226,13 +234,15 @@ function writeState(file, value) {
 }
 const save = (record) => writeState(RECORD, record);
 
-// What the latest rule scan found, per file it checked without error. A file not listed was not checked.
+// What the latest rule scan found. `checked`: files it read without error. `partial`: files with hits
+// that it did not read whole, where a missing match says nothing.
 function readRules() {
+  const lists = (value) => Object.fromEntries(Object.entries(value || {}).filter(([, prints]) => Array.isArray(prints)));
   try {
     const value = JSON.parse(fs.readFileSync(RULES, 'utf8'));
-    return Object.fromEntries(Object.entries(value).filter(([, prints]) => Array.isArray(prints)));
+    return { checked: lists(value.checked), partial: lists(value.partial) };
   } catch {
-    return {};
+    return { checked: {}, partial: {} };
   }
 }
 function saveRules(matched) {
@@ -293,7 +303,7 @@ function status(args) {
     checks: state === 'ok' && record.checks !== CHECKS_VERSION ? 'changed' : 'current',
     git: ctx.git,
     ignored: isIgnored(),
-    gitleaks: Boolean(find('gitleaks')),
+    gitleaks: Boolean(tool('gitleaks')),
     semgrep: Boolean(tool('semgrep')),
     osvScanner: Boolean(tool('osv-scanner')),
     platform: process.platform,
@@ -330,19 +340,21 @@ function take(args) {
     batch.push(file);
     bytes += size;
   }
-  // Each take replaces the list, so a number always means a file of the latest batch.
+  // Each take replaces the list, so done must name the batch it read.
+  record.batch = crypto.randomBytes(4).toString('hex');
   record.handed = batch.map((file) => ({ path: file, hash: hash(file) }));
   record.unfinished = record.unfinished.filter((file) => !batch.includes(file));
   save(record);
-  print({ files: batch.map((file, i) => ({ n: i + 1, path: file })), remaining: pool.length - batch.length });
+  print({ batch: record.batch, files: batch.map((file, i) => ({ n: i + 1, path: file })), remaining: pool.length - batch.length });
 }
 
 // Numbers, not names: a file name from the project never reaches a shell.
-function done(args) {
-  if (!args.length) die(2, 'done needs numbers from the last take, or all');
+function done([batch, ...which]) {
+  if (!which.length) die(2, 'done needs the batch from the last take, then numbers from it, or all');
   requireIgnored();
   const { record } = load();
-  const numbers = args[0] === 'all' ? record.handed.flatMap((h, i) => (h ? [i + 1] : [])) : args.map(Number);
+  if (batch !== record.batch) die(2, 'that batch was replaced by another take: take again');
+  const numbers = which[0] === 'all' ? record.handed.flatMap((h, i) => (h ? [i + 1] : [])) : which.map(Number);
   for (const n of numbers) {
     const item = record.handed[n - 1];
     if (!item) die(2, `${n} was not handed out`);
@@ -367,13 +379,15 @@ function reset(args) {
 }
 
 const field = (text, name) => (text.match(new RegExp(`^- ${name}: (.*)$`, 'm')) || [])[1]?.trim() || '';
+const statusOf = (text) => field(text, 'Status').toLowerCase();
+const isLive = (status) => status === 'open' || status === 'accepted';
 
 // The path in a "File:" line written as path, path:line or path:from-to, or null when it
 // is not a path inside the project.
 function findingFile(text) {
   const [, file = ''] = field(text, 'File').match(/^(.+?)(?::\d+(?:-\d+)?)?$/) || [];
   // On Windows a backslash separates folders too, so it must not hide a '..'.
-  const clean = process.platform === 'win32' ? file.split('\\').join('/') : file;
+  const clean = (process.platform === 'win32' ? file.split('\\').join('/') : file).replace(/^(\.\/)+/, '');
   return clean && !path.isAbsolute(clean) && !clean.split('/').includes('..') ? clean : null;
 }
 
@@ -387,14 +401,25 @@ function readFindings() {
     .map((name) => ({ id: name.slice(0, -3), text: fs.readFileSync(path.join(FINDINGS, name), 'utf8') }));
 }
 
-// Which finding lists each rule fingerprint.
-const savedPrints = () => new Map(readFindings().flatMap((f) => listed(f.text, 'Fingerprint').map((p) => [p, f.id])));
+// Which finding lists each rule fingerprint, an open or accepted one before a settled one.
+function savedPrints() {
+  const saved = new Map();
+  for (const { id, text } of readFindings()) {
+    const status = statusOf(text);
+    for (const print of listed(text, 'Fingerprint')) {
+      if (!saved.has(print) || isLive(status)) saved.set(print, { id, status });
+    }
+  }
+  return saved;
+}
 
 // true: a rule still matches. false: the file was checked and it does not. null: not known.
-function stillMatches(text, matched) {
+function stillMatches(text, { checked, partial }) {
   const file = findingFile(text);
-  if (!listed(text, 'Rule').length || !file || !Object.hasOwn(matched, file)) return null;
-  return listed(text, 'Fingerprint').some((p) => matched[file].includes(p));
+  if (!listed(text, 'Rule').length || !file) return null;
+  const prints = [checked, partial].flatMap((list) => (Object.hasOwn(list, file) ? list[file] : []));
+  if (listed(text, 'Fingerprint').some((p) => prints.includes(p))) return true;
+  return Object.hasOwn(checked, file) ? false : null;
 }
 
 // A file the scan has seen. A File line naming none of these is mistyped, not deleted.
@@ -424,12 +449,13 @@ function accept(args) {
 }
 
 // What settles a finding: reading the code, an audit, the env file list or the user.
-function action(text, record, matched) {
-  const [status, source] = [field(text, 'Status'), field(text, 'Source')];
+function action(text, record, rules) {
+  const [status, source] = [statusOf(text), field(text, 'Source')];
+  const matched = stillMatches(text, rules);
   const file = findingFile(text);
   const exists = Boolean(file) && isFile(file);
   // While a rule matches, its finding cannot be called fixed; only the user's accept quiets it.
-  if (status !== 'accepted' && exists && stillMatches(text, matched) === true) return 'matched';
+  if (status !== 'accepted' && exists && matched === true) return 'matched';
   if (status.startsWith('closed')) {
     if (!exists) return 'none';
   } else if (status === 'accepted') {
@@ -441,7 +467,9 @@ function action(text, record, matched) {
   if (!file) return 'badfile';
   if (unreachable(file)) return 'none';
   if (source === 'code' && isEnv(file)) return 'env';
-  if (exists) return source === 'dependency' ? 'audit' : 'recheck';
+  if (exists && source === 'dependency') return 'audit';
+  // A rule finding is not settled by a scan that did not check its file.
+  if (exists) return listed(text, 'Rule').length && matched === null ? 'unchecked' : 'recheck';
   return known(record, file, source) ? 'close' : 'badfile';
 }
 
@@ -451,9 +479,9 @@ function findings() {
   const { record } = load();
   const matched = readRules();
   print(readFindings().map(({ id, text }) => ({
-    id, severity: field(text, 'Severity'), status: field(text, 'Status'), source: field(text, 'Source'), file: findingFile(text) || field(text, 'File'),
+    id, severity: field(text, 'Severity'), status: statusOf(text), source: field(text, 'Source'), file: findingFile(text) || field(text, 'File'),
     foundBy: field(text, 'Found by'), rules: listed(text, 'Rule'), matched: stillMatches(text, matched),
-    advisory: field(text, 'Advisory'), fingerprint: field(text, 'Fingerprint'), action: action(text, record, matched),
+    advisory: field(text, 'Advisory'), fingerprint: field(text, 'Fingerprint'), disputed: /^## Disputed/m.test(text), action: action(text, record, matched),
   })));
 }
 
@@ -476,69 +504,77 @@ function rules(args) {
   };
   const hits = scanner.readSemgrep({ results }, linesOf);
   const checked = new Set([...names].filter(([at]) => run.scanned.has(at) && !run.failed.has(at)).map(([, file]) => file));
-  const matched = Object.fromEntries([...checked].map((file) => [file, []]));
-  for (const hit of hits) if (checked.has(hit.file)) matched[hit.file].push(...hit.fingerprints);
+  const matched = { checked: Object.fromEntries([...checked].map((file) => [file, []])), partial: {} };
+  for (const hit of hits) {
+    const list = checked.has(hit.file) ? matched.checked : matched.partial;
+    (list[hit.file] ||= []).push(...hit.fingerprints);
+  }
   saveRules(matched);
-  const saved = savedPrints();
+  // Findings that came with the repository are not the user's, so no hit is matched to them.
+  const saved = isTracked() || !isIgnored() ? new Map() : savedPrints();
+  const findingOf = (hit) => {
+    const all = hit.fingerprints.map((p) => saved.get(p)).filter(Boolean);
+    const found = all.find((f) => isLive(f.status)) || all[0];
+    return { finding: found?.id || null, status: found?.status || null };
+  };
   print({
     ran: true, version: run.version, scanned: checked.size, notChecked: files.filter((f) => !checked.has(f)), errors: run.failed.size,
-    hits: hits.map((hit) => ({ ...hit, finding: hit.fingerprints.map((p) => saved.get(p)).find(Boolean) || null })),
+    hits: hits.map((hit) => ({ ...hit, ...findingOf(hit) })),
   });
 }
 
 // Numbers into status's dependencyFiles, so a file name never reaches a shell.
-function deps(args) {
-  if (!args.length) die(2, 'deps needs numbers counted from 1 in status dependencyFiles');
+function dependencyFiles(command, args) {
+  if (!args.length) die(2, `${command} needs numbers counted from 1 in status dependencyFiles`);
   const files = inventory().dependencyFiles;
-  const picked = args.map((n) => files[Number(n) - 1] ?? die(2, `${n} is not in dependencyFiles`));
+  return args.map((n) => files[Number(n) - 1] ?? die(2, `${n} is not in dependencyFiles`));
+}
+
+// A folder per file for its ecosystem's audit tool to run in, so none runs in the project.
+function copy(args) {
+  print(dependencyFiles('copy', args).map((file) => ({ file, ...scanner.auditFolder(ctx.root, file) })));
+}
+
+function deps(args) {
+  const picked = dependencyFiles('deps', args);
   const bin = tool('osv-scanner');
   print(picked.map((file) => {
     const not = (reason) => ({ file, ran: false, reason, vulns: [] });
     if (!OSV_READS.test(file)) return not('OSV-Scanner does not read this file');
     if (!bin) return not('OSV-Scanner is not installed');
-    return { file, ...scanner.osv(bin, path.join(ctx.root, file)) };
+    const made = scanner.copy(ctx.root, file);
+    if (!made.dir) return not(made.reason);
+    try {
+      return { file, ...scanner.osv(bin, path.join(made.dir, made.name)) };
+    } finally {
+      fs.rmSync(made.dir, { recursive: true, force: true });
+    }
   }));
 }
 
-// A hit no finding lists. The report waits until there are none.
+// A hit no open or accepted finding lists. The report waits until there are none.
 function unsavedHits() {
   const saved = savedPrints();
-  return Object.entries(readRules()).flatMap(([file, prints]) => prints.filter((p) => !saved.has(p)).map((fingerprint) => ({ file, fingerprint })));
+  const { checked, partial } = readRules();
+  return [...Object.entries(checked), ...Object.entries(partial)].flatMap(([file, prints]) => prints
+    .filter((p) => !isLive(saved.get(p)?.status))
+    .map((fingerprint) => ({ file, fingerprint, finding: saved.get(fingerprint)?.id || null })));
 }
 
-const TMP_PREFIX = 'slashforge-scan-';
-
-function tmp() {
-  print({ dir: fs.mkdtempSync(path.join(os.tmpdir(), TMP_PREFIX)) });
-}
-
-// A gitleaks report can hold the secret itself, so the model reads only this output.
-function history(args) {
-  const report = args[0] ? path.resolve(args[0]) : '';
-  // It deletes what it reads, so it reads only from a folder tmp made.
-  if (!path.basename(path.dirname(report)).startsWith(TMP_PREFIX)) die(2, 'history reads a report from the folder tmp printed');
-  let rows;
-  try {
-    rows = JSON.parse(fs.readFileSync(report, 'utf8')).map((r) => ({
-      rule: r.RuleID, file: r.File, line: r.StartLine, commit: r.Commit,
-      fingerprint: r.Fingerprint || `${r.Commit}:${r.File}:${r.RuleID}:${r.StartLine}`,
-    }));
-  } catch {
-    rows = null;
-  }
-  fs.rmSync(report, { force: true });
-  if (!rows) die(2, 'no readable gitleaks report: history not scanned');
-  print(rows);
+// Runs gitleaks itself: its report can hold the secret, so the model sees only where each leak is.
+function history() {
+  const not = (reason) => print({ ran: false, reason, leaks: [] });
+  if (!ctx.git) return not('not a git repository');
+  const bin = tool('gitleaks');
+  if (!bin) return not('gitleaks is not installed');
+  print(scanner.gitleaks(bin, path.resolve(ctx.root, git(ctx.root, ['rev-parse', '--git-common-dir']).trim())));
 }
 
 function main([command, ...args]) {
-  const commands = { status, take, done, reset, accept, findings, rules, deps, tmp, history };
-  if (!Object.hasOwn(commands, command)) die(2, 'usage: slashforge-scan.cjs <status|take|done|reset|accept|findings|rules|deps|tmp|history>');
-  // tmp and history work outside the project, and must work when its state is refused.
-  if (command !== 'tmp' && command !== 'history') {
-    locate();
-    refuseLinks();
-  }
+  const commands = { status, take, done, reset, accept, findings, rules, copy, deps, history };
+  if (!Object.hasOwn(commands, command)) die(2, 'usage: slashforge-scan.cjs <status|take|done|reset|accept|findings|rules|copy|deps|history>');
+  locate();
+  refuseLinks();
   commands[command](args);
 }
 

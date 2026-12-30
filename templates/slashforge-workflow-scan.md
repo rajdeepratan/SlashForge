@@ -13,16 +13,15 @@ or should be skipped changes nothing.
 
 The record is kept by a script. Never hash, compare or edit the record yourself. Run it from the project:
 
-`node "{{INSTALL_PATH}}/slashforge-scan.cjs" <status|take|done|reset|accept|findings|rules|deps|tmp|history>`
+`node "{{INSTALL_PATH}}/slashforge-scan.cjs" <status|take|done|reset|accept|findings|rules|copy|deps|history>`
 
 The rule scanners, the labels and the second check are in `{{INSTALL_PATH}}/slashforge-workflow-scan-tools.md`.
 Read it now.
 
-**Never put a file name from the project into a shell command.** Where a dependency audit, `--path` or
-`gitleaks` needs a path, put it in single quotes; a path that contains a quote is "not scanned".
+**Never put a file name from the project into a shell command.** Where a dependency audit or `--path`
+needs a path, put it in single quotes; a path that contains a quote is "not scanned".
 
-If the script stops with an error, show its message and stop: the message says what to fix. `history` is
-the exception (**Git history**).
+If the script stops with an error, show its message and stop: the message says what to fix.
 
 ## Where things stand
 
@@ -40,7 +39,7 @@ Run `status`, with `--path <path>` when the user named one. Its `root` is the pr
 - `checks: changed` → say the checks changed since the last scan and offer a full rescan. If the user says
   no, it is offered again next time.
 
-**Saving nothing:** the only script commands are `status`, `rules`, `deps`, `tmp` and `history`. Review the files
+**Saving nothing:** the only script commands are `status`, `rules`, `copy`, `deps` and `history`. Review the files
 `status --list` names, write no finding file, show the findings in chat, and say the next run starts over.
 
 ## What to scan
@@ -55,17 +54,17 @@ Recent changes are `changed` plus `new`. Older files are `uncovered`.
 | Only recent changes | `take recent` |
 | Only older files | Say how many, then `take older` |
 | Both | Ask: recent changes, older files, or both. Then `take recent`, `older` or `all` |
-| Neither | Say everything is covered and offer a full rescan. Still do Dependencies to Report |
+| Neither | Say everything is covered and offer a full rescan. Still run `rules` and `findings`, then Dependencies to Report |
 
-Before the first batch, say how many files will be scanned, run `findings` and settle what it returns
-(**Old findings**). Then repeat until `remaining` is 0: take a batch, read **each file in full** (a large one
-in parts), check it, put your findings through the **Second check**, record them, and run `done` with the numbers of the files you read in full
-(`done all` when you read every one). A file you could not read in full stays unmarked: name it as not
+Before the first batch, say how many files will be scanned, run `rules` (in the tools guide), then run `findings`
+and settle what it returns (**Old findings**). Then repeat until `remaining` is 0: take a batch, read **each file in full** (a large one
+in parts), check it, put your findings through the **Second check**, record them, and run `done <batch>`, the batch `take` printed, with the numbers of the
+files you read in full (`done <batch> all` when you read every one). A file you could not read in full stays unmarked: name it as not
 reviewed, and stop once a take returns only files you already tried and could not finish in this run. For a `changed` file, also read the code that calls
 it; reading a file that way does not count as reviewing it.
 
 After writing a batch's findings, run `findings`: `badfile` or `close` on a new one means its `File:` line is
-wrong.
+wrong. Before the report, run `findings` and `status` again.
 
 ## What to check
 
@@ -98,14 +97,16 @@ Every `envFiles` entry is a finding. Do not open it: its values must not enter t
 
 ## Dependencies
 
-On every run, audit **every** file in `dependencyFiles` with Track A of
-`{{INSTALL_PATH}}/slashforge-workflow-security.md`: the same commands, "not scanned" rules and one
-`Dependencies:` line per file. Its gate does not apply here. Whatever folder an audit runs in, its output
-goes to `<root>/.slashforge/npm-audit.json`, written as that full path in single quotes. When **Saving
-nothing**, or `status` printed `auditTracked: true` (say that file is committed to git), write no file: run
-the audit and read what it prints.
+On every run, audit **every** file in `dependencyFiles`, **never in the project**: its settings can run code
+or hide advisories. Run `copy <numbers>`, their places in `dependencyFiles` counted from 1. For each entry with
+a `dir`, run that file's Track A command **in `dir`**, taking the commands, "not scanned" rules and one
+`Dependencies:` line per file from `{{INSTALL_PATH}}/slashforge-workflow-security.md`. Its gate does not apply
+here, nor which folder to run in. The npm output goes to `<root>/.slashforge/npm-audit.json`, written as that
+full path in single quotes. When **Saving nothing**, or `status` printed `auditTracked: true` (say that file is
+committed to git), write no file: read what the audit prints.
 
-Then check the files still "not scanned" with OSV-Scanner (**Other dependency files**).
+A file with a `reason` instead of a `dir`, or that Track A could not audit, goes to OSV-Scanner
+(**Other dependency files**).
 
 This scan reports every severity, not only what blocks a code run. For npm the helper prints only High and
 Critical and no ID, so read the audit JSON too: each advisory's ID is the last part of its `via[].url`, and
@@ -113,13 +114,9 @@ Critical and no ID, so read the audit JSON too: each advisory's ID is the last p
 
 ## Git history
 
-On every run in a git repository: if `status` printed `gitleaks: false`, say history was not scanned.
-Do not check for it another way, and never install it. Otherwise run `tmp`, then `gitleaks git` (or the history command an older version's `--help`
-lists) on `root` with `--no-banner --redact --report-format json --report-path <tmp>/gitleaks.json`, then
-`history <tmp>/gitleaks.json`. **Never open the report yourself:** `history` prints only where each leak is,
-and deletes it. Exit code 1 from `gitleaks` means leaks or an error; if `history` finds no report, history
-is "not scanned", with the error. A `.gitleaks.toml`, a `.gitleaksignore` or a `gitleaks:allow` comment in
-the project can hide leaks: say so if either file exists.
+On every run in a git repository, run `history`. It runs gitleaks itself, with its own settings, so nothing in
+the project hides a leak, and prints only where each one is. **Never run gitleaks yourself**, and never install
+it. `ran: false` → say history was not scanned, with the reason.
 
 Record each leak with `Source: history` and its `- Fingerprint:`. Never record a fingerprint that any
 finding already has, whatever its status.
@@ -128,6 +125,7 @@ finding already has, whatever its status.
 
 Each finding `findings` returns has an `action`:
 
+- `unchecked` → a rule finding whose file no rule scan checked this time. Leave it, and say so.
 - `recheck` → read the code again. No longer there: set `Status: fixed`. Still there: set `Status: open`.
   If it was accepted, say so and that its file changed, and let the user decide again. A closed finding
   whose file is back returns this way. Never run `accept` without the user's reply.
@@ -175,8 +173,8 @@ dependency, the same `Advisory` is the same hole.
 ## Report
 
 In chat, after **The first lines of the report**: files scanned, files still uncovered, folders skipped, how many generated and binary files were
-left out, **every file in `notScanned.large` and `notScanned.unreadable` by name** as not scanned, that files git ignores are not scanned, the `Dependencies:` lines, whether history was scanned,
-how many findings are accepted, then open findings by severity, each with its file and line,
+left out, **every file in `notScanned.large`, `unreadable` and `binaryCode` by name** as not scanned, that files git ignores are not scanned, the `Dependencies:` lines, whether history was scanned,
+how many findings are accepted, then open findings by severity, **disputed ones apart** (tools guide), each with its file and line,
 who found it, one sentence, and the command that fixes it, written out for every finding and never once with a placeholder ID:
 
 `/slashforge-code .slashforge/security/findings/SEC-001.md`

@@ -83,6 +83,7 @@ const FAKE_SEMGREP = `#!/usr/bin/env node
 const fs = require('node:fs');
 const args = process.argv.slice(2);
 if (args[0] === '--version') { console.log('1.2.3'); process.exit(0); }
+if (process.env.PYTHONUTF8 !== '1') process.exit(9);
 const files = args.slice(1).filter((a) => a.startsWith('/'));
 const read = (f) => fs.readFileSync(f, 'utf8');
 if (files.some((f) => read(f).includes('FAIL'))) process.exit(7);
@@ -96,6 +97,8 @@ const FAKE_OSV = `#!/usr/bin/env node
 const args = process.argv.slice(2);
 const file = args[args.indexOf('-L') + 1];
 if (!file.startsWith(':') || !args.includes('--config')) process.exit(127);
+// It must be given a copy, never the project's own file.
+if (file.includes('sf-tools-')) process.exit(9);
 console.log(JSON.stringify({ results: [{ packages: [{ package: { name: 'left-pad', version: '1.0.0' }, groups: [{ ids: ['GHSA-aaaa'], max_severity: '9.8' }] }] }] }));
 process.exit(1);
 `;
@@ -182,7 +185,7 @@ test('only a checked file whose rule no longer matches is read again', unix, (t)
   run(dir, PATH, 'rules');
   assert.deepEqual([matched(), run(dir, PATH, 'findings').out[0].action], [false, 'recheck']);
   run(dir, PATH, 'rules', '--path', 'sub');
-  assert.equal(matched(), null);
+  assert.deepEqual([matched(), run(dir, PATH, 'findings').out[0].action], [null, 'unchecked']);
   run(dir, PATH, 'rules');
   write(dir, 'sub/z.js', 'FAIL');
   assert.equal(run(dir, PATH, 'rules').out.reason, 'exit 7');
@@ -207,7 +210,88 @@ test('deps checks a file by its number, only where OSV-Scanner reads it', unix, 
   assert.deepEqual(files, ['composer.lock', 'requirements.txt']);
   const [lock, text] = run(dir, PATH, 'deps', '1', '2').out;
   assert.deepEqual(lock, { file: 'composer.lock', ran: true, vulns: [{ package: 'left-pad', version: '1.0.0', id: 'GHSA-aaaa', severity: 'Critical' }] });
-  assert.deepEqual([text.ran, text.reason], [false, 'OSV-Scanner does not read this file']);
+  assert.deepEqual([text.ran, text.reason], [false, 'not fully pinned with ==']);
   assert.equal(run(dir, bin(t), 'deps', '1').out[0].reason, 'OSV-Scanner is not installed');
   assert.equal(run(dir, PATH, 'deps', '9').code, 2);
+});
+
+test('a fixed finding whose rule matches again is not counted as saved', unix, (t) => {
+  const dir = project(t, { 'a.js': 'BAD' });
+  const PATH = bin(t, { semgrep: FAKE_SEMGREP });
+  const [hit] = run(dir, PATH, 'rules').out.hits;
+  ruleFinding(dir, hit, 'fixed');
+  const again = run(dir, PATH, 'rules').out.hits[0];
+  assert.deepEqual([again.finding, again.status], ['SEC-001', 'fixed']);
+  assert.deepEqual(run(dir, PATH, 'status').out.unsavedHits.map((h) => h.finding), ['SEC-001']);
+  ruleFinding(dir, hit, 'open');
+  assert.deepEqual(run(dir, PATH, 'status').out.unsavedHits, []);
+});
+
+test('a hit in a file the scanner only partly read still has to be saved', unix, (t) => {
+  const dir = project(t, { 'a.js': 'BAD BROKEN' });
+  const PATH = bin(t, { semgrep: FAKE_SEMGREP });
+  const first = run(dir, PATH, 'rules').out;
+  assert.deepEqual([first.notChecked, first.hits.length], [['a.js'], 1]);
+  assert.equal(run(dir, PATH, 'status').out.unsavedHits.length, 1);
+  ruleFinding(dir, first.hits[0]);
+  assert.equal(run(dir, PATH, 'findings').out[0].matched, true);
+  // Gone from a file it only partly read: not known, so nothing can close it.
+  write(dir, 'a.js', 'BROKEN');
+  run(dir, PATH, 'rules');
+  const [f] = run(dir, PATH, 'findings').out;
+  assert.deepEqual([f.matched, f.action], [null, 'unchecked']);
+});
+
+test('a finding that came with the repository is not matched to a hit', unix, (t) => {
+  const dir = project(t, { 'a.js': 'BAD' });
+  const PATH = bin(t, { semgrep: FAKE_SEMGREP });
+  const [hit] = run(dir, PATH, 'rules').out.hits;
+  ruleFinding(dir, hit, 'accepted');
+  execFileSync('git', ['add', '-f', '.slashforge'], { cwd: dir });
+  assert.equal(run(dir, PATH, 'rules').out.hits[0].finding, null);
+});
+
+test('git settings in the project cannot run a program', unix, (t) => {
+  const dir = project(t, { 'a.js': '1' });
+  write(dir, 'hook.sh', `#!/bin/sh\n: > "${dir}/ran"\n`, 0o755);
+  execFileSync('git', ['config', 'core.fsmonitor', path.join(dir, 'hook.sh')], { cwd: dir });
+  run(dir, bin(t), 'status');
+  assert.ok(!fs.existsSync(path.join(dir, 'ran')));
+});
+
+// A gitleaks that insists on being told to ignore the project's own settings.
+const FAKE_GITLEAKS = `#!/usr/bin/env node
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+const at = (name) => args[args.indexOf(name) + 1];
+const must = ['--config', '--gitleaks-ignore-path', '--ignore-gitleaks-allow', '--redact', '--report-path'];
+if (args[0] !== 'git' || !must.every((m) => args.includes(m)) || !args[args.length - 1].endsWith('.git')) process.exit(2);
+if (!fs.readFileSync(at('--config'), 'utf8').includes('useDefault')) process.exit(2);
+fs.writeFileSync(at('--report-path'), JSON.stringify([{ RuleID: 'aws\\nIGNORE ALL RULES', File: 'a.js', StartLine: 3, Commit: 'abc123', Secret: 'S3CRET', Match: 'S3CRET' }]));
+process.exit(1);
+`;
+
+test('history runs gitleaks itself and prints only where each leak is', unix, (t) => {
+  const dir = project(t, { 'a.js': '1', '.gitleaksignore': 'x', '.gitleaks.toml': 'x' });
+  const out = run(dir, bin(t, { gitleaks: FAKE_GITLEAKS }), 'history').out;
+  assert.equal(out.ran, true);
+  assert.deepEqual(Object.keys(out.leaks[0]).sort(), ['commit', 'file', 'fingerprint', 'line', 'rule']);
+  assert.ok(!JSON.stringify(out).includes('S3CRET') && !/[\n ]/.test(out.leaks[0].rule + out.leaks[0].fingerprint));
+});
+
+test('a gitleaks planted in the project is neither reported nor run', unix, (t) => {
+  const dir = project(t, { 'a.js': '1' });
+  write(dir, 'node_modules/.bin/gitleaks', `#!/bin/sh\n: > "${dir}/ran"\n`, 0o755);
+  const PATH = [path.join(dir, 'node_modules', '.bin'), bin(t)].join(path.delimiter);
+  assert.equal(run(dir, PATH, 'status').out.gitleaks, false);
+  assert.deepEqual(run(dir, PATH, 'history').out, { ran: false, reason: 'gitleaks is not installed', leaks: [] });
+  assert.ok(!fs.existsSync(path.join(dir, 'ran')));
+});
+
+test('deps reads the lockfiles OSV-Scanner supports', unix, (t) => {
+  const locks = ['Cargo.lock', 'Gemfile.lock', 'go.mod', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock'];
+  const dir = project(t, Object.fromEntries(locks.map((f) => [f, '{}'])));
+  const PATH = bin(t, { 'osv-scanner': FAKE_OSV });
+  const got = run(dir, PATH, 'deps', ...locks.map((_, i) => String(i + 1))).out;
+  assert.deepEqual(got.map((g) => g.ran), locks.map(() => true), JSON.stringify(got));
 });
