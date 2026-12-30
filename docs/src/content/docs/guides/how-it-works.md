@@ -10,7 +10,7 @@ process: the commands are Markdown files, and your agent does the work.
 
 <ol class="flow">
 <li><strong>Install, once per machine</strong><span><code>npx slashforge</code> copies the commands, skills and guides into your home folder.</span></li>
-<li><strong>Set up, once per repo</strong><span><code><span data-cmd="setup">/slashforge-setup</span></code> reads your code, asks questions and writes your agent's configuration and the spec home.</span></li>
+<li><strong>Set up, once per repo</strong><span><code><span data-cmd="setup">/slashforge-setup</span></code> reads your code, asks questions and writes your agent's configuration and the spec home. It ends with a security scan you can skip.</span></li>
 <li><strong>Work, every change</strong><span>A command reads its guides, then your repo's configuration and specs, and follows them.</span></li>
 <li><strong>Keep the record</strong><span>Plans, tasks and reports stay in <code>docs/slashforge/</code>, where you review them like code.</span></li>
 </ol>
@@ -60,3 +60,4 @@ This is what `/slashforge-code` does. At the four steps marked **You decide** it
 | Add tests to existing code | [`/slashforge-test`](/slashforge/commands/slashforge-test) |
 | Restructure code without changing behaviour | [`/slashforge-refactor`](/slashforge/commands/slashforge-refactor) |
 | Create a version and tag | [`/slashforge-release`](/slashforge/commands/slashforge-release) |
+| Check the codebase for security holes | [`/slashforge-security`](/slashforge/commands/slashforge-security) |

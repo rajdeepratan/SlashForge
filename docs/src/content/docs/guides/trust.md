@@ -14,8 +14,8 @@ yours in the header:
 :::agent[claude]
 | Path | When |
 | --- | --- |
-| `~/.claude/setup/slashforge/` | On install — the guide files that carry the workflow, plus `slashforge-review-payload.js` and `slashforge-audit.js` (the GitHub review payload and the dependency-audit parse; files rather than inline scripts, so a permission rule can allow each by its path) |
-| `~/.claude/commands/` | On install — the nine commands, plus SlashForge's nine discipline skills, each named `slashforge-<name>` (`brainstorm`, `plan`, `worktree`, `debug`, `parallel`, `tdd`, `verify`, `request-review`, `review-feedback`) |
+| `~/.claude/setup/slashforge/` | On install — the guide files that carry the workflow, plus `slashforge-review-payload.js`, `slashforge-audit.js`, `slashforge-scan.cjs` and `slashforge-scan-tools.cjs` (the GitHub review payload, the dependency-audit parse, the security-scan record and its scanners; files rather than inline scripts, so a permission rule can allow each by its path) |
+| `~/.claude/commands/` | On install — the ten commands, plus SlashForge's nine discipline skills, each named `slashforge-<name>` (`brainstorm`, `plan`, `worktree`, `debug`, `parallel`, `tdd`, `verify`, `request-review`, `review-feedback`) |
 | `<repo>/CLAUDE.md` | On `/slashforge-setup`, after you answer its questions |
 | `<repo>/.claude/` | On `/slashforge-setup` — rules, skills, agents, commands, hooks |
 :::
@@ -23,8 +23,8 @@ yours in the header:
 :::agent[cursor]
 | Path | When |
 | --- | --- |
-| `~/.agents/setup/slashforge/cursor/` | On install — the guide files that carry the workflow, plus the shipped helper scripts (`slashforge-review-payload.js`, `slashforge-audit.js`; files rather than inline scripts, so a permission rule can allow each by its path) |
-| `~/.agents/skills/` | On install — the nine commands, plus SlashForge's nine discipline skills, each named `slashforge-<name>` (`brainstorm`, `plan`, `worktree`, `debug`, `parallel`, `tdd`, `verify`, `request-review`, `review-feedback`). Shared with Codex |
+| `~/.agents/setup/slashforge/cursor/` | On install — the guide files that carry the workflow, plus the shipped helper scripts (`slashforge-review-payload.js`, `slashforge-audit.js`, `slashforge-scan.cjs`, `slashforge-scan-tools.cjs`; files rather than inline scripts, so a permission rule can allow each by its path) |
+| `~/.agents/skills/` | On install — the ten commands, plus SlashForge's nine discipline skills, each named `slashforge-<name>` (`brainstorm`, `plan`, `worktree`, `debug`, `parallel`, `tdd`, `verify`, `request-review`, `review-feedback`). Shared with Codex |
 | `<repo>/AGENTS.md` | On `/slashforge-setup`, after you answer its questions |
 | `<repo>/.cursor/` | On `/slashforge-setup` — rules, skills, agents, commands, hooks |
 :::
@@ -32,8 +32,8 @@ yours in the header:
 :::agent[codex]
 | Path | When |
 | --- | --- |
-| `~/.agents/setup/slashforge/codex/` | On install — the guide files that carry the workflow, plus the shipped helper scripts (`slashforge-review-payload.js`, `slashforge-audit.js`; files rather than inline scripts, so a permission rule can allow each by its path) |
-| `~/.agents/skills/` | On install — the nine commands, plus SlashForge's nine discipline skills, each named `slashforge-<name>` (`brainstorm`, `plan`, `worktree`, `debug`, `parallel`, `tdd`, `verify`, `request-review`, `review-feedback`). Shared with Cursor |
+| `~/.agents/setup/slashforge/codex/` | On install — the guide files that carry the workflow, plus the shipped helper scripts (`slashforge-review-payload.js`, `slashforge-audit.js`, `slashforge-scan.cjs`, `slashforge-scan-tools.cjs`; files rather than inline scripts, so a permission rule can allow each by its path) |
+| `~/.agents/skills/` | On install — the ten commands, plus SlashForge's nine discipline skills, each named `slashforge-<name>` (`brainstorm`, `plan`, `worktree`, `debug`, `parallel`, `tdd`, `verify`, `request-review`, `review-feedback`). Shared with Cursor |
 | `<repo>/AGENTS.md` | On `/slashforge-setup`, after you answer its questions |
 | `<repo>/.agents/skills/`, `<repo>/.codex/` | On `/slashforge-setup`: skills, subagents and hooks. Rules go in nested `AGENTS.md` files |
 :::
@@ -49,6 +49,7 @@ And, whichever agent you use, these are the same:
 | `<repo>/docs/slashforge/reviews/` | On `/slashforge-review-pr`: the review document |
 | `<repo>/.slashforge/run_<id>.ckpt.json` | After each phase of a run, so `/slashforge-resume` can continue it |
 | `<repo>/.slashforge/latest_investigation.json` | On `/slashforge-investigate` and a failing `/slashforge-test`: the hand-off to `/slashforge-fix` |
+| `<repo>/.slashforge/security/` | On `/slashforge-security` and setup: which files were scanned, and the open findings. If git does not ignore `.slashforge/`, it asks before adding it to `.gitignore` |
 | `<repo>/.slashforge/npm-audit.json` | During review, when a dependency file changed |
 | `<repo>/graphify-out/` | Only if you accept Graphify |
 | `<repo>/` your agent's hooks folder | Only if you turn on the gate hook in setup: `slashforge-gate.cjs` and its hook config |
@@ -68,6 +69,15 @@ formatter of its own.
 
 During review it also runs your ecosystem's own audit tool on changed dependency files, such as
 `npm audit` or `cargo audit`. A tool you do not have is reported as not scanned, never installed.
+
+`/slashforge-security` also runs Semgrep, OSV-Scanner and gitleaks if you have them. Semgrep downloads its
+rules from its registry, with usage metrics off. OSV-Scanner sends package names, versions and file
+hashes to osv.dev, and looks up what a `pom.xml` pulls in online. The scanners send no source code; your
+agent reads your code as it does for any task.
+
+It runs no audit inside your project: the audit tool gets a temporary copy of the lockfile and a trimmed
+manifest, and gitleaks runs with SlashForge's own settings, so nothing in the project can run code through
+those steps or hide a result from them.
 
 No SlashForge command deploys. `/slashforge-release` changes your version file and changelog and
 creates a tag, each only after an explicit `yes`. In some repositories that push publishes or deploys
@@ -116,8 +126,9 @@ pull request. Those paths are baked into SlashForge's own
 [skills](/slashforge/guides/skills), so nothing writes specs anywhere else in
 your repo.
 
-Add `.slashforge/` to your `.gitignore`: it holds run state for this machine only. SlashForge will not
-edit that file for you. See [Folder structure](/slashforge/guides/folder-structure).
+Add `.slashforge/` to your `.gitignore`: it holds run state and security findings for this machine only.
+Only `/slashforge-security` and setup edit that file, to add this one line, and only after you say yes. See
+[Folder structure](/slashforge/guides/folder-structure).
 
 :::note
 `npx slashforge uninstall` removes only what it put in `~/.claude/` and `~/.agents/`.

@@ -6,6 +6,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **`/slashforge-security`, the tenth command.** Scans the whole codebase for security holes, then only what changed or was never covered. It audits every dependency file it recognises, searches git history when `gitleaks` is installed, keeps findings on your machine and changes no code.
+- **The security scan uses Semgrep, OSV-Scanner and `gitleaks` when they are installed.** Every finding names its CWE, its OWASP Top 10:2025 category and who found it, and a second check tries to disprove the findings only the agent made. It never installs a tool; a missing one is named with the command for your system.
+- **`/slashforge-setup` runs the security scan** as its last step, and you can skip it.
+
 ## [5.4.0] - 2026-12-23
 
 ### Added

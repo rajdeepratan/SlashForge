@@ -4,7 +4,7 @@
 
 The source repo for **SlashForge** — a zero-dependency Node CLI that installs
 spec-driven workflow slash commands (`setup`, `code`, `investigate`, `fix`,
-`resume`, `review-pr`, `test`, `refactor`, `release`) into Claude Code, Cursor, and Codex. The product is the
+`resume`, `review-pr`, `test`, `refactor`, `release`, `security`) into Claude Code, Cursor, and Codex. The product is the
 `templates/` it ships; `bin/install.js` renders and installs them per host.
 
 ## Agent orchestration
@@ -16,6 +16,7 @@ spec-driven workflow slash commands (`setup`, `code`, `investigate`, `fix`,
 | "small change", "tiny fix", "one-liner" | `/slashforge-code -quick` |
 | "add test coverage for an existing file", "cover this file", "write tests for X" | `/slashforge-test` |
 | "refactor safely", "clean up without changing behaviour", "restructure X" | `/slashforge-refactor` |
+| "security check", "scan the codebase" | `/slashforge-security` |
 | "cut a release", "publish", "bump the version" | `/cut-release` |
 | "cut a version", "tag a release" (in a repo that uses SlashForge, not this one) | `/slashforge-release` |
 | "installer", "templates", "target blocks" (mid-task) | `cli-developer` agent |
@@ -25,7 +26,7 @@ spec-driven workflow slash commands (`setup`, `code`, `investigate`, `fix`,
 | "push", "create a PR", "branch" (mid-task) | `git` agent |
 | anything else | `developer` agent |
 
-The agent cannot start `/slashforge-fix`, `-refactor`, `-review-pr` or `-release` on Claude Code.
+The agent cannot start `/slashforge-fix`, `-refactor`, `-review-pr`, `-release` or `-security` on Claude Code.
 When a request maps to one of them, it asks you to type the command.
 
 ## Project References

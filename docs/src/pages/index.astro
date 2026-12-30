@@ -111,6 +111,11 @@ const commands = [
     href: 'commands/slashforge-release',
     desc: 'Creates the next version and its tag from your base branch: version file, changelog and tag, each step behind an explicit yes. It deploys nothing.',
   },
+  {
+    name: '/slashforge-security',
+    href: 'commands/slashforge-security',
+    desc: 'Scans your codebase for security holes, then only what changed or was never covered. Audits the dependency files it recognises, keeps findings on your machine, and changes no code.',
+  },
 ];
 
 // Ordered the way a reader meets the costs, roughly following the commands
@@ -176,7 +181,7 @@ const committee = [
 <Base
   agentInHeader={false}
   title="SlashForge: workflow slash commands for AI coding agents"
-  description="Spec-driven workflow slash commands for AI coding agents: /slashforge-setup, /slashforge-code, /slashforge-investigate, /slashforge-fix, /slashforge-resume, /slashforge-review-pr, /slashforge-test, /slashforge-refactor, /slashforge-release. From intake to a merged PR, for Claude Code, Cursor and Codex."
+  description="Spec-driven workflow slash commands for AI coding agents: /slashforge-setup, /slashforge-code, /slashforge-investigate, /slashforge-fix, /slashforge-resume, /slashforge-review-pr, /slashforge-test, /slashforge-refactor, /slashforge-release, /slashforge-security. From intake to a merged PR, for Claude Code, Cursor and Codex."
   rawTitle
 >
   <main id="main-content">
@@ -324,10 +329,10 @@ const committee = [
     <section class="section">
       <div class="band">
         <div class="section__head">
-          <h2>Nine commands</h2>
+          <h2>Ten commands</h2>
           <span class="label">Each command triggers one distinct workflow</span>
         </div>
-        <div class="cells cells--triple">
+        <div class="cells cells--pair">
           {
             commands.map((c) => (
               <a class="cell cell--link" href={`${base}/${c.href}`}>
@@ -341,7 +346,7 @@ const committee = [
         </div>
         <p class="caveat">
           Names follow the agent picked in the header. Codex invokes them with{' '}
-          <code>$</code> rather than <code>/</code>. All nine run on every agent:{' '}
+          <code>$</code> rather than <code>/</code>. All ten run on every agent:{' '}
           <code>setup</code> writes each host's own layout, so on Cursor you get{' '}
           <code>.cursor/rules/*.mdc</code> and on Codex nested <code>AGENTS.md</code> plus{' '}
           <code>.codex/agents/*.toml</code>, never <code>.claude/</code>.

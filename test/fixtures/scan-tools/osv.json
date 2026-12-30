@@ -1,0 +1,54 @@
+{
+  "results": [
+    {
+      "packages": [
+        {
+          "package": {
+            "name": "guzzlehttp/guzzle",
+            "version": "7.4.0"
+          },
+          "groups": [
+            {
+              "ids": [
+                "GHSA-25mq-v84q-4j7r"
+              ],
+              "max_severity": "7.7"
+            },
+            {
+              "ids": [
+                "GHSA-94pj-82f3-465w"
+              ],
+              "max_severity": "5.3"
+            },
+            {
+              "ids": [
+                "GHSA-cwmx-hcrq-mhc3"
+              ],
+              "max_severity": "8.0"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "id": "GHSA-25mq-v84q-4j7r",
+              "database_specific": {
+                "severity": "HIGH"
+              }
+            },
+            {
+              "id": "GHSA-94pj-82f3-465w",
+              "database_specific": {
+                "severity": "MODERATE"
+              }
+            },
+            {
+              "id": "GHSA-cwmx-hcrq-mhc3",
+              "database_specific": {
+                "severity": "HIGH"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

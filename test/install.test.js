@@ -155,8 +155,8 @@ test('the HTML-shell assets are retired and swept as stale on upgrade', () => {
   }
   assert.deepEqual(
     ASSET_FILES,
-    ['slashforge-review-payload.js', 'slashforge-audit.js', 'slashforge-gate.cjs'],
-    'only the GitHub-payload, audit and gate assets remain',
+    ['slashforge-review-payload.js', 'slashforge-audit.js', 'slashforge-gate.cjs', 'slashforge-scan.cjs', 'slashforge-scan-tools.cjs'],
+    'only the GitHub-payload, audit, gate and scan assets remain',
   );
   assert.ok(REMOVED_ASSET_FILES.includes('slashforge-splice.js'), 'REMOVED_ASSET_FILES lists the shell assets');
 });
@@ -1631,7 +1631,7 @@ test('meta.json and status report the host invocation form', () => {
   const a = resolveAgents({ homeDir: home, cwd: home });
   installAgentsFiles(a, {});
   const meta = JSON.parse(fs.readFileSync(a.metaFile, 'utf8'));
-  assert.deepEqual(meta.commands, ['/slashforge-setup', '/slashforge-code', '/slashforge-investigate', '/slashforge-fix', '/slashforge-resume', '/slashforge-review-pr', '/slashforge-test', '/slashforge-refactor', '/slashforge-release']);
+  assert.deepEqual(meta.commands, ['/slashforge-setup', '/slashforge-code', '/slashforge-investigate', '/slashforge-fix', '/slashforge-resume', '/slashforge-review-pr', '/slashforge-test', '/slashforge-refactor', '/slashforge-release', '/slashforge-security']);
   const env = { ...process.env, HOME: home, USERPROFILE: home, SLASHFORGE_NO_UPDATE_CHECK: '1' };
   const out = execFileSync('node', [BIN, 'status'], { env, encoding: 'utf8' });
   assert.match(out, /\$slashforge-code/, 'status shows the Codex form');

@@ -3,7 +3,7 @@ title: Folder structure
 description: What the installer adds to your machine, what setup adds to your repo, and what builds up as you work.
 ---
 
-The trees below follow the agent picked in the header. A `slashforge-<name>` entry covers the nine
+The trees below follow the agent picked in the header. A `slashforge-<name>` entry covers the ten
 commands and the nine skills.
 
 ## On your machine
@@ -15,7 +15,7 @@ the same files go into the repo instead.
 ```text
 ~/.claude/
 ├─ commands/
-│  └─ slashforge-<name>.md            # 9 commands and 9 skills
+│  └─ slashforge-<name>.md            # 10 commands and 9 skills
 └─ setup/slashforge/                  # guides, scripts, meta.json
 ~/.agents/setup/slashforge/meta.json  # what was installed
 ```
@@ -118,9 +118,10 @@ your-repo/
 ├─ .slashforge/                  # gitignore: this machine only
 │  ├─ run_<id>.ckpt.json         # checkpoint for /slashforge-resume
 │  ├─ latest_investigation.json  # hand-off to /slashforge-fix
-│  └─ npm-audit.json             # dependency audit during review
+│  ├─ npm-audit.json             # dependency audit during review
+│  └─ security/                  # scanned files and open findings
 └─ graphify-out/                 # if you use Graphify
 ```
 
-SlashForge does not edit your
-`.gitignore`, so add `.slashforge/` yourself.
+Add `.slashforge/` to your `.gitignore` yourself. Only the security scan offers to add it, and only after
+you say yes.

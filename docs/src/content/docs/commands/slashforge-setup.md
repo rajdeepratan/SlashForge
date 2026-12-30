@@ -127,6 +127,15 @@ one made by another tool such as a connector. Merging is not guarded. A hook tha
 times out may not block, and it can be removed from the hook config by anyone who
 can edit the repo.
 
+## The security scan
+
+Setup ends by running [`/slashforge-security`](/slashforge/commands/slashforge-security) on the repo,
+including the files it has just written. Its questions come with setup's other questions: it states the
+file count, lets you skip the scan for now, and asks before adding `.slashforge/` to `.gitignore`.
+
+Running setup again scans only what changed or was never covered, and asks which when both exist. It
+changes no code, and if the scan fails, setup still succeeds.
+
 ## Safe re-runs
 
 Every generated file carries a `generated_by` marker — YAML frontmatter for
@@ -179,6 +188,9 @@ The rest divides in two, and the second half is the expensive direction:
 | --- | --- |
 | Exploration | Reading your repo — structure, conventions, existing config. Scales with repo size. |
 | Generation | Writing the entry file, rules, skills, agents, commands and hooks. **Output tokens**, a dozen or more files. |
+
+The [security scan](#the-security-scan) comes on top and grows with the size of the codebase. It has not
+been measured. Skip it for now to leave it out.
 
 Accepting the [Graphify](#graphify) offer adds roughly **5–15k** for
 synthesising `SUMMARY.html`.
