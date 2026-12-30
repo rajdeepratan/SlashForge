@@ -80,17 +80,23 @@ ignores `nosemgrep` comments, and checks every file in scope on every run.
 Every run audits **every dependency file it recognises**, because new advisories appear for packages you have not
 touched. It uses your ecosystem's own audit tool, the same ones as the
 [review audit](/slashforge/commands/slashforge-code), and reports every severity. A file those cannot
-audit is given to OSV-Scanner if it reads that kind of file, such as `composer.lock`, `poetry.lock` or
+audit is given to OSV-Scanner if it reads that kind of file, such as `composer.lock`, `go.mod` or
 `pom.xml`. A file neither could audit is reported as `not scanned`, and an unpinned requirements file
 always is. Check the report's list against your project: a dependency
 file the scan does not recognise gets no line.
+
+**No audit runs inside your project.** The tool gets a temporary copy of the lockfile and, for npm, pnpm
+and Yarn, a `package.json` cut down to its dependency lists. Settings in the project can run code during an
+audit or hide advisories, so they stay behind: `.npmrc`, `.pnpmfile.cjs`, ignore lists and the rest. Your
+own user settings still apply. `govulncheck` needs the source, so Go is checked by OSV-Scanner.
 
 Binary, generated and third-party files are not scanned. A file over 500 KB or one that cannot be read
 is not scanned either, and the report names it. A file the agent cannot read to the end is not counted as
 covered: the report names it, and it is tried again after the other files.
 
 If [gitleaks](https://github.com/gitleaks/gitleaks) is already installed, past commits are searched
-too. SlashForge never installs it; without it the report says history was not scanned. A secret
+too, with SlashForge's own settings: a `.gitleaks.toml`, `.gitleaksignore` or `gitleaks:allow` comment in
+the project hides nothing. SlashForge never installs it; without it the report says history was not scanned. A secret
 found in history stays there after you fix the code, so it closes when you say you have rotated it.
 
 ## Findings
@@ -104,6 +110,9 @@ Each finding has its own file and a command that starts the fix:
 You can accept a finding with a reason. A finding in code stays accepted until its file changes. A
 dependency finding stays accepted for that package and advisory. A secret's value is never printed
 or saved.
+
+A finding the second check disputes is listed apart in the report, with the reason. A rule finding whose
+file the rules did not check in a run stays as it was.
 
 ## Where the record lives
 
@@ -125,6 +134,9 @@ tells you the file count in its questions, and you can skip it for now.
 
 A clean report means no finding in what was scanned. **It does not mean the code is secure.**
 
+- A registry or audit setting that exists only in the project is not used, so a private registry set up in
+  the project's `.npmrc` is not asked.
+- Accept a finding to quiet it: your project's own audit ignore lists are not read.
 - Rules and the agent both miss things and raise false alarms. Two runs can differ, and rule sets change
   over time.
 - Missing permission checks and business logic flaws depend mostly on the agent. Rules rarely catch them.

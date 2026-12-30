@@ -932,3 +932,11 @@ declined on its own; the docs then say accuracy has not been measured.
 - [ ] Step 3: check every success criterion again and write `proof.md`
 - [ ] Step 4: review by the `code-reviewer` agent; fix what it finds
 - [ ] Step 5: commit, push, update the PR body
+
+## Task 13: the code review findings
+
+Files: `templates/slashforge-scan.cjs`, `slashforge-scan-tools.cjs`, both scan guides, the tests, the docs
+- [x] Step 1: failing tests for every Critical and Important finding
+- [x] Step 2: fix them, and the Minor ones except a file named `__proto__`, which stays "new" (it fails safe)
+- [x] Step 3: live runs and a check with real pnpm
+- [ ] Step 4: CI, the real-tool job, and a second review

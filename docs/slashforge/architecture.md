@@ -65,7 +65,9 @@ into a shell. `slashforge-workflow-scan.md` holds the flow, shared by the comman
 
 `slashforge-scan-tools.cjs` runs Semgrep and OSV-Scanner when installed and passes on only rule, file, line,
 severity and CWE: a scanner's message or source text can quote a secret. A scanner inside the project is
-never run. `slashforge-workflow-scan-tools.md` holds the labels and the second check.
+never run. No dependency audit runs inside the project: the script makes a folder with the lockfile and a
+trimmed manifest, since project settings can run code (`.pnpmfile.cjs`) or hide advisories. gitleaks is run by
+the script on the `.git` folder with its own settings. `slashforge-workflow-scan-tools.md` holds the labels and the second check.
 
 ### The pinned render
 

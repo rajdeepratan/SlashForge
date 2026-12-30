@@ -35,7 +35,9 @@ weakest area and probably flatter the rest.
 
 ## Results
 
-Model: Claude Sonnet 5.6, for the scan and its checkers. Semgrep 1.190.0. Run on 2026-12-29.
+Model: Claude Sonnet 5.6, for the scan and its checkers. Semgrep 1.190.0. Run on 2026-12-29 with the scan as of
+commit `a74aa60`. Later fixes changed how audits, history and old findings are handled, not what is looked for
+or the second check, so it was not run again.
 
 | Run | Found (of 50) | Missed | False alarms (of 50) | Correctly quiet |
 | --- | --- | --- | --- | --- |

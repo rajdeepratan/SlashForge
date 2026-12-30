@@ -263,3 +263,20 @@ Modify: `templates/slashforge-scan.cjs`, `templates/slashforge-workflow-scan.md`
   only, no missing-permission cases, and public code the model may have seen, so the figures say nothing
   about the weakest area and probably flatter the rest.
 - Not covered: live Cursor and Codex.
+
+## Changes after the code review
+
+Replaces what Part 1 and Part 2 say above where they differ.
+
+- **Audits run on a copy.** `copy <numbers>` makes a folder outside the project with the lockfile and, for the
+  JavaScript lockfiles, a `package.json` cut to its dependency lists. `govulncheck` needs source, so Go goes to
+  OSV-Scanner. `deps` reads a copy too.
+- **OSV-Scanner reads more files:** the npm, pnpm and Yarn lockfiles, `Cargo.lock`, `Gemfile.lock`, `go.mod` and
+  pinned requirements files, as well as those listed above. The requirement ("if it supports the file")
+  decides, not the earlier list.
+- **`history` runs gitleaks itself** on the `.git` folder with its own settings. `tmp` is gone.
+- **Rules run before old findings are settled.** A hit stays unsaved while only a settled finding lists it. A
+  rule finding in a file no rule scan checked is `unchecked`, and nothing closes it. `rules.json` keeps checked
+  and partly read files apart.
+- **`take` names its batch** and `done <batch>` must match it.
+- `findings` prints `disputed`, and the report lists those apart.

@@ -75,6 +75,10 @@ rules from its registry, with usage metrics off. OSV-Scanner sends package names
 hashes to osv.dev, and looks up what a `pom.xml` pulls in online. The scanners send no source code; your
 agent reads your code as it does for any task.
 
+It runs no audit inside your project: the audit tool gets a temporary copy of the lockfile and a trimmed
+manifest, and gitleaks runs with SlashForge's own settings, so nothing in the project can run code through
+those steps or hide a result from them.
+
 No SlashForge command deploys. `/slashforge-release` changes your version file and changelog and
 creates a tag, each only after an explicit `yes`. In some repositories that push publishes or deploys
 by itself; the command says so before you answer.
